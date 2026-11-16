@@ -1,0 +1,174 @@
+// Data model v0 (see project plan §4.3). Change via migrations: `npm run db:migrate`.
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  user
+  admin
+}
+
+enum ContractType {
+  separate
+  sublet_consent
+  unclear
+}
+
+enum ListingStatus {
+  draft
+  active
+  paused
+  filled
+}
+
+enum ReportTargetType {
+  listing
+  user
+  message
+}
+
+enum ReportStatus {
+  open
+  resolved
+  dismissed
+}
+
+model User {
+  id               String   @id @default(cuid())
+  email            String?  @unique
+  lineId           String?  @unique
+  name             String
+  avatarUrl        String?
+  locale           String   @default("zh-TW")
+  verifiedEduEmail Boolean  @default(false)
+  verifiedPhone    Boolean  @default(false)
+  role             Role     @default(user)
+  createdAt        DateTime @default(now())
+
+  profile       Profile?
+  listings      Listing[]
+  flatmateOf    ListingFlatmate[]
+  conversations ConversationParticipant[]
+  messages      Message[]
+  reports       Report[]
+}
+
+model Profile {
+  userId        String  @id
+  user          User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  birthYearRange String?
+  occupation    String?
+  school        String?
+  languages     String[]
+  bio           String?
+  sleepSchedule String?
+  cleanliness   Int?    // 1-5
+  cooking       String?
+  guests        String?
+  smoking       String?
+  pets          String?
+  noise         String?
+  wfh           String?
+}
+
+model Listing {
+  id                String        @id @default(cuid())
+  ownerId           String
+  owner             User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  title             String
+  description       String
+  rent              Int           // NT$ / month
+  utilitiesNote     String?
+  electricityPerKwh Decimal?      @db.Decimal(5, 2)
+  deposit           Int?
+  sizePing          Decimal?      @db.Decimal(5, 1)
+  availableFrom     DateTime
+  minStayMonths     Int?
+  furnished         Boolean       @default(false)
+  district          String
+  address           String?       // never public
+  lat               Float?        // rounded before display
+  lng               Float?
+  nearestMrt        String?
+  flatmateCount     Int           @default(1)
+  sharedSpaces      String[]
+  householdGender   String?
+  canRegister       Boolean       @default(false) // 可入籍
+  canTaxDeclare     Boolean       @default(false) // 可報稅
+  canSubsidy        Boolean       @default(false) // 可申請租金補貼
+  contractType      ContractType  @default(unclear)
+  status            ListingStatus @default(draft)
+  createdAt         DateTime      @default(now())
+
+  photos        ListingPhoto[]
+  flatmates     ListingFlatmate[]
+  conversations Conversation[]
+
+  @@index([status, district])
+  @@index([rent])
+}
+
+model ListingPhoto {
+  id        String  @id @default(cuid())
+  listingId String
+  listing   Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  url       String
+  order     Int     @default(0)
+}
+
+model ListingFlatmate {
+  id          String  @id @default(cuid())
+  listingId   String
+  listing     Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  userId      String?
+  user        User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  description String?
+}
+
+model Conversation {
+  id           String                    @id @default(cuid())
+  listingId    String
+  listing      Listing                   @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  createdAt    DateTime                  @default(now())
+  participants ConversationParticipant[]
+  messages     Message[]
+}
+
+model ConversationParticipant {
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([conversationId, userId])
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       String
+  sender         User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  body           String
+  createdAt      DateTime     @default(now())
+  readAt         DateTime?
+
+  @@index([conversationId, createdAt])
+}
+
+model Report {
+  id         String           @id @default(cuid())
+  reporterId String
+  reporter   User             @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  targetType ReportTargetType
+  targetId   String
+  reason     String
+  status     ReportStatus     @default(open)
+  createdAt  DateTime         @default(now())
+}

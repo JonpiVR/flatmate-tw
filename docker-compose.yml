@@ -1,0 +1,41 @@
+# Production stack on the Tokyo server. Own compose project; only the web container joins the
+# stream stack's network so its Caddy can serve https://roomie.46-250-252-8.sslip.io.
+# Local dev: see README (docker compose up db + npm run dev).
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: roomie-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: roomie
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+      POSTGRES_DB: roomie
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U roomie"]
+      interval: 5s
+      retries: 10
+    networks: [default]
+
+  web:
+    build:
+      context: .
+      args:
+        GIT_COMMIT: ${GIT_COMMIT:-unknown}
+    container_name: roomie-web
+    restart: unless-stopped
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      DATABASE_URL: postgresql://roomie:${POSTGRES_PASSWORD}@db:5432/roomie
+      PUBLIC_URL: https://roomie.46-250-252-8.sslip.io
+    networks: [default, stream]
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
+networks:
+  stream:
+    external: true
+    name: stream_default

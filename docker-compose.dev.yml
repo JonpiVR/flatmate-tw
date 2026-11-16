@@ -1,0 +1,13 @@
+# Local development: only the database. Run the app with `npm run dev`.
+# docker compose -f docker-compose.dev.yml up -d
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: roomie
+      POSTGRES_PASSWORD: roomie
+      POSTGRES_DB: roomie
+    ports: ["5432:5432"]
+    volumes: [dbdata:/var/lib/postgresql/data]
+volumes:
+  dbdata:
