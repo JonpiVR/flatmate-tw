@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { db } from "./db";
+import { PUBLIC_URL } from "./config";
 
 const COOKIE = "fs_session";
 const SESSION_DAYS = 60;
@@ -17,7 +18,7 @@ export async function createSession(userId: string) {
   await db.session.create({ data: { id: sha256(token), userId, expiresAt } });
   (await cookies()).set(COOKIE, token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: PUBLIC_URL.startsWith("https:"),
     sameSite: "lax",
     path: "/",
     expires: expiresAt,

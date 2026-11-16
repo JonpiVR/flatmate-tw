@@ -1,0 +1,1239 @@
+{
+"source": "© OpenStreetMap contributors (ODbL)",
+"lines": [
+{
+"id": "BR",
+"zh": "文湖線",
+"en": "Wenhu Line",
+"color": "#c48c31"
+},
+{
+"id": "R",
+"zh": "淡水信義線",
+"en": "Tamsui–Xinyi Line",
+"color": "#e3002c"
+},
+{
+"id": "G",
+"zh": "松山新店線",
+"en": "Songshan–Xindian Line",
+"color": "#008659"
+},
+{
+"id": "O",
+"zh": "中和新蘆線",
+"en": "Zhonghe–Xinlu Line",
+"color": "#f8b61c"
+},
+{
+"id": "BL",
+"zh": "板南線",
+"en": "Bannan Line",
+"color": "#0070bd"
+},
+{
+"id": "Y",
+"zh": "環狀線",
+"en": "Circular Line",
+"color": "#ffdb00"
+}
+],
+"stations": [
+{
+"id": "banqiao",
+"zh": "板橋",
+"en": "Banqiao",
+"lat": 25.01486,
+"lng": 121.46377,
+"lines": [
+"BL",
+"Y"
+]
+},
+{
+"id": "banxin",
+"zh": "板新",
+"en": "Banxin",
+"lat": 25.01452,
+"lng": 121.47242,
+"lines": [
+"Y"
+]
+},
+{
+"id": "beimen",
+"zh": "北門",
+"en": "Beimen",
+"lat": 25.0494,
+"lng": 121.51033,
+"lines": [
+"G"
+]
+},
+{
+"id": "beitou",
+"zh": "北投",
+"en": "Beitou",
+"lat": 25.13193,
+"lng": 121.49859,
+"lines": [
+"R"
+]
+},
+{
+"id": "cailiao",
+"zh": "菜寮",
+"en": "Cailiao",
+"lat": 25.06027,
+"lng": 121.49211,
+"lines": [
+"O"
+]
+},
+{
+"id": "chiang-kai-shek-memorial-hall",
+"zh": "中正紀念堂",
+"en": "Chiang Kai-Shek Memorial Hall",
+"lat": 25.0337,
+"lng": 121.51755,
+"lines": [
+"G",
+"R"
+]
+},
+{
+"id": "daan",
+"zh": "大安",
+"en": "Daan",
+"lat": 25.03333,
+"lng": 121.54355,
+"lines": [
+"BR",
+"R"
+]
+},
+{
+"id": "daan-park",
+"zh": "大安森林公園",
+"en": "Daan Park",
+"lat": 25.03356,
+"lng": 121.53528,
+"lines": [
+"R"
+]
+},
+{
+"id": "dahu-park",
+"zh": "大湖公園",
+"en": "Dahu Park",
+"lat": 25.08376,
+"lng": 121.60234,
+"lines": [
+"BR"
+]
+},
+{
+"id": "danfeng",
+"zh": "丹鳳",
+"en": "Danfeng",
+"lat": 25.02893,
+"lng": 121.42266,
+"lines": [
+"O"
+]
+},
+{
+"id": "dapinglin",
+"zh": "大坪林",
+"en": "Dapinglin",
+"lat": 24.98293,
+"lng": 121.54148,
+"lines": [
+"G",
+"Y"
+]
+},
+{
+"id": "daqiaotou",
+"zh": "大橋頭",
+"en": "Daqiaotou",
+"lat": 25.0632,
+"lng": 121.51269,
+"lines": [
+"O"
+]
+},
+{
+"id": "dazhi",
+"zh": "大直",
+"en": "Dazhi",
+"lat": 25.07987,
+"lng": 121.54744,
+"lines": [
+"BR"
+]
+},
+{
+"id": "dingpu",
+"zh": "頂埔",
+"en": "Dingpu",
+"lat": 24.95978,
+"lng": 121.41942,
+"lines": [
+"BL"
+]
+},
+{
+"id": "dingxi",
+"zh": "頂溪",
+"en": "Dingxi",
+"lat": 25.0136,
+"lng": 121.51547,
+"lines": [
+"O"
+]
+},
+{
+"id": "donghu",
+"zh": "東湖",
+"en": "Donghu",
+"lat": 25.06742,
+"lng": 121.61161,
+"lines": [
+"BR"
+]
+},
+{
+"id": "dongmen",
+"zh": "東門",
+"en": "Dongmen",
+"lat": 25.03384,
+"lng": 121.52926,
+"lines": [
+"O",
+"R"
+]
+},
+{
+"id": "far-eastern-hospital",
+"zh": "亞東醫院",
+"en": "Far Eastern Hospital",
+"lat": 24.99752,
+"lng": 121.45236,
+"lines": [
+"BL"
+]
+},
+{
+"id": "fu-jen-university",
+"zh": "輔大",
+"en": "Fu Jen University",
+"lat": 25.03272,
+"lng": 121.43527,
+"lines": [
+"O"
+]
+},
+{
+"id": "fuxinggang",
+"zh": "復興崗",
+"en": "Fuxinggang",
+"lat": 25.13749,
+"lng": 121.4855,
+"lines": [
+"R"
+]
+},
+{
+"id": "fuzhong",
+"zh": "府中",
+"en": "Fuzhong",
+"lat": 25.00877,
+"lng": 121.45928,
+"lines": [
+"BL"
+]
+},
+{
+"id": "gangqian",
+"zh": "港墘",
+"en": "Gangqian",
+"lat": 25.08007,
+"lng": 121.5752,
+"lines": [
+"BR"
+]
+},
+{
+"id": "gongguan",
+"zh": "公館",
+"en": "Gongguan",
+"lat": 25.01473,
+"lng": 121.53435,
+"lines": [
+"G"
+]
+},
+{
+"id": "guandu",
+"zh": "關渡",
+"en": "Guandu",
+"lat": 25.1257,
+"lng": 121.46714,
+"lines": [
+"R"
+]
+},
+{
+"id": "guangci-fengtian-temple-station",
+"zh": "廣慈/奉天宮",
+"en": "Guangci/Fengtian Temple Station",
+"lat": 25.0374,
+"lng": 121.58219,
+"lines": [
+"R"
+]
+},
+{
+"id": "guting",
+"zh": "古亭",
+"en": "Guting",
+"lat": 25.02672,
+"lng": 121.52272,
+"lines": [
+"G",
+"O"
+]
+},
+{
+"id": "haishan",
+"zh": "海山",
+"en": "Haishan",
+"lat": 24.98532,
+"lng": 121.44879,
+"lines": [
+"BL"
+]
+},
+{
+"id": "hongshulin",
+"zh": "紅樹林",
+"en": "Hongshulin",
+"lat": 25.15441,
+"lng": 121.45883,
+"lines": [
+"R"
+]
+},
+{
+"id": "houshanpi",
+"zh": "後山埤",
+"en": "Houshanpi",
+"lat": 25.04474,
+"lng": 121.58232,
+"lines": [
+"BL"
+]
+},
+{
+"id": "huilong",
+"zh": "迴龍",
+"en": "Huilong",
+"lat": 25.02208,
+"lng": 121.4119,
+"lines": [
+"O"
+]
+},
+{
+"id": "huzhou",
+"zh": "葫洲",
+"en": "Huzhou",
+"lat": 25.07264,
+"lng": 121.60736,
+"lines": [
+"BR"
+]
+},
+{
+"id": "jiangzicui",
+"zh": "江子翠",
+"en": "Jiangzicui",
+"lat": 25.03042,
+"lng": 121.47278,
+"lines": [
+"BL"
+]
+},
+{
+"id": "jiannan-road",
+"zh": "劍南路",
+"en": "Jiannan Road",
+"lat": 25.08485,
+"lng": 121.55565,
+"lines": [
+"BR"
+]
+},
+{
+"id": "jiantan",
+"zh": "劍潭",
+"en": "Jiantan",
+"lat": 25.08429,
+"lng": 121.52498,
+"lines": [
+"R"
+]
+},
+{
+"id": "jingan",
+"zh": "景安",
+"en": "Jingan",
+"lat": 24.99367,
+"lng": 121.50525,
+"lines": [
+"O",
+"Y"
+]
+},
+{
+"id": "jingmei",
+"zh": "景美",
+"en": "Jingmei",
+"lat": 24.99271,
+"lng": 121.54071,
+"lines": [
+"G"
+]
+},
+{
+"id": "jingping",
+"zh": "景平",
+"en": "Jingping",
+"lat": 24.99213,
+"lng": 121.51628,
+"lines": [
+"Y"
+]
+},
+{
+"id": "kunyang",
+"zh": "昆陽",
+"en": "Kunyang",
+"lat": 25.05049,
+"lng": 121.59332,
+"lines": [
+"BL"
+]
+},
+{
+"id": "linguang",
+"zh": "麟光",
+"en": "Linguang",
+"lat": 25.01844,
+"lng": 121.55891,
+"lines": [
+"BR"
+]
+},
+{
+"id": "liuzhangli",
+"zh": "六張犁",
+"en": "Liuzhangli",
+"lat": 25.02382,
+"lng": 121.55312,
+"lines": [
+"BR"
+]
+},
+{
+"id": "longshan-temple",
+"zh": "龍山寺",
+"en": "Longshan Temple",
+"lat": 25.03528,
+"lng": 121.49958,
+"lines": [
+"BL"
+]
+},
+{
+"id": "luzhou",
+"zh": "蘆洲",
+"en": "Luzhou",
+"lat": 25.09128,
+"lng": 121.4651,
+"lines": [
+"O"
+]
+},
+{
+"id": "mingde",
+"zh": "明德",
+"en": "Mingde",
+"lat": 25.10986,
+"lng": 121.51877,
+"lines": [
+"R"
+]
+},
+{
+"id": "minquan-w-rd",
+"zh": "民權西路",
+"en": "Minquan W. Rd.",
+"lat": 25.06285,
+"lng": 121.5194,
+"lines": [
+"O",
+"R"
+]
+},
+{
+"id": "muzha",
+"zh": "木柵",
+"en": "Muzha",
+"lat": 24.99825,
+"lng": 121.57318,
+"lines": [
+"BR"
+]
+},
+{
+"id": "nangang",
+"zh": "南港",
+"en": "Nangang",
+"lat": 25.05209,
+"lng": 121.60719,
+"lines": [
+"BL"
+]
+},
+{
+"id": "nangang-software-park",
+"zh": "南港軟體園區",
+"en": "Nangang Software Park",
+"lat": 25.05995,
+"lng": 121.6159,
+"lines": [
+"BR"
+]
+},
+{
+"id": "nanjing-fuxing",
+"zh": "南京復興",
+"en": "Nanjing Fuxing",
+"lat": 25.05184,
+"lng": 121.54397,
+"lines": [
+"BR",
+"G"
+]
+},
+{
+"id": "nanjing-sanmin",
+"zh": "南京三民",
+"en": "Nanjing Sanmin",
+"lat": 25.05143,
+"lng": 121.56431,
+"lines": [
+"G"
+]
+},
+{
+"id": "nanshijiao",
+"zh": "南勢角",
+"en": "Nanshijiao",
+"lat": 24.99003,
+"lng": 121.50885,
+"lines": [
+"O"
+]
+},
+{
+"id": "neihu",
+"zh": "內湖",
+"en": "Neihu",
+"lat": 25.0835,
+"lng": 121.59419,
+"lines": [
+"BR"
+]
+},
+{
+"id": "new-taipei-industrial-park",
+"zh": "新北產業園區",
+"en": "New Taipei Industrial Park",
+"lat": 25.06127,
+"lng": 121.45981,
+"lines": [
+"Y"
+]
+},
+{
+"id": "ntu-hospital",
+"zh": "台大醫院",
+"en": "NTU Hospital",
+"lat": 25.04165,
+"lng": 121.51618,
+"lines": [
+"R"
+]
+},
+{
+"id": "qiaohe",
+"zh": "橋和",
+"en": "Qiaohe",
+"lat": 25.00461,
+"lng": 121.49025,
+"lines": [
+"Y"
+]
+},
+{
+"id": "qilian",
+"zh": "唭哩岸",
+"en": "Qilian",
+"lat": 25.1209,
+"lng": 121.50613,
+"lines": [
+"R"
+]
+},
+{
+"id": "qiyan",
+"zh": "奇岩",
+"en": "Qiyan",
+"lat": 25.1256,
+"lng": 121.50114,
+"lines": [
+"R"
+]
+},
+{
+"id": "qizhang",
+"zh": "七張",
+"en": "Qizhang",
+"lat": 24.97502,
+"lng": 121.54292,
+"lines": [
+"G"
+]
+},
+{
+"id": "sanchong",
+"zh": "三重",
+"en": "Sanchong",
+"lat": 25.05598,
+"lng": 121.48538,
+"lines": [
+"O"
+]
+},
+{
+"id": "sanchong-elementary-school",
+"zh": "三重國小",
+"en": "Sanchong Elementary School",
+"lat": 25.07,
+"lng": 121.4973,
+"lines": [
+"O"
+]
+},
+{
+"id": "sanhe-junior-high-school",
+"zh": "三和國中",
+"en": "Sanhe Junior High School",
+"lat": 25.07681,
+"lng": 121.48638,
+"lines": [
+"O"
+]
+},
+{
+"id": "sanmin-senior-high-school",
+"zh": "三民高中",
+"en": "Sanmin Senior High School",
+"lat": 25.0855,
+"lng": 121.4733,
+"lines": [
+"O"
+]
+},
+{
+"id": "shandao-temple",
+"zh": "善導寺",
+"en": "Shandao Temple",
+"lat": 25.04476,
+"lng": 121.52342,
+"lines": [
+"BL"
+]
+},
+{
+"id": "shilin",
+"zh": "士林",
+"en": "Shilin",
+"lat": 25.09349,
+"lng": 121.52625,
+"lines": [
+"R"
+]
+},
+{
+"id": "shipai",
+"zh": "石牌",
+"en": "Shipai",
+"lat": 25.11461,
+"lng": 121.51552,
+"lines": [
+"R"
+]
+},
+{
+"id": "shisizhang",
+"zh": "十四張",
+"en": "Shisizhang",
+"lat": 24.98447,
+"lng": 121.52759,
+"lines": [
+"Y"
+]
+},
+{
+"id": "shuanglian",
+"zh": "雙連",
+"en": "Shuanglian",
+"lat": 25.05763,
+"lng": 121.5207,
+"lines": [
+"R"
+]
+},
+{
+"id": "songjiang-nanjing",
+"zh": "松江南京",
+"en": "Songjiang Nanjing",
+"lat": 25.05201,
+"lng": 121.53304,
+"lines": [
+"G",
+"O"
+]
+},
+{
+"id": "songshan",
+"zh": "松山",
+"en": "Songshan",
+"lat": 25.05007,
+"lng": 121.57747,
+"lines": [
+"G"
+]
+},
+{
+"id": "songshan-airport",
+"zh": "松山機場",
+"en": "Songshan Airport",
+"lat": 25.06309,
+"lng": 121.55161,
+"lines": [
+"BR"
+]
+},
+{
+"id": "st-ignatius-high-school",
+"zh": "徐匯中學",
+"en": "St. Ignatius High School",
+"lat": 25.08034,
+"lng": 121.48023,
+"lines": [
+"O"
+]
+},
+{
+"id": "sun-yat-sen-memorial-hall",
+"zh": "國父紀念館",
+"en": "Sun Yat-Sen Memorial Hall",
+"lat": 25.04134,
+"lng": 121.55739,
+"lines": [
+"BL"
+]
+},
+{
+"id": "taipei-101-world-trade-center",
+"zh": "台北101/世貿",
+"en": "Taipei 101/World Trade Center",
+"lat": 25.03295,
+"lng": 121.56244,
+"lines": [
+"R"
+]
+},
+{
+"id": "taipei-arena",
+"zh": "台北小巨蛋",
+"en": "Taipei Arena",
+"lat": 25.05169,
+"lng": 121.5515,
+"lines": [
+"G"
+]
+},
+{
+"id": "taipei-bridge",
+"zh": "台北橋",
+"en": "Taipei Bridge",
+"lat": 25.06318,
+"lng": 121.50055,
+"lines": [
+"O"
+]
+},
+{
+"id": "taipei-city-hall",
+"zh": "市政府",
+"en": "Taipei City Hall",
+"lat": 25.04113,
+"lng": 121.5661,
+"lines": [
+"BL"
+]
+},
+{
+"id": "taipei-main-station",
+"zh": "台北車",
+"en": "Taipei main station",
+"lat": 25.04624,
+"lng": 121.51747,
+"lines": [
+"BL",
+"R"
+]
+},
+{
+"id": "taipei-zoo",
+"zh": "動物園",
+"en": "Taipei Zoo",
+"lat": 24.99832,
+"lng": 121.57945,
+"lines": [
+"BR"
+]
+},
+{
+"id": "taipower-building",
+"zh": "台電大樓",
+"en": "Taipower Building",
+"lat": 25.02067,
+"lng": 121.52821,
+"lines": [
+"G"
+]
+},
+{
+"id": "tamsui",
+"zh": "淡水",
+"en": "Tamsui",
+"lat": 25.16777,
+"lng": 121.44557,
+"lines": [
+"R"
+]
+},
+{
+"id": "technology-building",
+"zh": "科技大樓",
+"en": "Technology Building",
+"lat": 25.0261,
+"lng": 121.54346,
+"lines": [
+"BR"
+]
+},
+{
+"id": "touqianzhuang",
+"zh": "頭前庄",
+"en": "Touqianzhuang",
+"lat": 25.0397,
+"lng": 121.46085,
+"lines": [
+"O",
+"Y"
+]
+},
+{
+"id": "tucheng",
+"zh": "土城",
+"en": "Tucheng",
+"lat": 24.97318,
+"lng": 121.44439,
+"lines": [
+"BL"
+]
+},
+{
+"id": "wanfang-community",
+"zh": "萬芳社區",
+"en": "Wanfang Community",
+"lat": 24.99861,
+"lng": 121.56812,
+"lines": [
+"BR"
+]
+},
+{
+"id": "wanfang-hospital",
+"zh": "萬芳醫院",
+"en": "Wanfang Hospital",
+"lat": 24.99943,
+"lng": 121.55814,
+"lines": [
+"BR"
+]
+},
+{
+"id": "wanlong",
+"zh": "萬隆",
+"en": "Wanlong",
+"lat": 25.0019,
+"lng": 121.53902,
+"lines": [
+"G"
+]
+},
+{
+"id": "wende",
+"zh": "文德",
+"en": "Wende",
+"lat": 25.07856,
+"lng": 121.58494,
+"lines": [
+"BR"
+]
+},
+{
+"id": "xiangshan",
+"zh": "象山",
+"en": "Xiangshan",
+"lat": 25.03284,
+"lng": 121.56976,
+"lines": [
+"R"
+]
+},
+{
+"id": "xianse-temple",
+"zh": "先嗇宮",
+"en": "Xianse Temple",
+"lat": 25.04643,
+"lng": 121.47168,
+"lines": [
+"O"
+]
+},
+{
+"id": "xiaobitan",
+"zh": "小碧潭",
+"en": "Xiaobitan",
+"lat": 24.97176,
+"lng": 121.5306,
+"lines": [
+"G"
+]
+},
+{
+"id": "xiaonanmen",
+"zh": "小南門",
+"en": "Xiaonanmen",
+"lat": 25.0359,
+"lng": 121.51081,
+"lines": [
+"G"
+]
+},
+{
+"id": "xihu",
+"zh": "西湖",
+"en": "Xihu",
+"lat": 25.08219,
+"lng": 121.56732,
+"lines": [
+"BR"
+]
+},
+{
+"id": "ximen",
+"zh": "西門",
+"en": "Ximen",
+"lat": 25.04271,
+"lng": 121.50861,
+"lines": [
+"BL",
+"G"
+]
+},
+{
+"id": "xinbeitou",
+"zh": "新北投",
+"en": "Xinbeitou",
+"lat": 25.13696,
+"lng": 121.50317,
+"lines": [
+"R"
+]
+},
+{
+"id": "xindian",
+"zh": "新店",
+"en": "Xindian",
+"lat": 24.95807,
+"lng": 121.53763,
+"lines": [
+"G"
+]
+},
+{
+"id": "xindian-district-office",
+"zh": "新店區公所",
+"en": "Xindian District Office",
+"lat": 24.96739,
+"lng": 121.54135,
+"lines": [
+"G"
+]
+},
+{
+"id": "xingfu",
+"zh": "幸福",
+"en": "Xingfu",
+"lat": 25.05002,
+"lng": 121.45998,
+"lines": [
+"Y"
+]
+},
+{
+"id": "xingtian-temple",
+"zh": "行天宮",
+"en": "Xingtian Temple",
+"lat": 25.05941,
+"lng": 121.53316,
+"lines": [
+"O"
+]
+},
+{
+"id": "xinhai",
+"zh": "辛亥",
+"en": "Xinhai",
+"lat": 25.00548,
+"lng": 121.55706,
+"lines": [
+"BR"
+]
+},
+{
+"id": "xinpu",
+"zh": "新埔",
+"en": "Xinpu",
+"lat": 25.02346,
+"lng": 121.46831,
+"lines": [
+"BL"
+]
+},
+{
+"id": "xinpu-minsheng",
+"zh": "新埔民生",
+"en": "Xinpu Minsheng",
+"lat": 25.02617,
+"lng": 121.46665,
+"lines": [
+"Y"
+]
+},
+{
+"id": "xinyi-anhe",
+"zh": "信義安和",
+"en": "Xinyi Anhe",
+"lat": 25.03316,
+"lng": 121.55267,
+"lines": [
+"R"
+]
+},
+{
+"id": "xinzhuang",
+"zh": "新莊",
+"en": "Xinzhuang",
+"lat": 25.03633,
+"lng": 121.45336,
+"lines": [
+"O"
+]
+},
+{
+"id": "xiulang-bridge",
+"zh": "秀朗橋",
+"en": "Xiulang Bridge",
+"lat": 24.99032,
+"lng": 121.52503,
+"lines": [
+"Y"
+]
+},
+{
+"id": "yongan-market",
+"zh": "永安市場",
+"en": "Yongan Market",
+"lat": 25.00241,
+"lng": 121.5109,
+"lines": [
+"O"
+]
+},
+{
+"id": "yongchun",
+"zh": "永春",
+"en": "Yongchun",
+"lat": 25.04088,
+"lng": 121.5757,
+"lines": [
+"BL"
+]
+},
+{
+"id": "yongning",
+"zh": "永寧",
+"en": "Yongning",
+"lat": 24.96687,
+"lng": 121.43627,
+"lines": [
+"BL"
+]
+},
+{
+"id": "yuanshan",
+"zh": "圓山",
+"en": "Yuanshan",
+"lat": 25.07142,
+"lng": 121.52014,
+"lines": [
+"R"
+]
+},
+{
+"id": "zhishan",
+"zh": "芝山",
+"en": "Zhishan",
+"lat": 25.103,
+"lng": 121.52252,
+"lines": [
+"R"
+]
+},
+{
+"id": "zhonghe",
+"zh": "中和",
+"en": "Zhonghe",
+"lat": 25.00236,
+"lng": 121.49621,
+"lines": [
+"Y"
+]
+},
+{
+"id": "zhongshan",
+"zh": "中山",
+"en": "Zhongshan",
+"lat": 25.05263,
+"lng": 121.52039,
+"lines": [
+"G",
+"R"
+]
+},
+{
+"id": "zhongshan-elementary-school",
+"zh": "中山國小",
+"en": "Zhongshan Elementary School",
+"lat": 25.06267,
+"lng": 121.5266,
+"lines": [
+"O"
+]
+},
+{
+"id": "zhongshan-junior-high-school",
+"zh": "中山國中",
+"en": "Zhongshan Junior High School",
+"lat": 25.06069,
+"lng": 121.5442,
+"lines": [
+"BR"
+]
+},
+{
+"id": "zhongxiao-dunhua",
+"zh": "忠孝敦化",
+"en": "Zhongxiao Dunhua",
+"lat": 25.04151,
+"lng": 121.54948,
+"lines": [
+"BL"
+]
+},
+{
+"id": "zhongxiao-fuxing",
+"zh": "忠孝復興",
+"en": "Zhongxiao Fuxing",
+"lat": 25.04131,
+"lng": 121.54376,
+"lines": [
+"BL",
+"BR"
+]
+},
+{
+"id": "zhongxiao-xinsheng",
+"zh": "忠孝新生",
+"en": "Zhongxiao Xinsheng",
+"lat": 25.04229,
+"lng": 121.53284,
+"lines": [
+"BL",
+"O"
+]
+},
+{
+"id": "zhongyi",
+"zh": "忠義",
+"en": "Zhongyi",
+"lat": 25.13095,
+"lng": 121.47337,
+"lines": [
+"R"
+]
+},
+{
+"id": "zhongyuan",
+"zh": "中原",
+"en": "Zhongyuan",
+"lat": 25.00817,
+"lng": 121.48428,
+"lines": [
+"Y"
+]
+},
+{
+"id": "zhuwei",
+"zh": "竹圍",
+"en": "Zhuwei",
+"lat": 25.13697,
+"lng": 121.45951,
+"lines": [
+"R"
+]
+}
+]
+}
