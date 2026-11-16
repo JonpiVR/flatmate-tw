@@ -30,6 +30,19 @@ services:
     environment:
       DATABASE_URL: postgresql://roomie:${POSTGRES_PASSWORD}@db:5432/roomie
       PUBLIC_URL: https://roomie.46-250-252-8.sslip.io
+      UPLOAD_DIR: /data/uploads
+      # optional integrations – the app works without them (see README "Configuration")
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      DEV_LOGIN_LINKS: ${DEV_LOGIN_LINKS:-0}
+      LINE_CHANNEL_ID: ${LINE_CHANNEL_ID:-}
+      LINE_CHANNEL_SECRET: ${LINE_CHANNEL_SECRET:-}
+      LINE_MESSAGING_TOKEN: ${LINE_MESSAGING_TOKEN:-}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
+    volumes:
+      - ./data/uploads:/data/uploads
     networks: [default, stream]
     logging:
       driver: json-file

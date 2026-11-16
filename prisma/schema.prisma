@@ -25,6 +25,7 @@ enum ListingStatus {
   active
   paused
   filled
+  removed
 }
 
 enum ReportTargetType {
@@ -40,16 +41,23 @@ enum ReportStatus {
 }
 
 model User {
-  id               String   @id @default(cuid())
-  email            String?  @unique
-  lineId           String?  @unique
+  id               String    @id @default(cuid())
+  email            String?   @unique
+  lineId           String?   @unique
   name             String
   avatarUrl        String?
-  locale           String   @default("zh-TW")
-  verifiedEduEmail Boolean  @default(false)
-  verifiedPhone    Boolean  @default(false)
-  role             Role     @default(user)
-  createdAt        DateTime @default(now())
+  locale           String    @default("zh-TW")
+  verifiedEduEmail Boolean   @default(false)
+  verifiedPhone    Boolean   @default(false)
+  eduEmail         String?
+  role             Role      @default(user)
+  consentAt        DateTime?
+  bannedAt         DateTime?
+  notifyEmail      Boolean   @default(true)
+  createdAt        DateTime  @default(now())
+
+  sessions Session[]
+  pushSubs PushSubscription[]
 
   profile       Profile?
   listings      Listing[]
@@ -60,21 +68,21 @@ model User {
 }
 
 model Profile {
-  userId        String  @id
-  user          User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId         String   @id
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   birthYearRange String?
-  occupation    String?
-  school        String?
-  languages     String[]
-  bio           String?
-  sleepSchedule String?
-  cleanliness   Int?    // 1-5
-  cooking       String?
-  guests        String?
-  smoking       String?
-  pets          String?
-  noise         String?
-  wfh           String?
+  occupation     String?
+  school         String?
+  languages      String[]
+  bio            String?
+  sleepSchedule  String?
+  cleanliness    Int? // 1-5
+  cooking        String?
+  guests         String?
+  smoking        String?
+  pets           String?
+  noise          String?
+  wfh            String?
 }
 
 model Listing {
@@ -83,7 +91,7 @@ model Listing {
   owner             User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   title             String
   description       String
-  rent              Int           // NT$ / month
+  rent              Int // NT$ / month
   utilitiesNote     String?
   electricityPerKwh Decimal?      @db.Decimal(5, 2)
   deposit           Int?
@@ -92,10 +100,14 @@ model Listing {
   minStayMonths     Int?
   furnished         Boolean       @default(false)
   district          String
-  address           String?       // never public
-  lat               Float?        // rounded before display
+  address           String? // never public
+  lat               Float? // rounded before display
   lng               Float?
-  nearestMrt        String?
+  nearestMrt        String? // station id from src/data/mrt.json
+  latApprox         Float? // public, rounded + jittered
+  lngApprox         Float?
+  languages         String[] // languages spoken in the household
+  flatmateInvite    String?       @unique
   flatmateCount     Int           @default(1)
   sharedSpaces      String[]
   householdGender   String?
@@ -105,11 +117,13 @@ model Listing {
   contractType      ContractType  @default(unclear)
   status            ListingStatus @default(draft)
   createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
 
   photos        ListingPhoto[]
   flatmates     ListingFlatmate[]
   conversations Conversation[]
 
+  @@index([ownerId])
   @@index([status, district])
   @@index([rent])
 }
@@ -120,6 +134,8 @@ model ListingPhoto {
   listing   Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
   url       String
   order     Int     @default(0)
+
+  @@index([listingId, order])
 }
 
 model ListingFlatmate {
@@ -129,15 +145,18 @@ model ListingFlatmate {
   userId      String?
   user        User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
   description String?
+
+  @@unique([listingId, userId])
 }
 
 model Conversation {
-  id           String                    @id @default(cuid())
-  listingId    String
-  listing      Listing                   @relation(fields: [listingId], references: [id], onDelete: Cascade)
-  createdAt    DateTime                  @default(now())
-  participants ConversationParticipant[]
-  messages     Message[]
+  id            String                    @id @default(cuid())
+  listingId     String
+  listing       Listing                   @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  createdAt     DateTime                  @default(now())
+  lastMessageAt DateTime                  @default(now())
+  participants  ConversationParticipant[]
+  messages      Message[]
 }
 
 model ConversationParticipant {
@@ -145,8 +164,11 @@ model ConversationParticipant {
   conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   userId         String
   user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lastReadAt     DateTime?
+  lastEmailAt    DateTime?
 
   @@id([conversationId, userId])
+  @@index([userId])
 }
 
 model Message {
@@ -170,5 +192,41 @@ model Report {
   targetId   String
   reason     String
   status     ReportStatus     @default(open)
+  adminNote  String?
   createdAt  DateTime         @default(now())
+
+  @@index([status, createdAt])
+}
+
+model Session {
+  id        String   @id // sha256 of the cookie token
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+// magic links (login) and .edu.tw verification links
+model EmailToken {
+  id        String    @id // sha256 of the token
+  email     String
+  purpose   String // login | edu
+  userId    String?
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([email, createdAt])
+}
+
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
 }

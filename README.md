@@ -7,6 +7,37 @@ Full plan: [`docs/project-plan.md`](docs/project-plan.md).
 
 ## Stack
 Next.js 15 (App Router, TypeScript) · Tailwind 4 · next-intl (zh-TW default, en) · PostgreSQL 17 + Prisma 6 · Docker.
+Maps: Leaflet + OpenStreetMap. Images: sharp (resized to WebP, EXIF/GPS stripped). Push: web-push (VAPID).
+
+## What's in the MVP
+| Area | Where |
+|---|---|
+| Login: email magic link + LINE Login, onboarding with consent | `src/app/[locale]/login`, `welcome`, `api/auth/line/*`, `src/lib/auth.ts` |
+| Profiles + lifestyle, avatar upload, `.edu.tw` verification | `profile`, `users/[id]`, `settings`, `src/app/actions/account.ts` |
+| Listings: form, photos (max 10), Taiwan rental-condition badges, flatmates + invite link | `listings/*`, `src/app/actions/listing.ts`, `src/components/ListingForm.tsx` |
+| Search: filters (price, district, MRT line/station, date, gender, language, badges), list + map | `search`, `src/lib/listings.ts` |
+| Compatibility score (weights in one place) | `src/lib/compat.ts` |
+| Chat (polling every 4 s) + notifications (email / web push / LINE) | `messages/*`, `src/app/actions/chat.ts`, `src/lib/notify.ts` |
+| Reports + admin dashboard (reports, cheap-listing flags, bans) | `admin`, `src/app/actions/admin.ts` |
+| PWA: manifest, service worker (offline fallback, push) | `src/app/manifest.ts`, `public/sw.js` |
+| Privacy: approx. map location only, data export, account deletion | `src/lib/geo.ts`, `api/me/export`, `settings` |
+| Legal drafts (need legal review!) | `src/content/legal.ts` |
+
+All UI texts live in `messages/zh-TW.json` and `messages/en.json` – always add a key to **both**.
+MRT stations: `src/data/mrt.json` (from OpenStreetMap, ODbL).
+
+## Configuration (server `.env`, all optional except the DB password)
+| Variable | Effect |
+|---|---|
+| `POSTGRES_PASSWORD` | required |
+| `RESEND_API_KEY`, `EMAIL_FROM` | real emails (login links, notifications). Without it there is no email login … |
+| `DEV_LOGIN_LINKS=1` | … unless this is set: the login link is shown on screen (closed testing only, never for admins) |
+| `LINE_CHANNEL_ID`, `LINE_CHANNEL_SECRET` | "Continue with LINE" (LINE Login channel, callback `https://<host>/api/auth/line/callback`) |
+| `LINE_MESSAGING_TOKEN` | LINE notifications via the official account (users must add it as friend) |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | web push (`npx web-push generate-vapid-keys`) |
+
+Make someone admin (on the server):
+`docker exec roomie-db psql -U roomie -c "UPDATE \"User\" SET role='admin' WHERE email='name@example.com'"`
 
 ## Local development
 Needs Node 22 and Docker.
