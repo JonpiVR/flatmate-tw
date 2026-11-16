@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "Roomie TW",
+    "appName": "Flatmate",
     "tagline": "Find your next flatmate in Taiwan",
     "description": "Rooms in shared apartments in Taipei, posted by the people who live there. Profiles, compatibility score, rental conditions like household registration and tax declaration – all in one place.",
     "copied": "Copied",
@@ -8,8 +8,21 @@
     "notFound": "This page doesn't exist (anymore).",
     "backHome": "Back to start"
   },
-  "nav": { "home": "Home", "search": "Search", "post": "Offer room", "messages": "Messages", "me": "Me", "login": "Log in", "admin": "Admin" },
-  "footer": { "safety": "Safety tips", "privacy": "Privacy", "terms": "Terms", "notBroker": "We connect people – we are not a broker." },
+  "nav": {
+    "home": "Home",
+    "search": "Search",
+    "post": "Offer room",
+    "messages": "Messages",
+    "me": "Me",
+    "login": "Log in",
+    "admin": "Admin"
+  },
+  "footer": {
+    "safety": "Safety tips",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "notBroker": "We connect people – we are not a broker."
+  },
   "login": {
     "title": "Log in or sign up",
     "subtitle": "One step – no password needed.",
@@ -23,17 +36,17 @@
     "invalidEmail": "Please enter a valid email address.",
     "tooMany": "Too many attempts. Please try again in an hour.",
     "emailUnavailable": "Login by email isn't available right now. Please try later.",
-    "emailSubject": "Your login link for Roomie TW",
-    "emailBody": "Hi!\n\nClick here to log in to Roomie TW (valid for 30 minutes):\n{link}\n\nIf you didn't request this, just ignore this email.",
+    "emailSubject": "Your login link for Flatmate",
+    "emailBody": "Hi!\n\nClick here to log in to Flatmate (valid for 30 minutes):\n{link}\n\nIf you didn't request this, just ignore this email.",
     "expired": "This login link has expired or was already used. Please request a new one.",
     "banned": "This account has been suspended.",
     "lineError": "LINE login didn't work. Please try again.",
     "noPassword": "New here? Logging in for the first time creates your account.",
-    "confirmTitle": "Log in to Roomie TW",
+    "confirmTitle": "Log in to Flatmate",
     "confirmButton": "Log in"
   },
   "welcome": {
-    "title": "Welcome to Roomie TW!",
+    "title": "Welcome to Flatmate!",
     "intro": "Before you start: what should others call you?",
     "name": "Display name",
     "nameHint": "First name or nickname is enough.",
@@ -76,29 +89,100 @@
     "verifiedPhone": "Phone"
   },
   "opt": {
-    "sleep": { "early": "Early bird", "normal": "Regular", "late": "Night owl" },
-    "freq": { "rarely": "Rarely", "sometimes": "Sometimes", "often": "Often" },
-    "noise": { "quiet": "Quiet", "moderate": "In between", "lively": "Lively" },
-    "wfh": { "never": "Never", "sometimes": "Sometimes", "often": "Often" },
-    "smoking": { "no": "Non-smoker", "outside": "Smokes outside only", "yes": "Smoker" },
-    "pets": { "no": "No pets please", "ok": "Pets are fine", "have": "Has pets" },
-    "lang": { "zh": "Mandarin", "en": "English", "nan": "Taiwanese", "ja": "Japanese", "ko": "Korean", "de": "German", "fr": "French", "es": "Spanish", "vi": "Vietnamese", "id": "Indonesian", "other": "Other" },
-    "age": { "u20": "Under 20", "20_24": "20–24", "25_29": "25–29", "30_34": "30–34", "35_39": "35–39", "40p": "40+" },
-    "space": { "kitchen": "Kitchen", "living_room": "Living room", "washing_machine": "Washing machine", "fridge": "Fridge", "balcony": "Balcony", "rooftop": "Rooftop" },
-    "hhGender": { "any": "Any gender welcome", "female": "Women only", "male": "Men only" },
-    "report": { "scam": "Scam / asks for money", "fake": "Fake or misleading", "offensive": "Offensive or harassment", "discrimination": "Discrimination", "spam": "Spam / advertising", "other": "Something else" }
+    "sleep": {
+      "early": "Early bird",
+      "normal": "Regular",
+      "late": "Night owl"
+    },
+    "freq": {
+      "rarely": "Rarely",
+      "sometimes": "Sometimes",
+      "often": "Often"
+    },
+    "noise": {
+      "quiet": "Quiet",
+      "moderate": "In between",
+      "lively": "Lively"
+    },
+    "wfh": {
+      "never": "Never",
+      "sometimes": "Sometimes",
+      "often": "Often"
+    },
+    "smoking": {
+      "no": "Non-smoker",
+      "outside": "Smokes outside only",
+      "yes": "Smoker"
+    },
+    "pets": {
+      "no": "No pets please",
+      "ok": "Pets are fine",
+      "have": "Has pets"
+    },
+    "lang": {
+      "zh": "Mandarin",
+      "en": "English",
+      "nan": "Taiwanese",
+      "ja": "Japanese",
+      "ko": "Korean",
+      "de": "German",
+      "fr": "French",
+      "es": "Spanish",
+      "vi": "Vietnamese",
+      "id": "Indonesian",
+      "other": "Other"
+    },
+    "age": {
+      "u20": "Under 20",
+      "20_24": "20–24",
+      "25_29": "25–29",
+      "30_34": "30–34",
+      "35_39": "35–39",
+      "40p": "40+"
+    },
+    "space": {
+      "kitchen": "Kitchen",
+      "living_room": "Living room",
+      "washing_machine": "Washing machine",
+      "fridge": "Fridge",
+      "balcony": "Balcony",
+      "rooftop": "Rooftop"
+    },
+    "hhGender": {
+      "any": "Any gender welcome",
+      "female": "Women only",
+      "male": "Men only"
+    },
+    "report": {
+      "scam": "Scam / asks for money",
+      "fake": "Fake or misleading",
+      "offensive": "Offensive or harassment",
+      "discrimination": "Discrimination",
+      "spam": "Spam / advertising",
+      "other": "Something else"
+    }
   },
   "badge": {
     "register": "Household registration (入籍)",
     "tax": "Rent tax-deductible (報稅)",
     "subsidy": "Rent subsidy possible (補貼)",
-    "contract": { "separate": "Own contract with landlord", "sublet_consent": "Sublet with landlord consent", "unclear": "Contract situation unclear" }
+    "contract": {
+      "separate": "Own contract with landlord",
+      "sublet_consent": "Sublet with landlord consent",
+      "unclear": "Contract situation unclear"
+    }
   },
   "compat": {
     "title": "Your compatibility",
     "pill": "{score}% match",
-    "conflict": { "smoking": "Smoking", "pets": "Pets" },
-    "conflictLong": { "smoking": "Smoking preferences don't fit.", "pets": "Pet preferences don't fit." },
+    "conflict": {
+      "smoking": "Smoking",
+      "pets": "Pets"
+    },
+    "conflictLong": {
+      "smoking": "Smoking preferences don't fit.",
+      "pets": "Pet preferences don't fit."
+    },
     "needLogin": "Log in and fill in your profile to see how well you'd fit with the people living here.",
     "needProfile": "Fill in your lifestyle profile to see how well you'd fit with the people living here.",
     "completeProfile": "Complete profile",
@@ -112,9 +196,24 @@
     "availableFrom": "From {date, date, medium}",
     "nearMrt": "MRT {station}",
     "flatmatesShort": "{n, plural, =0 {no flatmates} one {# flatmate} other {# flatmates}}",
-    "status": { "draft": "Draft", "active": "Online", "paused": "Paused", "filled": "Filled", "removed": "Removed by moderators" },
-    "statusBanner": { "draft": "Draft – only you can see this listing.", "paused": "Paused – only you can see this listing.", "filled": "This room has been filled.", "removed": "This listing was removed by moderators." },
-    "statusError": { "forbidden": "Not allowed.", "removed": "This listing was removed by moderators.", "limit": "New accounts can have at most 2 listings online in their first week." },
+    "status": {
+      "draft": "Draft",
+      "active": "Online",
+      "paused": "Paused",
+      "filled": "Filled",
+      "removed": "Removed by moderators"
+    },
+    "statusBanner": {
+      "draft": "Draft – only you can see this listing.",
+      "paused": "Paused – only you can see this listing.",
+      "filled": "This room has been filled.",
+      "removed": "This listing was removed by moderators."
+    },
+    "statusError": {
+      "forbidden": "Not allowed.",
+      "removed": "This listing was removed by moderators.",
+      "limit": "New accounts can have at most 2 listings online in their first week."
+    },
     "currentStatus": "Status",
     "publish": "Publish",
     "reactivate": "Put online again",
@@ -152,7 +251,8 @@
     "contact": "Send a message",
     "posted": "Posted {date}",
     "joined": "You're now shown as a flatmate in this listing.",
-    "contactLimit": "You've contacted many listings today. Please try again tomorrow."
+    "contactLimit": "You've contacted many listings today. Please try again tomorrow.",
+    "blockedNotice": "You can't contact this person."
   },
   "listingForm": {
     "newTitle": "Offer a room",
@@ -258,14 +358,20 @@
     "read": "Read",
     "back": "Back",
     "addressNote": "The exact address is shared here in the chat – ask for a viewing.",
-    "error": { "login": "Please log in again.", "empty": "Message is empty.", "forbidden": "Not allowed.", "limit": "You're sending too many messages. Please wait a bit." }
+    "error": {
+      "login": "Please log in again.",
+      "empty": "Message is empty.",
+      "forbidden": "Not allowed.",
+      "limit": "You're sending too many messages. Please wait a bit.",
+      "blocked": "You can't message this person."
+    }
   },
   "push": {
     "off": "Get notified about new messages on this device?",
     "on": "Notifications are on for this device.",
     "denied": "Notifications are blocked in your browser settings.",
     "unsupported": "This browser doesn't support notifications.",
-    "ios": "On iPhone: add Roomie TW to your home screen (Share → Add to Home Screen) to get notifications.",
+    "ios": "On iPhone: add Flatmate to your home screen (Share → Add to Home Screen) to get notifications.",
     "enable": "Turn on",
     "disable": "Turn off"
   },
@@ -330,9 +436,18 @@
     "beFirst": "Be the first to post a room",
     "howTitle": "How it works",
     "how": {
-      "profile": { "title": "Create a profile", "text": "Tell others how you live: sleep schedule, tidiness, guests, languages." },
-      "match": { "title": "See who fits", "text": "Every room shows the current flatmates and a compatibility score." },
-      "chat": { "title": "Chat and visit", "text": "Message directly, get notified by email or push, and arrange a viewing." }
+      "profile": {
+        "title": "Create a profile",
+        "text": "Tell others how you live: sleep schedule, tidiness, guests, languages."
+      },
+      "match": {
+        "title": "See who fits",
+        "text": "Every room shows the current flatmates and a compatibility score."
+      },
+      "chat": {
+        "title": "Chat and visit",
+        "text": "Message directly, get notified by email or push, and arrange a viewing."
+      }
     },
     "badgesTitle": "入籍 · 報稅 · 補貼 at a glance",
     "badgesText": "Every listing states whether you can register your household, declare the rent for tax and apply for the rent subsidy – and what kind of contract you'd sign.",
@@ -373,7 +488,7 @@
     "eduOk": "Your university email is verified.",
     "eduExpired": "This verification link has expired.",
     "eduInvalid": "Please enter an address ending in .edu.tw.",
-    "eduEmailSubject": "Verify your university email for Roomie TW",
+    "eduEmailSubject": "Verify your university email for Flatmate",
     "eduEmailBody": "Click here to verify your university email (valid for 24 hours):\n{link}",
     "eduConfirmTitle": "Verify university email",
     "eduConfirmButton": "Verify",
@@ -427,11 +542,35 @@
       "chat": "Keep the conversation in the app until you trust the person."
     },
     "sections": {
-      "scams": { "h": "Common scams", "p": "Prices far below the area's usual rent, pressure to decide immediately, requests to pay via convenience-store codes or crypto, and landlords who can't show the room are red flags. Report such listings – we check every report." },
-      "viewing": { "h": "The viewing", "p": "Bring a friend if you can, check the water pressure, electricity meter, windows, locks and fire safety. Take photos of the room's condition on move-in day – it helps when you get your deposit back." },
-      "contract": { "h": "The contract", "p": "Taiwan's Ministry of the Interior publishes a standard residential lease (住宅租賃契約書範本). Compare your contract with it. The deposit may not exceed two months' rent." },
-      "sublet": { "h": "Subletting", "p": "Many leases forbid subletting without the landlord's consent. If you sign with a tenant instead of the landlord, ask to see the landlord's written consent – otherwise you might have to move out at short notice." },
-      "subsidy": { "h": "Household registration, tax and rent subsidy", "p": "To apply for the government rent subsidy you usually need a lease and, in many cases, the landlord's cooperation. Ask before signing whether you can register your household (入籍) and declare the rent (報稅) – listings here show this upfront." }
+      "scams": {
+        "h": "Common scams",
+        "p": "Prices far below the area's usual rent, pressure to decide immediately, requests to pay via convenience-store codes or crypto, and landlords who can't show the room are red flags. Report such listings – we check every report."
+      },
+      "viewing": {
+        "h": "The viewing",
+        "p": "Bring a friend if you can, check the water pressure, electricity meter, windows, locks and fire safety. Take photos of the room's condition on move-in day – it helps when you get your deposit back."
+      },
+      "contract": {
+        "h": "The contract",
+        "p": "Taiwan's Ministry of the Interior publishes a standard residential lease (住宅租賃契約書範本). Compare your contract with it. The deposit may not exceed two months' rent."
+      },
+      "sublet": {
+        "h": "Subletting",
+        "p": "Many leases forbid subletting without the landlord's consent. If you sign with a tenant instead of the landlord, ask to see the landlord's written consent – otherwise you might have to move out at short notice."
+      },
+      "subsidy": {
+        "h": "Household registration, tax and rent subsidy",
+        "p": "To apply for the government rent subsidy you usually need a lease and, in many cases, the landlord's cooperation. Ask before signing whether you can register your household (入籍) and declare the rent (報稅) – listings here show this upfront."
+      }
     }
+  },
+  "block": {
+    "block": "Block",
+    "unblock": "Unblock",
+    "confirm": "Block this person? You won't be able to message each other and you won't see their listings anymore.",
+    "youBlocked": "You blocked this person. Unblock them to continue the conversation.",
+    "unavailable": "This conversation is no longer available.",
+    "settingsTitle": "Blocked people",
+    "none": "You haven't blocked anyone."
   }
 }

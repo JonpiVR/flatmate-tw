@@ -9,6 +9,8 @@ import ChatThread from "@/components/ChatThread";
 import SafetyTips from "@/components/SafetyTips";
 import PushToggle from "@/components/PushToggle";
 import { PUSH_ENABLED } from "@/lib/config";
+import { blockedEitherWay, iBlocked } from "@/lib/blocks";
+import BlockButton from "@/components/BlockButton";
 
 export const metadata = { robots: { index: false } };
 
@@ -33,6 +35,9 @@ export default async function Conversation({ params }: { params: Promise<{ local
   const other = c.participants.find((p) => p.userId !== user.id);
   const cover = coverUrl(c.listing);
   const iAmSeeker = c.listing.ownerId !== user.id;
+  const blocked = other ? await blockedEitherWay(user.id, other.userId) : false;
+  const blockedByMe = other ? await iBlocked(user.id, other.userId) : false;
+  const tb = await getTranslations("block");
   return (
     <main className="mx-auto flex max-w-2xl flex-col px-4 pt-4">
       <div className="mb-3 flex items-center gap-3">
@@ -42,6 +47,11 @@ export default async function Conversation({ params }: { params: Promise<{ local
             <Avatar url={other.user.avatarUrl} name={other.user.name} size={36} />
             <span className="font-semibold">{other.user.name}</span>
           </Link>
+        )}
+        {other && (
+          <div className="ml-auto">
+            <BlockButton userId={other.userId} blocked={blockedByMe} locale={locale} back={`/${locale}/messages/${c.id}`} small />
+          </div>
         )}
       </div>
       <Link href={`/listings/${c.listing.id}`} className="card mb-3 flex items-center gap-3 p-2 text-sm hover:bg-stone-50">
@@ -56,7 +66,9 @@ export default async function Conversation({ params }: { params: Promise<{ local
         </div>
       )}
       {PUSH_ENABLED && <PushToggle publicKey={process.env.VAPID_PUBLIC_KEY!} compact />}
+      {blocked && <p className="mb-3 rounded-xl bg-stone-100 p-3 text-sm text-stone-600">{blockedByMe ? tb("youBlocked") : tb("unavailable")}</p>}
       <ChatThread
+        disabled={blocked}
         conversationId={c.id}
         me={user.id}
         locale={locale}

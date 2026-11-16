@@ -19,7 +19,7 @@ export async function GET() {
   return new Response(JSON.stringify(data, null, 2), {
     headers: {
       "Content-Type": "application/json",
-      "Content-Disposition": `attachment; filename="roomie-tw-data-${user.id}.json"`,
+      "Content-Disposition": `attachment; filename="flatmate-data-${user.id}.json"`,
     },
   });
 }

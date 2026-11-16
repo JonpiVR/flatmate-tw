@@ -56,8 +56,10 @@ model User {
   notifyEmail      Boolean   @default(true)
   createdAt        DateTime  @default(now())
 
-  sessions Session[]
-  pushSubs PushSubscription[]
+  sessions  Session[]
+  pushSubs  PushSubscription[]
+  blocking  Block[]            @relation("blocker")
+  blockedBy Block[]            @relation("blocked")
 
   profile       Profile?
   listings      Listing[]
@@ -229,4 +231,16 @@ model PushSubscription {
   p256dh    String
   auth      String
   createdAt DateTime @default(now())
+}
+
+// "Block user": no messages either way, the blocked person's listings are hidden for the blocker
+model Block {
+  blockerId String
+  blocker   User     @relation("blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blockedId String
+  blocked   User     @relation("blocked", fields: [blockedId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([blockerId, blockedId])
+  @@index([blockedId])
 }

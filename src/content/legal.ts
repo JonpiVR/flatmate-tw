@@ -7,7 +7,7 @@ export const privacy: Record<"en" | "zh-TW", Doc> = {
     updated: "Draft – November 2026",
     draft: "This is a draft for the closed beta and has not yet been reviewed by a lawyer.",
     sections: [
-      { h: "Who we are", p: ["Roomie TW is a university project that connects people who share apartments in Taiwan. We are not a real-estate broker."] },
+      { h: "Who we are", p: ["Flatmate is a university project that connects people who share apartments in Taiwan. We are not a real-estate broker."] },
       { h: "What we collect", p: [
         "Account data: email address or LINE user ID, display name, profile photo.",
         "Profile data you choose to add: age range, occupation/school, languages, lifestyle answers, bio.",
@@ -28,7 +28,7 @@ export const privacy: Record<"en" | "zh-TW", Doc> = {
     updated: "草稿 – 2026 年 11 月",
     draft: "本文件為封閉測試用草稿，尚未經律師審閱。",
     sections: [
-      { h: "我們是誰", p: ["室友圈 Roomie TW 是一個大學專題，協助在台灣合租的人互相認識。我們不是房仲業者。"] },
+      { h: "我們是誰", p: ["Flatmate 是一個大學專題，協助在台灣合租的人互相認識。我們不是房仲業者。"] },
       { h: "我們收集哪些資料", p: [
         "帳號資料：email 或 LINE 使用者 ID、顯示名稱、大頭貼。",
         "你自願填寫的個人檔案：年齡區間、職業／學校、語言、生活習慣、自我介紹。",
@@ -52,7 +52,7 @@ export const terms: Record<"en" | "zh-TW", Doc> = {
     updated: "Draft – November 2026",
     draft: "This is a draft for the closed beta and has not yet been reviewed by a lawyer.",
     sections: [
-      { h: "What we do – and don't", p: ["Roomie TW only helps people find each other. We are not a broker, landlord or party to any rental contract, and we do not handle payments or deposits."] },
+      { h: "What we do – and don't", p: ["Flatmate only helps people find each other. We are not a broker, landlord or party to any rental contract, and we do not handle payments or deposits."] },
       { h: "Your responsibility", p: [
         "Only post rooms you are allowed to rent out. Many residential leases in Taiwan do not allow subletting without the landlord's consent – state the contract type honestly.",
         "Information about household registration (入籍), tax declaration (報稅) and rent subsidy (租金補貼) must be correct.",
@@ -68,7 +68,7 @@ export const terms: Record<"en" | "zh-TW", Doc> = {
     updated: "草稿 – 2026 年 11 月",
     draft: "本文件為封閉測試用草稿，尚未經律師審閱。",
     sections: [
-      { h: "我們的角色", p: ["室友圈只協助使用者互相聯繫。我們不是房仲、房東，也不是任何租賃契約的當事人，不經手租金或押金。"] },
+      { h: "我們的角色", p: ["Flatmate 只協助使用者互相聯繫。我們不是房仲、房東，也不是任何租賃契約的當事人，不經手租金或押金。"] },
       { h: "你的責任", p: [
         "只刊登你有權出租的房間。台灣許多住宅租約未經房東同意不得轉租——請誠實標示契約類型。",
         "可入籍、可報稅、可申請租金補貼等資訊必須正確。",

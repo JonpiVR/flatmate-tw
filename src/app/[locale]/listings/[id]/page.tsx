@@ -18,6 +18,7 @@ import VerifiedBadges from "@/components/VerifiedBadges";
 import MapView from "@/components/MapView";
 import SafetyTips from "@/components/SafetyTips";
 import CompatBox from "@/components/CompatBox";
+import { blockedEitherWay } from "@/lib/blocks";
 
 async function load(id: string) {
   return db.listing.findUnique({
@@ -67,6 +68,7 @@ export default async function ListingPage({
   const o = await getTranslations("opt");
   const { joined, limit } = await searchParams;
   const station = stationById(l.nearestMrt);
+  const blocked = !!me && !isOwner && (await blockedEitherWay(me.id, l.ownerId));
   const myProfile = me ? await db.profile.findUnique({ where: { userId: me.id } }) : null;
   const linked = l.flatmates.filter((f) => f.user);
   const described = l.flatmates.filter((f) => !f.user && f.description);
@@ -231,7 +233,8 @@ export default async function ListingPage({
                 <VerifiedBadges edu={l.owner.verifiedEduEmail} phone={l.owner.verifiedPhone} line={!!l.owner.lineId} />
               </div>
             </Link>
-            {!isOwner && l.status === "active" && (
+            {blocked && <p className="rounded-lg bg-stone-100 p-2 text-sm text-stone-600">{t("blockedNotice")}</p>}
+            {!isOwner && !blocked && l.status === "active" && (
               <form action={startConversation}>
                 <input type="hidden" name="locale" value={locale} />
                 <input type="hidden" name="listingId" value={l.id} />

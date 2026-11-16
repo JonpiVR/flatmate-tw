@@ -26,6 +26,12 @@ export default async function Admin({ params }: { params: Promise<{ locale: stri
   setRequestLocale(locale);
   await requireAdmin(locale);
   const t = await getTranslations("admin");
+  const o = await getTranslations("opt");
+  const reasonText = (r: string) => {
+    const [key, ...rest] = r.split(": ");
+    const known = ["scam", "fake", "offensive", "discrimination", "spam", "other"].includes(key);
+    return known ? `${o(`report.${key}`)}${rest.length ? ` – ${rest.join(": ")}` : ""}` : r;
+  };
   const [users, active, filled, convs, openReports] = await Promise.all([
     db.user.count(),
     db.listing.count({ where: { status: "active" } }),
@@ -76,7 +82,7 @@ export default async function Admin({ params }: { params: Promise<{ locale: stri
                   <Link href={`/users/${r.reporter.id}`} className="underline">{r.reporter.name}</Link>
                 </span>
               </div>
-              <p className="mt-2 font-medium">{r.reason}</p>
+              <p className="mt-2 font-medium">{reasonText(r.reason)}</p>
               <p className="mt-1 text-sm">
                 {target ? (target.href ? <Link href={target.href} className="text-teal-700 underline">{target.text}</Link> : target.text) : t("targetGone")}
                 {target?.user && <> · <Link href={`/users/${target.user.id}`} className="underline">{target.user.name}</Link></>}

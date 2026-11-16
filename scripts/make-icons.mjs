@@ -8,14 +8,11 @@ const icon = (pad) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 
 <circle cx="210" cy="285" r="30" fill="#fdba74"/><circle cx="302" cy="285" r="30" fill="#fff"/>
 <path d="M160 392 c0-50 22-72 50-72 s50 22 50 72z" fill="#fdba74"/><path d="M252 392 c0-50 22-72 50-72 s50 22 50 72z" fill="#fff"/>
 </g></svg>`;
-const og = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#0f766e"/>
-<text x="600" y="300" font-family="sans-serif" font-size="96" font-weight="700" fill="#fff" text-anchor="middle">Roomie TW</text>
-<text x="600" y="400" font-family="sans-serif" font-size="44" fill="#ccfbf1" text-anchor="middle">Find your next flatmate in Taiwan</text></svg>`;
 const out = "public/icons";
 await sharp(Buffer.from(icon(false))).resize(192).png().toFile(`${out}/icon-192.png`);
 await sharp(Buffer.from(icon(false))).resize(512).png().toFile(`${out}/icon-512.png`);
 await sharp(Buffer.from(icon(true))).resize(512).png().toFile(`${out}/icon-maskable-512.png`);
 await sharp(Buffer.from(icon(true))).resize(180).png().toFile(`${out}/apple-touch-icon.png`);
 await sharp(Buffer.from(icon(false))).resize(48).png().toFile(`${out}/favicon-48.png`);
-await sharp(Buffer.from(og)).png().toFile(`${out}/og.png`);
+// og.png (share preview) is rendered separately with a browser so Chinese text has a font.
 console.log("icons done");

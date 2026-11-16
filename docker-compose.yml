@@ -1,10 +1,13 @@
 # Production stack on the Tokyo server. Own compose project; only the web container joins the
-# stream stack's network so its Caddy can serve https://roomie.46-250-252-8.sslip.io.
+# stream stack's network so its Caddy can serve https://flatmate.46-250-252-8.sslip.io.
+# (DB user/name stay "roomie" – the app's working name; renaming would need a data migration.)
 # Local dev: see README (docker compose up db + npm run dev).
+name: flatmate
+
 services:
   db:
     image: postgres:17-alpine
-    container_name: roomie-db
+    container_name: flatmate-db
     restart: unless-stopped
     environment:
       POSTGRES_USER: roomie
@@ -23,13 +26,13 @@ services:
       context: .
       args:
         GIT_COMMIT: ${GIT_COMMIT:-unknown}
-    container_name: roomie-web
+    container_name: flatmate-web
     restart: unless-stopped
     depends_on:
       db: {condition: service_healthy}
     environment:
       DATABASE_URL: postgresql://roomie:${POSTGRES_PASSWORD}@db:5432/roomie
-      PUBLIC_URL: https://roomie.46-250-252-8.sslip.io
+      PUBLIC_URL: https://flatmate.46-250-252-8.sslip.io
       UPLOAD_DIR: /data/uploads
       # optional integrations – the app works without them (see README "Configuration")
       RESEND_API_KEY: ${RESEND_API_KEY:-}

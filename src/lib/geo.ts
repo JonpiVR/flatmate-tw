@@ -16,7 +16,7 @@ export async function geocode(address: string): Promise<{ lat: number; lng: numb
   try {
     const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=tw&q=${encodeURIComponent(address)}`;
     const res = await fetch(url, {
-      headers: { "User-Agent": "roomie-tw/0.1 (university project)", "Accept-Language": "zh-TW" },
+      headers: { "User-Agent": "flatmate-tw/0.1 (university project)", "Accept-Language": "zh-TW" },
       signal: AbortSignal.timeout(5000),
     });
     if (!res.ok) return null;

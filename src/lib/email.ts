@@ -11,7 +11,7 @@ export async function sendEmail(to: string, subject: string, text: string): Prom
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      from: process.env.EMAIL_FROM ?? "Roomie TW <noreply@example.com>",
+      from: process.env.EMAIL_FROM ?? "Flatmate <noreply@example.com>",
       to: [to],
       subject,
       text,

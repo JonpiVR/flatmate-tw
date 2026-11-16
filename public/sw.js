@@ -52,7 +52,7 @@ self.addEventListener("fetch", (e) => {
 });
 
 self.addEventListener("push", (e) => {
-  let data = { title: "Roomie TW", body: "", url: "/" };
+  let data = { title: "Flatmate", body: "", url: "/" };
   try {
     data = { ...data, ...e.data.json() };
   } catch {}

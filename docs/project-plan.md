@@ -1,6 +1,6 @@
 # Project Plan: Flatshare Platform for Taiwan
 
-> Working name: **Roomie TW / 室友圈** (final name TBD)
+> Name: **Flatmate** (working name was Roomie TW / 室友圈)
 > One-liner: *WG-Gesucht for Taiwan* — a platform where people who already live in a shared apartment find their next flatmate, and people looking for a room find a home with people they actually get along with.
 
 ## 1. Why this project

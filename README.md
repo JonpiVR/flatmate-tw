@@ -1,9 +1,9 @@
-# Roomie TW / 室友圈
+# Flatmate
 
 Flatshare platform for Taiwan – find your next flatmate, not just a room. University project.
 Full plan: [`docs/project-plan.md`](docs/project-plan.md).
 
-**Live (main branch):** https://roomie.46-250-252-8.sslip.io  ·  health: `/api/health`
+**Live (main branch):** https://flatmate.46-250-252-8.sslip.io  ·  health: `/api/health`
 
 ## Stack
 Next.js 15 (App Router, TypeScript) · Tailwind 4 · next-intl (zh-TW default, en) · PostgreSQL 17 + Prisma 6 · Docker.
@@ -37,7 +37,7 @@ MRT stations: `src/data/mrt.json` (from OpenStreetMap, ODbL).
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | web push (`npx web-push generate-vapid-keys`) |
 
 Make someone admin (on the server):
-`docker exec roomie-db psql -U roomie -c "UPDATE \"User\" SET role='admin' WHERE email='name@example.com'"`
+`docker exec flatmate-db psql -U roomie -c "UPDATE \"User\" SET role='admin' WHERE email='name@example.com'"`
 
 ## Local development
 Needs Node 22 and Docker.
@@ -64,7 +64,8 @@ The server polls `origin/main` every minute (`deploy/deploy.sh`, cron). On a new
 (this includes typecheck + build) and restarts the app. **If the build fails, the old version keeps running** and
 the failure is logged in `data/deploy.log` on the server. No secrets live in GitHub; server secrets are in `.env` on the server only.
 
-Server details (for the maintainer): app `~/roomie-tw`, containers `roomie-web` + `roomie-db`, HTTPS via the shared Caddy.
+Server details (for the maintainer): deploy checkout `~/flatmate-deploy` (only touched by the deploy script; holds `.env` and `data/`),
+containers `flatmate-web` + `flatmate-db`, HTTPS via the shared Caddy. Development happens in a separate checkout.
 
 ## Structure
 ```

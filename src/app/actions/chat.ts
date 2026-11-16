@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { getUser } from "@/lib/auth";
 import { notifyNewMessage } from "@/lib/notify";
 import { canSendMessage, canStartConversation } from "@/lib/ratelimit";
+import { blockedEitherWay } from "@/lib/blocks";
 
 /** Seeker contacts the offerer: opens (or reuses) the conversation for this listing. */
 export async function startConversation(form: FormData) {
@@ -15,6 +16,7 @@ export async function startConversation(form: FormData) {
   if (!user.consentAt) redirect(`/${locale}/welcome`);
   const l = await db.listing.findUnique({ where: { id: listingId } });
   if (!l || l.status !== "active" || l.ownerId === user.id) redirect(`/${locale}/listings/${listingId}`);
+  if (await blockedEitherWay(user.id, l.ownerId)) redirect(`/${locale}/listings/${listingId}`);
   const existing = await db.conversation.findFirst({
     where: { listingId, participants: { some: { userId: user.id } } },
   });
@@ -35,6 +37,8 @@ export async function sendMessage(conversationId: string, body: string) {
     where: { conversationId_userId: { conversationId, userId: user.id } },
   });
   if (!part) return { error: "forbidden" as const };
+  const other = await db.conversationParticipant.findFirst({ where: { conversationId, userId: { not: user.id } }, select: { userId: true } });
+  if (other && (await blockedEitherWay(user.id, other.userId))) return { error: "blocked" as const };
   if (!(await canSendMessage(user.id))) return { error: "limit" as const };
   const now = new Date();
   const m = await db.message.create({ data: { conversationId, senderId: user.id, body: text, createdAt: now } });

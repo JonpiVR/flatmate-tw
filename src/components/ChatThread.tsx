@@ -6,7 +6,7 @@ import ReportButton from "./ReportButton";
 
 type Msg = { id: string; senderId: string; body: string; createdAt: string };
 
-export default function ChatThread({ conversationId, me, initial, initialOtherRead, locale }: { conversationId: string; me: string; initial: Msg[]; initialOtherRead: string | null; locale: string }) {
+export default function ChatThread({ conversationId, me, initial, initialOtherRead, locale, disabled = false }: { conversationId: string; me: string; initial: Msg[]; initialOtherRead: string | null; locale: string; disabled?: boolean }) {
   const t = useTranslations("messages");
   const [msgs, setMsgs] = useState(initial);
   const [otherRead, setOtherRead] = useState(initialOtherRead);
@@ -70,7 +70,7 @@ export default function ChatThread({ conversationId, me, initial, initialOtherRe
         })}
         <div ref={bottom} />
       </div>
-      <form
+      {!disabled && <form
         className="sticky bottom-16 flex gap-2 border-t border-stone-200 bg-stone-50 py-3 md:bottom-0"
         onSubmit={(e) => {
           e.preventDefault();
@@ -104,7 +104,7 @@ export default function ChatThread({ conversationId, me, initial, initialOtherRe
           className="input max-h-40 min-h-[44px] resize-none"
         />
         <button disabled={pending || !text.trim()} className="btn-primary shrink-0">{t("send")}</button>
-      </form>
+      </form>}
       {err && <p className="pb-2 text-sm text-red-600">{err}</p>}
     </div>
   );

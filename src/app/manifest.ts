@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "室友圈 Roomie TW",
-    short_name: "室友圈",
+    name: "Flatmate",
+    short_name: "Flatmate",
     description: "Find your next flatmate in Taiwan · 在台灣找室友",
     start_url: "/",
     display: "standalone",

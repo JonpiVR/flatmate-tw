@@ -9,6 +9,8 @@ import VerifiedBadges from "@/components/VerifiedBadges";
 import ReportButton from "@/components/ReportButton";
 import ListingCard from "@/components/ListingCard";
 import { listingCardInclude } from "@/lib/listings";
+import { iBlocked } from "@/lib/blocks";
+import BlockButton from "@/components/BlockButton";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -39,6 +41,7 @@ export default async function UserPage({
   const { saved } = await searchParams;
   const p = user.profile;
   const isMe = me?.id === user.id;
+  const blockedByMe = !!me && !isMe && (await iBlocked(me.id, user.id));
   return (
     <main className="mx-auto max-w-2xl px-4 py-8">
       {saved && <p className="mb-4 rounded-xl bg-teal-50 p-3 text-sm text-teal-900">{t("saved")}</p>}
@@ -61,7 +64,12 @@ export default async function UserPage({
         </div>
         <div className="mt-5 flex items-center justify-between">
           {isMe ? <Link href="/profile" className="btn text-sm">{t("edit")}</Link> : <span />}
-          {!isMe && <ReportButton type="user" id={user.id} />}
+          {!isMe && (
+            <div className="flex items-center gap-4">
+              {me && <BlockButton userId={user.id} blocked={blockedByMe} locale={locale} back={`/${locale}/users/${user.id}`} />}
+              <ReportButton type="user" id={user.id} />
+            </div>
+          )}
         </div>
       </div>
       {user.listings.length > 0 && (

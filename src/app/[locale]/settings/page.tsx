@@ -4,6 +4,9 @@ import { LINE_LOGIN_ENABLED, PUSH_ENABLED } from "@/lib/config";
 import { deleteAccount, setEmailNotify } from "@/app/actions/account";
 import EduForm from "@/components/EduForm";
 import PushToggle from "@/components/PushToggle";
+import { db } from "@/lib/db";
+import BlockButton from "@/components/BlockButton";
+import Avatar from "@/components/Avatar";
 
 export const metadata = { robots: { index: false } };
 
@@ -19,6 +22,8 @@ export default async function Settings({
   const user = await requireUser(locale);
   const t = await getTranslations("settings");
   const sp = await searchParams;
+  const tb = await getTranslations("block");
+  const blocks = await db.block.findMany({ where: { blockerId: user.id }, include: { blocked: { select: { id: true, name: true, avatarUrl: true } } } });
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-6">
       <h1 className="text-2xl font-bold">{t("title")}</h1>
@@ -61,6 +66,17 @@ export default async function Settings({
           <button className="btn text-sm">{t("save")}</button>
         </form>
         {PUSH_ENABLED && <PushToggle publicKey={process.env.VAPID_PUBLIC_KEY!} />}
+      </section>
+
+      <section className="card flex flex-col gap-3 p-5">
+        <h2 className="font-semibold">{tb("settingsTitle")}</h2>
+        {blocks.length === 0 && <p className="hint">{tb("none")}</p>}
+        {blocks.map((b) => (
+          <div key={b.blockedId} className="flex items-center justify-between gap-3">
+            <span className="flex items-center gap-2 text-sm"><Avatar url={b.blocked.avatarUrl} name={b.blocked.name} size={28} />{b.blocked.name}</span>
+            <BlockButton userId={b.blockedId} blocked locale={locale} back={`/${locale}/settings`} />
+          </div>
+        ))}
       </section>
 
       <section className="card flex flex-col gap-3 p-5">

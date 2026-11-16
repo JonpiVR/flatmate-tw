@@ -5,6 +5,7 @@ import { getUser } from "@/lib/auth";
 import { listingCardInclude, listingCompat } from "@/lib/listings";
 import { DISTRICTS } from "@/lib/districts";
 import ListingCard from "@/components/ListingCard";
+import { hiddenUserIds } from "@/lib/blocks";
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -13,7 +14,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const me = await getUser();
   const seeker = me ? { id: me.id, profile: await db.profile.findUnique({ where: { userId: me.id } }) } : null;
   const latest = await db.listing.findMany({
-    where: { status: "active", owner: { bannedAt: null } },
+    where: { status: "active", owner: { bannedAt: null }, ownerId: { notIn: await hiddenUserIds(me?.id) } },
     include: listingCardInclude,
     orderBy: { createdAt: "desc" },
     take: 6,

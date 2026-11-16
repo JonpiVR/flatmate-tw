@@ -46,8 +46,9 @@ export type SearchFilters = {
   page?: string;
 };
 
-export function buildWhere(f: SearchFilters, stationIds: string[] | null): Prisma.ListingWhereInput {
+export function buildWhere(f: SearchFilters, stationIds: string[] | null, hiddenOwners: string[] = []): Prisma.ListingWhereInput {
   const and: Prisma.ListingWhereInput[] = [{ status: "active" }, { owner: { bannedAt: null } }];
+  if (hiddenOwners.length) and.push({ ownerId: { notIn: hiddenOwners } });
   const num = (v?: string) => (v && /^\d+$/.test(v) ? parseInt(v, 10) : undefined);
   const min = num(f.min), max = num(f.max);
   if (min !== undefined || max !== undefined) and.push({ rent: { gte: min, lte: max } });
@@ -74,10 +75,10 @@ export function buildWhere(f: SearchFilters, stationIds: string[] | null): Prism
   return { AND: and };
 }
 
-export async function searchListings(f: SearchFilters, stationIds: string[] | null) {
+export async function searchListings(f: SearchFilters, stationIds: string[] | null, hiddenOwners: string[] = []) {
   const orderBy: Prisma.ListingOrderByWithRelationInput =
     f.sort === "price_asc" ? { rent: "asc" } : f.sort === "price_desc" ? { rent: "desc" } : { createdAt: "desc" };
-  return db.listing.findMany({ where: buildWhere(f, stationIds), include: listingCardInclude, orderBy, take: 300 });
+  return db.listing.findMany({ where: buildWhere(f, stationIds, hiddenOwners), include: listingCardInclude, orderBy, take: 300 });
 }
 
 /** Median rent per district (active listings) – used to flag suspiciously cheap listings. */

@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "室友圈",
+    "appName": "Flatmate",
     "tagline": "在台灣找到下一位室友",
     "description": "台北合租房間，由住在那裡的人親自刊登。個人檔案、契合度、可入籍、可報稅等租屋條件，一次看清楚。",
     "copied": "已複製",
@@ -8,8 +8,21 @@
     "notFound": "找不到這個頁面。",
     "backHome": "回首頁"
   },
-  "nav": { "home": "首頁", "search": "找房間", "post": "刊登房間", "messages": "訊息", "me": "我的", "login": "登入", "admin": "管理" },
-  "footer": { "safety": "安全須知", "privacy": "隱私權政策", "terms": "使用條款", "notBroker": "我們只負責媒合，不是房仲。" },
+  "nav": {
+    "home": "首頁",
+    "search": "找房間",
+    "post": "刊登房間",
+    "messages": "訊息",
+    "me": "我的",
+    "login": "登入",
+    "admin": "管理"
+  },
+  "footer": {
+    "safety": "安全須知",
+    "privacy": "隱私權政策",
+    "terms": "使用條款",
+    "notBroker": "我們只負責媒合，不是房仲。"
+  },
   "login": {
     "title": "登入或註冊",
     "subtitle": "一個步驟，不需要密碼。",
@@ -23,17 +36,17 @@
     "invalidEmail": "請輸入有效的 email。",
     "tooMany": "嘗試次數過多，請一小時後再試。",
     "emailUnavailable": "目前無法使用 email 登入，請稍後再試。",
-    "emailSubject": "你的室友圈登入連結",
-    "emailBody": "你好！\n\n點擊以下連結登入室友圈（30 分鐘內有效）：\n{link}\n\n如果不是你本人申請，請忽略這封信。",
+    "emailSubject": "你的 Flatmate 登入連結",
+    "emailBody": "你好！\n\n點擊以下連結登入 Flatmate（30 分鐘內有效）：\n{link}\n\n如果不是你本人申請，請忽略這封信。",
     "expired": "登入連結已失效或已使用過，請重新申請。",
     "banned": "此帳號已被停用。",
     "lineError": "LINE 登入失敗，請再試一次。",
     "noPassword": "第一次使用？登入後會自動建立帳號。",
-    "confirmTitle": "登入室友圈",
+    "confirmTitle": "登入 Flatmate",
     "confirmButton": "登入"
   },
   "welcome": {
-    "title": "歡迎來到室友圈！",
+    "title": "歡迎來到 Flatmate！",
     "intro": "開始之前：大家要怎麼稱呼你？",
     "name": "顯示名稱",
     "nameHint": "名字或暱稱即可。",
@@ -76,29 +89,100 @@
     "verifiedPhone": "手機"
   },
   "opt": {
-    "sleep": { "early": "早睡早起", "normal": "一般", "late": "夜貓子" },
-    "freq": { "rarely": "很少", "sometimes": "偶爾", "often": "經常" },
-    "noise": { "quiet": "安靜", "moderate": "適中", "lively": "熱鬧" },
-    "wfh": { "never": "從不", "sometimes": "偶爾", "often": "經常" },
-    "smoking": { "no": "不抽菸", "outside": "只在室外抽", "yes": "抽菸" },
-    "pets": { "no": "不希望有寵物", "ok": "可以接受寵物", "have": "有養寵物" },
-    "lang": { "zh": "中文", "en": "英文", "nan": "台語", "ja": "日文", "ko": "韓文", "de": "德文", "fr": "法文", "es": "西班牙文", "vi": "越南文", "id": "印尼文", "other": "其他" },
-    "age": { "u20": "20 歲以下", "20_24": "20–24", "25_29": "25–29", "30_34": "30–34", "35_39": "35–39", "40p": "40 歲以上" },
-    "space": { "kitchen": "廚房", "living_room": "客廳", "washing_machine": "洗衣機", "fridge": "冰箱", "balcony": "陽台", "rooftop": "頂樓" },
-    "hhGender": { "any": "性別不限", "female": "限女生", "male": "限男生" },
-    "report": { "scam": "詐騙／要求付款", "fake": "假刊登或內容不實", "offensive": "冒犯或騷擾", "discrimination": "歧視", "spam": "廣告／垃圾訊息", "other": "其他" }
+    "sleep": {
+      "early": "早睡早起",
+      "normal": "一般",
+      "late": "夜貓子"
+    },
+    "freq": {
+      "rarely": "很少",
+      "sometimes": "偶爾",
+      "often": "經常"
+    },
+    "noise": {
+      "quiet": "安靜",
+      "moderate": "適中",
+      "lively": "熱鬧"
+    },
+    "wfh": {
+      "never": "從不",
+      "sometimes": "偶爾",
+      "often": "經常"
+    },
+    "smoking": {
+      "no": "不抽菸",
+      "outside": "只在室外抽",
+      "yes": "抽菸"
+    },
+    "pets": {
+      "no": "不希望有寵物",
+      "ok": "可以接受寵物",
+      "have": "有養寵物"
+    },
+    "lang": {
+      "zh": "中文",
+      "en": "英文",
+      "nan": "台語",
+      "ja": "日文",
+      "ko": "韓文",
+      "de": "德文",
+      "fr": "法文",
+      "es": "西班牙文",
+      "vi": "越南文",
+      "id": "印尼文",
+      "other": "其他"
+    },
+    "age": {
+      "u20": "20 歲以下",
+      "20_24": "20–24",
+      "25_29": "25–29",
+      "30_34": "30–34",
+      "35_39": "35–39",
+      "40p": "40 歲以上"
+    },
+    "space": {
+      "kitchen": "廚房",
+      "living_room": "客廳",
+      "washing_machine": "洗衣機",
+      "fridge": "冰箱",
+      "balcony": "陽台",
+      "rooftop": "頂樓"
+    },
+    "hhGender": {
+      "any": "性別不限",
+      "female": "限女生",
+      "male": "限男生"
+    },
+    "report": {
+      "scam": "詐騙／要求付款",
+      "fake": "假刊登或內容不實",
+      "offensive": "冒犯或騷擾",
+      "discrimination": "歧視",
+      "spam": "廣告／垃圾訊息",
+      "other": "其他"
+    }
   },
   "badge": {
     "register": "可入籍",
     "tax": "可報稅",
     "subsidy": "可申請租金補貼",
-    "contract": { "separate": "直接與房東簽約", "sublet_consent": "轉租（房東同意）", "unclear": "契約狀況待確認" }
+    "contract": {
+      "separate": "直接與房東簽約",
+      "sublet_consent": "轉租（房東同意）",
+      "unclear": "契約狀況待確認"
+    }
   },
   "compat": {
     "title": "你的契合度",
     "pill": "契合度 {score}%",
-    "conflict": { "smoking": "抽菸", "pets": "寵物" },
-    "conflictLong": { "smoking": "抽菸習慣不合。", "pets": "對寵物的想法不合。" },
+    "conflict": {
+      "smoking": "抽菸",
+      "pets": "寵物"
+    },
+    "conflictLong": {
+      "smoking": "抽菸習慣不合。",
+      "pets": "對寵物的想法不合。"
+    },
     "needLogin": "登入並填寫個人檔案，就能看到你和這裡的室友合不合得來。",
     "needProfile": "填寫生活習慣，就能看到你和這裡的室友合不合得來。",
     "completeProfile": "填寫個人檔案",
@@ -112,9 +196,24 @@
     "availableFrom": "{date, date, medium} 起",
     "nearMrt": "捷運{station}站",
     "flatmatesShort": "{n, plural, =0 {目前無室友} other {# 位室友}}",
-    "status": { "draft": "草稿", "active": "刊登中", "paused": "暫停", "filled": "已租出", "removed": "已被管理員移除" },
-    "statusBanner": { "draft": "草稿——只有你看得到這則刊登。", "paused": "已暫停——只有你看得到這則刊登。", "filled": "這間房已經租出去了。", "removed": "這則刊登已被管理員移除。" },
-    "statusError": { "forbidden": "沒有權限。", "removed": "這則刊登已被管理員移除。", "limit": "新帳號第一週最多只能同時刊登 2 則。" },
+    "status": {
+      "draft": "草稿",
+      "active": "刊登中",
+      "paused": "暫停",
+      "filled": "已租出",
+      "removed": "已被管理員移除"
+    },
+    "statusBanner": {
+      "draft": "草稿——只有你看得到這則刊登。",
+      "paused": "已暫停——只有你看得到這則刊登。",
+      "filled": "這間房已經租出去了。",
+      "removed": "這則刊登已被管理員移除。"
+    },
+    "statusError": {
+      "forbidden": "沒有權限。",
+      "removed": "這則刊登已被管理員移除。",
+      "limit": "新帳號第一週最多只能同時刊登 2 則。"
+    },
     "currentStatus": "狀態",
     "publish": "發布",
     "reactivate": "重新上架",
@@ -152,7 +251,8 @@
     "contact": "傳訊息",
     "posted": "刊登於 {date}",
     "joined": "你已顯示為這則刊登的室友。",
-    "contactLimit": "你今天已聯絡很多則刊登，請明天再試。"
+    "contactLimit": "你今天已聯絡很多則刊登，請明天再試。",
+    "blockedNotice": "你無法聯絡這個人。"
   },
   "listingForm": {
     "newTitle": "刊登房間",
@@ -258,14 +358,20 @@
     "read": "已讀",
     "back": "返回",
     "addressNote": "確切地址會在這裡的聊天中提供——可以約時間看房。",
-    "error": { "login": "請重新登入。", "empty": "訊息是空的。", "forbidden": "沒有權限。", "limit": "訊息傳送太頻繁，請稍候再試。" }
+    "error": {
+      "login": "請重新登入。",
+      "empty": "訊息是空的。",
+      "forbidden": "沒有權限。",
+      "limit": "訊息傳送太頻繁，請稍候再試。",
+      "blocked": "你無法傳訊息給這個人。"
+    }
   },
   "push": {
     "off": "要在這台裝置上接收新訊息通知嗎？",
     "on": "這台裝置已開啟通知。",
     "denied": "瀏覽器設定已封鎖通知。",
     "unsupported": "這個瀏覽器不支援通知。",
-    "ios": "iPhone：請先把室友圈加入主畫面（分享 → 加入主畫面）才能收到通知。",
+    "ios": "iPhone：請先把 Flatmate 加入主畫面（分享 → 加入主畫面）才能收到通知。",
     "enable": "開啟",
     "disable": "關閉"
   },
@@ -330,9 +436,18 @@
     "beFirst": "成為第一個刊登的人",
     "howTitle": "怎麼使用",
     "how": {
-      "profile": { "title": "建立個人檔案", "text": "讓大家知道你的生活方式：作息、整潔、帶朋友、語言。" },
-      "match": { "title": "看看合不合", "text": "每間房都會顯示目前的室友和你的契合度。" },
-      "chat": { "title": "聊天、看房", "text": "直接傳訊息，email 或推播通知，約時間看房。" }
+      "profile": {
+        "title": "建立個人檔案",
+        "text": "讓大家知道你的生活方式：作息、整潔、帶朋友、語言。"
+      },
+      "match": {
+        "title": "看看合不合",
+        "text": "每間房都會顯示目前的室友和你的契合度。"
+      },
+      "chat": {
+        "title": "聊天、看房",
+        "text": "直接傳訊息，email 或推播通知，約時間看房。"
+      }
     },
     "badgesTitle": "入籍・報稅・補貼，一眼看清楚",
     "badgesText": "每則刊登都標示能否入籍、能否報稅、能否申請租金補貼，以及你會簽什麼樣的契約。",
@@ -373,7 +488,7 @@
     "eduOk": "學校信箱認證完成。",
     "eduExpired": "認證連結已失效。",
     "eduInvalid": "請輸入 .edu.tw 結尾的信箱。",
-    "eduEmailSubject": "認證你的室友圈學校信箱",
+    "eduEmailSubject": "認證你的 Flatmate 學校信箱",
     "eduEmailBody": "點擊以下連結認證你的學校信箱（24 小時內有效）：\n{link}",
     "eduConfirmTitle": "認證學校信箱",
     "eduConfirmButton": "認證",
@@ -427,11 +542,35 @@
       "chat": "在信任對方之前，盡量在站內聊天。"
     },
     "sections": {
-      "scams": { "h": "常見詐騙", "p": "價格遠低於行情、催你馬上決定、要求用超商代碼或加密貨幣付款、房東無法帶看——這些都是警訊。遇到請檢舉，每一則我們都會處理。" },
-      "viewing": { "h": "看房", "p": "盡量找朋友一起去，檢查水壓、電表、窗戶、門鎖和消防安全。入住當天拍下房間狀況，退押金時很有幫助。" },
-      "contract": { "h": "合約", "p": "內政部有公告「住宅租賃契約書範本」，可以拿來比對。押金最多不得超過兩個月租金。" },
-      "sublet": { "h": "轉租", "p": "許多租約未經房東同意不得轉租。如果你是和房客而不是房東簽約，請要求查看房東的書面同意，否則可能被要求短期內搬走。" },
-      "subsidy": { "h": "入籍、報稅與租金補貼", "p": "申請政府租金補貼通常需要租約，很多情況也需要房東配合。簽約前先問清楚能否入籍、能否報稅——本站的刊登都會事先標示。" }
+      "scams": {
+        "h": "常見詐騙",
+        "p": "價格遠低於行情、催你馬上決定、要求用超商代碼或加密貨幣付款、房東無法帶看——這些都是警訊。遇到請檢舉，每一則我們都會處理。"
+      },
+      "viewing": {
+        "h": "看房",
+        "p": "盡量找朋友一起去，檢查水壓、電表、窗戶、門鎖和消防安全。入住當天拍下房間狀況，退押金時很有幫助。"
+      },
+      "contract": {
+        "h": "合約",
+        "p": "內政部有公告「住宅租賃契約書範本」，可以拿來比對。押金最多不得超過兩個月租金。"
+      },
+      "sublet": {
+        "h": "轉租",
+        "p": "許多租約未經房東同意不得轉租。如果你是和房客而不是房東簽約，請要求查看房東的書面同意，否則可能被要求短期內搬走。"
+      },
+      "subsidy": {
+        "h": "入籍、報稅與租金補貼",
+        "p": "申請政府租金補貼通常需要租約，很多情況也需要房東配合。簽約前先問清楚能否入籍、能否報稅——本站的刊登都會事先標示。"
+      }
     }
+  },
+  "block": {
+    "block": "封鎖",
+    "unblock": "解除封鎖",
+    "confirm": "確定要封鎖這個人嗎？你們將無法互傳訊息，你也不會再看到對方的刊登。",
+    "youBlocked": "你已封鎖對方。解除封鎖後才能繼續對話。",
+    "unavailable": "這個對話已無法使用。",
+    "settingsTitle": "已封鎖的人",
+    "none": "你沒有封鎖任何人。"
   }
 }

@@ -7,6 +7,7 @@ import { DISTRICTS } from "@/lib/districts";
 import { MRT_LINES, MRT_STATIONS } from "@/lib/mrt";
 import { LANGUAGES } from "@/lib/options";
 import ListingCard from "@/components/ListingCard";
+import { hiddenUserIds } from "@/lib/blocks";
 import MapView from "@/components/MapView";
 
 const PAGE = 24;
@@ -34,7 +35,7 @@ export default async function Search({
   const seeker = me ? { id: me.id, profile: await db.profile.findUnique({ where: { userId: me.id } }) } : null;
 
   const lineStations = f.line ? MRT_STATIONS.filter((s) => s.lines.includes(f.line!)).map((s) => s.id) : null;
-  const rows = await searchListings(f, lineStations);
+  const rows = await searchListings(f, lineStations, await hiddenUserIds(me?.id));
   let results = rows.map((l) => ({ l, c: listingCompat(l, seeker) }));
   if (f.nc) results = results.filter((r) => !r.c?.conflicts.length);
   if (f.sort === "match") results.sort((a, b) => (b.c?.score ?? -1) - (a.c?.score ?? -1));
