@@ -1,5 +1,5 @@
 // Service worker: offline fallback for pages, cache for static assets and photos, web push.
-const VERSION = "v1";
+const VERSION = "v2";
 const STATIC = `static-${VERSION}`;
 const PAGES = `pages-${VERSION}`;
 const OFFLINE = "/offline.html";
@@ -38,10 +38,11 @@ self.addEventListener("fetch", (e) => {
   }
   if (url.pathname.startsWith("/api/")) return;
 
-  // pages: network first, fall back to the last version we saw, then the offline page
+  // pages: network first (with two quick retries for flaky mobile connections),
+  // then the last version we saw, then the offline page
   if (req.mode === "navigate") {
     e.respondWith(
-      fetch(req)
+      fetchRetry(req, 2)
         .then((res) => {
           if (res.ok && !url.pathname.includes("/messages")) caches.open(PAGES).then((c) => c.put(req, res.clone()));
           return res;
@@ -50,6 +51,17 @@ self.addEventListener("fetch", (e) => {
     );
   }
 });
+
+async function fetchRetry(req, retries) {
+  for (let i = 0; ; i++) {
+    try {
+      return await fetch(req);
+    } catch (err) {
+      if (i >= retries) throw err;
+      await new Promise((r) => setTimeout(r, 800 * (i + 1)));
+    }
+  }
+}
 
 self.addEventListener("push", (e) => {
   let data = { title: "Flatmate", body: "", url: "/" };
