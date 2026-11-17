@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { saveListing } from "@/app/actions/listing";
 import { DISTRICTS } from "@/lib/districts";
 import { MRT_LINES, MRT_STATIONS } from "@/lib/mrt";
-import { CONTRACT_TYPES, HOUSEHOLD_GENDER, LANGUAGES, SHARED_SPACES } from "@/lib/options";
+import { CONTRACT_TYPES, GENDERS, HOUSEHOLD_GENDER, LANGUAGES, SHARED_SPACES } from "@/lib/options";
 
 export type ListingFormValues = {
   id?: string;
@@ -30,7 +30,9 @@ export type ListingFormValues = {
   canSubsidy?: boolean;
   contractType?: string;
   ownerLivesHere?: boolean;
-  flatmateNotes?: string[];
+  flatmateRows?: { gender: string | null; age: number | null; note: string | null }[];
+  seekingAgeMin?: number | null;
+  seekingAgeMax?: number | null;
 };
 
 function Chips({ name, values, options, multiple }: { name: string; values: string[]; options: { v: string; l: string }[]; multiple?: boolean }) {
@@ -66,7 +68,8 @@ export default function ListingForm({ v, locale }: { v: ListingFormValues; local
   const tb = useTranslations("badge");
   const [error, setError] = useState<{ msg: string; field?: string } | null>(null);
   const [pending, start] = useTransition();
-  const [notes, setNotes] = useState<string[]>(v.flatmateNotes?.length ? v.flatmateNotes : [""]);
+  const emptyRow = { gender: null, age: null, note: null };
+  const [rows, setRows] = useState(v.flatmateRows?.length ? v.flatmateRows : [emptyRow]);
   const today = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
   const name = (d: { zh: string; en: string }) => (locale === "en" ? d.en : d.zh);
   const err = (f: string) => (error?.field === f ? "border-red-500" : "");
@@ -182,11 +185,19 @@ export default function ListingForm({ v, locale }: { v: ListingFormValues; local
         <Toggle name="ownerLivesHere" label={t("ownerLivesHere")} hint={t("ownerLivesHereHint")} checked={v.ownerLivesHere ?? true} />
         <div className="flex flex-col gap-2">
           <span className="text-sm font-medium">{t("flatmateNotes")}</span>
-          {notes.map((n, i) => (
-            <input key={i} name="flatmateNote" defaultValue={n} maxLength={300} className="input" placeholder={t("flatmateNotePh")} />
+          <span className="hint -mt-1">{t("flatmateRowsHint")}</span>
+          {rows.map((r, i) => (
+            <div key={i} className="grid grid-cols-[96px_72px_1fr] gap-2">
+              <select name="flatmateGender" defaultValue={r.gender ?? ""} className="input px-2" aria-label={t("flatmateGender")}>
+                <option value="">–</option>
+                {GENDERS.map((g) => <option key={g} value={g}>{o(`gender.${g}`)}</option>)}
+              </select>
+              <input name="flatmateAge" type="number" min={16} max={99} defaultValue={r.age ?? ""} placeholder={t("flatmateAge")} className="input px-2" aria-label={t("flatmateAge")} />
+              <input name="flatmateNote" defaultValue={r.note ?? ""} maxLength={300} className="input" placeholder={t("flatmateNotePh")} />
+            </div>
           ))}
-          {notes.length < 8 && (
-            <button type="button" className="self-start text-sm text-teal-700 underline" onClick={() => setNotes([...notes, ""])}>
+          {rows.length < 8 && (
+            <button type="button" className="self-start text-sm text-teal-700 underline" onClick={() => setRows([...rows, emptyRow])}>
               + {t("addFlatmate")}
             </button>
           )}
@@ -199,6 +210,15 @@ export default function ListingForm({ v, locale }: { v: ListingFormValues; local
           <span className="text-sm font-medium">{t("householdGender")}</span>
           <Chips name="householdGender" values={[v.householdGender ?? "any"]} options={HOUSEHOLD_GENDER.map((g) => ({ v: g, l: o(`hhGender.${g}`) }))} />
           <span className="hint">{t("householdGenderHint")}</span>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <span className="text-sm font-medium">{t("seekingAge")}</span>
+          <div className="flex items-center gap-2">
+            <input name="seekingAgeMin" type="number" min={16} max={99} defaultValue={v.seekingAgeMin ?? ""} placeholder="18" className="input w-24" />
+            <span>–</span>
+            <input name="seekingAgeMax" type="number" min={16} max={99} defaultValue={v.seekingAgeMax ?? ""} placeholder="35" className="input w-24" />
+          </div>
+          <span className="hint">{t("seekingAgeHint")}</span>
         </div>
       </section>
 

@@ -2,7 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
-import { AGE_RANGES, COOKING, GUESTS, isOneOf, LANGUAGES, NOISE, PETS, SLEEP, SMOKING, WFH } from "@/lib/options";
+import { AGE_RANGES, GENDERS, COOKING, GUESTS, isOneOf, LANGUAGES, NOISE, PETS, SLEEP, SMOKING, WFH } from "@/lib/options";
 import { ChoiceChips, Field } from "@/components/Choice";
 import AvatarUpload from "@/components/AvatarUpload";
 
@@ -18,6 +18,7 @@ async function save(form: FormData) {
   const clean = Number(form.get("cleanliness"));
   const data = {
     birthYearRange: pick(AGE_RANGES, "age"),
+    gender: pick(GENDERS, "gender"),
     occupation: text("occupation", 80),
     school: text("school", 80),
     bio: text("bio", 1000),
@@ -68,6 +69,9 @@ export default async function ProfileEdit({
             {t("name")}
             <input name="name" defaultValue={user.name} maxLength={40} required className="input" />
           </label>
+          <Field label={t("gender")} hint={t("genderHint")}>
+            <ChoiceChips name="gender" options={opts(GENDERS, "gender")} value={p?.gender} />
+          </Field>
           <Field label={t("age")}>
             <ChoiceChips name="age" options={opts(AGE_RANGES, "age")} value={p?.birthYearRange} />
           </Field>

@@ -93,7 +93,9 @@ export default async function EditListing({
           canSubsidy: l.canSubsidy,
           contractType: l.contractType,
           ownerLivesHere: l.flatmates.some((f) => f.userId === l.ownerId),
-          flatmateNotes: l.flatmates.filter((f) => !f.userId && f.description).map((f) => f.description!),
+          flatmateRows: l.flatmates.filter((f) => !f.userId).map((f) => ({ gender: f.gender, age: f.age, note: f.description })),
+          seekingAgeMin: l.seekingAgeMin,
+          seekingAgeMax: l.seekingAgeMax,
         }}
       />
 

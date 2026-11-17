@@ -8,6 +8,7 @@ export const WFH = ["never", "sometimes", "often"] as const;
 export const SMOKING = ["no", "outside", "yes"] as const;
 export const PETS = ["no", "ok", "have"] as const; // no = doesn't want pets around
 export const LANGUAGES = ["zh", "en", "nan", "ja", "ko", "de", "fr", "es", "vi", "id", "other"] as const;
+export const GENDERS = ["female", "male", "diverse"] as const;
 export const AGE_RANGES = ["u20", "20_24", "25_29", "30_34", "35_39", "40p"] as const;
 export const SHARED_SPACES = ["kitchen", "living_room", "washing_machine", "fridge", "balcony", "rooftop"] as const;
 export const HOUSEHOLD_GENDER = ["any", "female", "male"] as const;

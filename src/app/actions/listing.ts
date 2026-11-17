@@ -7,9 +7,11 @@ import { getUser } from "@/lib/auth";
 import { districtById } from "@/lib/districts";
 import { stationById } from "@/lib/mrt";
 import { approximate, locate } from "@/lib/geo";
-import { CONTRACT_TYPES, HOUSEHOLD_GENDER, isOneOf, LANGUAGES, SHARED_SPACES } from "@/lib/options";
+import { CONTRACT_TYPES, GENDERS, HOUSEHOLD_GENDER, isOneOf, LANGUAGES, SHARED_SPACES } from "@/lib/options";
 import { canPublishListing } from "@/lib/ratelimit";
 import { deleteImage } from "@/lib/uploads";
+
+const ageOrNull = (n: number | null) => (n !== null && Number.isFinite(n) && n >= 16 && n <= 99 ? n : null);
 
 export type ListingFormResult = { error?: string; field?: string };
 
@@ -80,9 +82,17 @@ export async function saveListing(form: FormData): Promise<ListingFormResult> {
     canTaxDeclare: form.get("canTaxDeclare") === "on",
     canSubsidy: form.get("canSubsidy") === "on",
     contractType: contractType as (typeof CONTRACT_TYPES)[number],
+    seekingAgeMin: ageOrNull(int("seekingAgeMin")),
+    seekingAgeMax: ageOrNull(int("seekingAgeMax")),
   };
   const livesHere = form.get("ownerLivesHere") === "on";
-  const mateNotes = form.getAll("flatmateNote").map((v) => String(v).trim().slice(0, 300)).filter(Boolean).slice(0, 8);
+  const notes = form.getAll("flatmateNote").map((v) => String(v).trim().slice(0, 300));
+  const genders = form.getAll("flatmateGender").map(String);
+  const ages = form.getAll("flatmateAge").map((v) => ageOrNull(parseInt(String(v), 10)));
+  const mateRows = notes
+    .map((note, i) => ({ description: note || null, gender: isOneOf(GENDERS, genders[i]) ? genders[i] : null, age: ages[i] ?? null }))
+    .filter((r) => r.description || r.gender || r.age)
+    .slice(0, 8);
 
   let listingId = id;
   let prevLoc: { address: string | null; nearestMrt: string | null; district: string } | null = null;
@@ -109,7 +119,7 @@ export async function saveListing(form: FormData): Promise<ListingFormResult> {
   const ownerId = (await db.listing.findUniqueOrThrow({ where: { id: listingId }, select: { ownerId: true } })).ownerId;
   await db.listingFlatmate.deleteMany({ where: { listingId, OR: [{ userId: null }, { userId: ownerId }] } });
   if (livesHere) await db.listingFlatmate.create({ data: { listingId, userId: ownerId } });
-  for (const d of mateNotes) await db.listingFlatmate.create({ data: { listingId, description: d } });
+  for (const r of mateRows) await db.listingFlatmate.create({ data: { listingId, ...r } });
 
   revalidatePath(`/${locale}/listings/${listingId}`);
   redirect(`/${locale}/listings/${listingId}/edit${id ? "?saved=1" : "?created=1"}#photos`);

@@ -86,7 +86,9 @@
     "edit": "Edit profile",
     "listings": "Rooms offered",
     "verifiedEdu": "University email",
-    "verifiedPhone": "Phone"
+    "verifiedPhone": "Phone",
+    "gender": "Gender",
+    "genderHint": "Optional. Shown as an icon in the household overview."
   },
   "opt": {
     "sleep": {
@@ -160,6 +162,11 @@
       "discrimination": "Discrimination",
       "spam": "Spam / advertising",
       "other": "Something else"
+    },
+    "gender": {
+      "female": "Female",
+      "male": "Male",
+      "diverse": "Diverse"
     }
   },
   "badge": {
@@ -195,7 +202,6 @@
     "availableNow": "Available now",
     "availableFrom": "From {date, date, medium}",
     "nearMrt": "MRT {station}",
-    "flatmatesShort": "{n, plural, =0 {no flatmates} one {# flatmate} other {# flatmates}}",
     "status": {
       "draft": "Draft",
       "active": "Online",
@@ -331,7 +337,12 @@
       "date": "Please enter a valid date.",
       "flatmates": "Please enter a number of flatmates between 0 and 20.",
       "forbidden": "You can't edit this listing."
-    }
+    },
+    "flatmateRowsHint": "Gender and age appear as icons in the household overview (like on WG-Gesucht).",
+    "flatmateGender": "Gender",
+    "flatmateAge": "Age",
+    "seekingAge": "Age of the new flatmate",
+    "seekingAgeHint": "Optional, e.g. 20–30."
   },
   "photos": {
     "add": "Add photos",
@@ -631,5 +642,28 @@
     "unavailable": "This conversation is no longer available.",
     "settingsTitle": "Blocked people",
     "none": "You haven't blocked anyone."
+  },
+  "household": {
+    "total": "{n}-person flatshare",
+    "female": "{n, plural, one {# woman} other {# women}}",
+    "male": "{n, plural, one {# man} other {# men}}",
+    "diverse": "{n} diverse",
+    "unknown": "{n} not specified",
+    "age": "{n} years",
+    "ages": "aged {min}–{max}",
+    "agesFrom": "aged {min}+",
+    "agesTo": "up to {max}",
+    "anyAge": "any age",
+    "livingHere": "Living here",
+    "lookingFor": "Looking for",
+    "wanted": {
+      "any": "Woman or man",
+      "female": "A woman",
+      "male": "A man"
+    },
+    "legendFemale": "woman",
+    "legendMale": "man",
+    "legendDiverse": "diverse",
+    "legendFree": "free room"
   }
 }

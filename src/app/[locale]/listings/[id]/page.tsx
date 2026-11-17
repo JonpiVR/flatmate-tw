@@ -19,6 +19,7 @@ import MapView from "@/components/MapView";
 import SafetyTips from "@/components/SafetyTips";
 import CompatBox from "@/components/CompatBox";
 import { blockedEitherWay } from "@/lib/blocks";
+import { HouseholdBox, PersonIcon } from "@/components/Household";
 
 async function load(id: string) {
   return db.listing.findUnique({
@@ -68,12 +69,13 @@ export default async function ListingPage({
 
   const t = await getTranslations("listing");
   const o = await getTranslations("opt");
+  const tHh = await getTranslations("household");
   const { joined, limit } = await searchParams;
   const station = stationById(l.nearestMrt);
   const blocked = !!me && !isOwner && (await blockedEitherWay(me.id, l.ownerId));
   const myProfile = me ? await db.profile.findUnique({ where: { userId: me.id } }) : null;
   const linked = l.flatmates.filter((f) => f.user);
-  const described = l.flatmates.filter((f) => !f.user && f.description);
+  const described = l.flatmates.filter((f) => !f.user && (f.description || f.gender || f.age));
   const amFlatmate = !!me && linked.some((f) => f.userId === me.id);
   const compat = me && !isOwner && !amFlatmate ? compatibility(myProfile, linked.map((f) => f.user!.profile)) : null;
   const fmtDate = (d: Date) => new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "Asia/Taipei" }).format(d);
@@ -86,8 +88,6 @@ export default async function ListingPage({
     [t("available"), l.availableFrom <= new Date() ? t("availableNow") : fmtDate(l.availableFrom)],
     [t("minStay"), l.minStayMonths ? t("months", { n: l.minStayMonths }) : null],
     [t("furnished"), l.furnished ? t("yes") : t("no")],
-    [t("flatmates"), String(l.flatmateCount)],
-    [t("householdGender"), o(`hhGender.${l.householdGender ?? "any"}`)],
   ];
 
   return (
@@ -179,6 +179,7 @@ export default async function ListingPage({
 
           <section>
             <h2 className="mb-3 font-semibold">{t("whoLivesHere")}</h2>
+            <div className="mb-3"><HouseholdBox l={l} /></div>
             <div className="flex flex-col gap-3">
               {linked.map((f) => (
                 <div key={f.id} className="card p-4">
@@ -200,8 +201,13 @@ export default async function ListingPage({
               ))}
               {described.map((f) => (
                 <div key={f.id} className="card flex items-center gap-3 p-4 text-sm">
-                  <Avatar url={null} name="?" size={36} />
-                  <span>{f.description}</span>
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-stone-100">
+                    <PersonIcon gender={(f.gender as "female" | "male" | "diverse" | null) ?? null} size={22} />
+                  </span>
+                  <span>
+                    {f.age && <span className="font-medium">{tHh("age", { n: f.age })} · </span>}
+                    {f.description}
+                  </span>
                 </div>
               ))}
               {!linked.length && !described.length && <p className="text-sm text-stone-500">{t("noFlatmateInfo")}</p>}

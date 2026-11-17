@@ -5,6 +5,7 @@ import type { CompatResult } from "@/lib/compat";
 import { districtName } from "@/lib/districts";
 import { stationName } from "@/lib/mrt";
 import CompatPill from "./CompatPill";
+import { HouseholdLine } from "./Household";
 
 export default async function ListingCard({ l, locale, compat = null }: { l: ListingCardData; locale: string; compat?: CompatResult | null }) {
   const t = await getTranslations("listing");
@@ -33,8 +34,8 @@ export default async function ListingCard({ l, locale, compat = null }: { l: Lis
         <p className="mt-0.5 line-clamp-1 text-sm text-stone-600">
           {districtName(l.district, locale)}
           {station && ` · ${t("nearMrt", { station })}`}
-          {` · ${t("flatmatesShort", { n: l.flatmateCount })}`}
         </p>
+        <div className="mt-1"><HouseholdLine l={l} /></div>
         <div className="mt-2 flex flex-wrap gap-1">
           {l.canRegister && <span className="chip bg-emerald-50 text-emerald-800">{tb("register")}</span>}
           {l.canTaxDeclare && <span className="chip bg-emerald-50 text-emerald-800">{tb("tax")}</span>}

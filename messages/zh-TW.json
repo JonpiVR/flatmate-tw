@@ -86,7 +86,9 @@
     "edit": "編輯個人檔案",
     "listings": "刊登中的房間",
     "verifiedEdu": "學校信箱",
-    "verifiedPhone": "手機"
+    "verifiedPhone": "手機",
+    "gender": "性別",
+    "genderHint": "選填，會以圖示顯示在住戶概況中。"
   },
   "opt": {
     "sleep": {
@@ -160,6 +162,11 @@
       "discrimination": "歧視",
       "spam": "廣告／垃圾訊息",
       "other": "其他"
+    },
+    "gender": {
+      "female": "女",
+      "male": "男",
+      "diverse": "多元性別"
     }
   },
   "badge": {
@@ -195,7 +202,6 @@
     "availableNow": "可立即入住",
     "availableFrom": "{date, date, medium} 起",
     "nearMrt": "捷運{station}站",
-    "flatmatesShort": "{n, plural, =0 {目前無室友} other {# 位室友}}",
     "status": {
       "draft": "草稿",
       "active": "刊登中",
@@ -331,7 +337,12 @@
       "date": "請輸入有效日期。",
       "flatmates": "室友人數請填 0 到 20。",
       "forbidden": "你不能編輯這則刊登。"
-    }
+    },
+    "flatmateRowsHint": "性別和年齡會以圖示顯示在住戶概況中。",
+    "flatmateGender": "性別",
+    "flatmateAge": "年齡",
+    "seekingAge": "新室友年齡",
+    "seekingAgeHint": "選填，例如 20–30。"
   },
   "photos": {
     "add": "新增照片",
@@ -631,5 +642,28 @@
     "unavailable": "這個對話已無法使用。",
     "settingsTitle": "已封鎖的人",
     "none": "你沒有封鎖任何人。"
+  },
+  "household": {
+    "total": "{n} 人合租",
+    "female": "{n} 女",
+    "male": "{n} 男",
+    "diverse": "{n} 位多元性別",
+    "unknown": "{n} 位未填",
+    "age": "{n} 歲",
+    "ages": "{min}–{max} 歲",
+    "agesFrom": "{min} 歲以上",
+    "agesTo": "{max} 歲以下",
+    "anyAge": "年齡不限",
+    "livingHere": "目前住戶",
+    "lookingFor": "徵求室友",
+    "wanted": {
+      "any": "男女皆可",
+      "female": "徵女生",
+      "male": "徵男生"
+    },
+    "legendFemale": "女",
+    "legendMale": "男",
+    "legendDiverse": "多元性別",
+    "legendFree": "空房"
   }
 }

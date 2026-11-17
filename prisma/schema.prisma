@@ -73,6 +73,7 @@ model Profile {
   userId         String   @id
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   birthYearRange String?
+  gender         String? // female | male | diverse (optional)
   occupation     String?
   school         String?
   languages      String[]
@@ -111,6 +112,8 @@ model Listing {
   languages         String[] // languages spoken in the household
   flatmateInvite    String?       @unique
   demo              Boolean       @default(false) // example listing (seed script), clearly labelled, cannot be contacted
+  seekingAgeMin     Int?
+  seekingAgeMax     Int?
   flatmateCount     Int           @default(1)
   sharedSpaces      String[]
   householdGender   String?
@@ -148,6 +151,8 @@ model ListingFlatmate {
   userId      String?
   user        User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
   description String?
+  gender      String? // for flatmates without an account
+  age         Int?
 
   @@unique([listingId, userId])
 }
