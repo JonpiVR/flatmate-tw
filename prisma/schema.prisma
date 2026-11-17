@@ -110,6 +110,7 @@ model Listing {
   lngApprox         Float?
   languages         String[] // languages spoken in the household
   flatmateInvite    String?       @unique
+  demo              Boolean       @default(false) // example listing (seed script), clearly labelled, cannot be contacted
   flatmateCount     Int           @default(1)
   sharedSpaces      String[]
   householdGender   String?

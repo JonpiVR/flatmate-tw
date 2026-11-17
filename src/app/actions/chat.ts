@@ -15,7 +15,7 @@ export async function startConversation(form: FormData) {
   if (!user) redirect(`/${locale}/login`);
   if (!user.consentAt) redirect(`/${locale}/welcome`);
   const l = await db.listing.findUnique({ where: { id: listingId } });
-  if (!l || l.status !== "active" || l.ownerId === user.id) redirect(`/${locale}/listings/${listingId}`);
+  if (!l || l.demo || l.status !== "active" || l.ownerId === user.id) redirect(`/${locale}/listings/${listingId}`);
   if (await blockedEitherWay(user.id, l.ownerId)) redirect(`/${locale}/listings/${listingId}`);
   const existing = await db.conversation.findFirst({
     where: { listingId, participants: { some: { userId: user.id } } },

@@ -41,7 +41,7 @@ export default async function Admin({ params }: { params: Promise<{ locale: stri
   ]);
   const reports = await Promise.all(openReports.map(async (r) => ({ r, target: await targetInfo(r.targetType, r.targetId) })));
   const medians = await districtMedians();
-  const actives = await db.listing.findMany({ where: { status: "active" }, include: { owner: { select: { id: true, name: true, createdAt: true } } } });
+  const actives = await db.listing.findMany({ where: { status: "active", demo: false }, include: { owner: { select: { id: true, name: true, createdAt: true } } } });
   const suspicious = actives.filter((l) => {
     const m = medians[l.district];
     const cheap = m && l.rent < m * 0.5;

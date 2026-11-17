@@ -252,7 +252,9 @@
     "posted": "Posted {date}",
     "joined": "You're now shown as a flatmate in this listing.",
     "contactLimit": "You've contacted many listings today. Please try again tomorrow.",
-    "blockedNotice": "You can't contact this person."
+    "blockedNotice": "You can't contact this person.",
+    "demoBadge": "Example",
+    "demoBanner": "This is an example listing to show how Flatmate works. It's not a real room and can't be contacted."
   },
   "listingForm": {
     "newTitle": "Offer a room",
@@ -449,11 +451,68 @@
         "text": "Message directly, get notified by email or push, and arrange a viewing."
       }
     },
-    "badgesTitle": "入籍 · 報稅 · 補貼 at a glance",
-    "badgesText": "Every listing states whether you can register your household, declare the rent for tax and apply for the rent subsidy – and what kind of contract you'd sign.",
-    "safetyTitle": "Safer than random groups",
-    "safetyText": "Real profiles, university-email badges, a report button on everything and moderators who act fast.",
-    "safetyLink": "Our safety tips"
+    "safetyText": "Never pay a deposit before you've seen the room and the contract.",
+    "safetyLink": "Our safety tips",
+    "eyebrow": "Taipei · New Taipei · bilingual",
+    "statRooms": "rooms online",
+    "statDistricts": "districts",
+    "statFreeValue": "NT$0",
+    "statFree": "to post or contact",
+    "unisTitle": "Rooms near your university",
+    "unis": {
+      "ntu": {
+        "short": "NTU",
+        "name": "National Taiwan University",
+        "near": "Gongguan"
+      },
+      "ntnu": {
+        "short": "NTNU",
+        "name": "National Taiwan Normal Univ.",
+        "near": "Guting"
+      },
+      "ntust": {
+        "short": "NTUST",
+        "name": "Taiwan Tech",
+        "near": "Taipower Building"
+      },
+      "nccu": {
+        "short": "NCCU",
+        "name": "National Chengchi University",
+        "near": "Taipei Zoo"
+      },
+      "ntut": {
+        "short": "Taipei Tech",
+        "name": "Nat. Taipei Univ. of Technology",
+        "near": "Zhongxiao Xinsheng"
+      },
+      "tku": {
+        "short": "Tamkang",
+        "name": "Tamkang University",
+        "near": "Tamsui"
+      }
+    },
+    "whyTitle": "More than a room",
+    "whyText": "Facebook groups show you a photo and a price. Flatmate shows you the people, the rules and what you can actually do with the lease.",
+    "why": {
+      "0": {
+        "title": "Meet the flatmates first",
+        "text": "Every room shows who lives there – with profiles, languages and habits."
+      },
+      "1": {
+        "title": "Compatibility score",
+        "text": "Sleep schedule, tidiness, guests, noise: see at a glance how well you'd fit."
+      },
+      "2": {
+        "title": "入籍 · 報稅 · 補貼",
+        "text": "Household registration, tax declaration, rent subsidy and contract type – always stated upfront."
+      },
+      "3": {
+        "title": "Safer by design",
+        "text": "University-email badges, report and block buttons, and moderators who act fast."
+      }
+    },
+    "offerTitle": "Have a free room in your flat?",
+    "offerText": "Post it in 5 minutes, invite your flatmates and find someone who really fits – for free."
   },
   "me": {
     "viewProfile": "View public profile",

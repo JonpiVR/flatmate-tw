@@ -35,6 +35,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale, id } = await params;
   const l = await load(id);
   if (!l || l.status === "removed" || l.status === "draft") return { robots: { index: false } };
+  const noindex = l.demo ? { robots: { index: false } } : {};
   const t = await getTranslations({ locale, namespace: "listing" });
   const title = `${l.title} – NT$${l.rent.toLocaleString()}${t("perMonth")} · ${districtName(l.district, locale)}`;
   const description = l.description.slice(0, 160);
@@ -42,6 +43,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     title,
     description,
+    ...noindex,
     openGraph: { title, description, images, type: "article", url: `${PUBLIC_URL}/${locale}/listings/${l.id}` },
     twitter: { card: "summary_large_image", title, description, images },
     alternates: { canonical: `/${locale}/listings/${l.id}`, languages: { "zh-TW": `/zh-TW/listings/${l.id}`, en: `/en/listings/${l.id}` } },
@@ -92,6 +94,7 @@ export default async function ListingPage({
     <main className="mx-auto max-w-5xl px-4 py-6">
       {joined && <p className="mb-4 rounded-xl bg-teal-50 p-3 text-sm text-teal-900">{t("joined")}</p>}
       {limit && <p className="mb-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{t("contactLimit")}</p>}
+      {l.demo && <p className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">ℹ️ {t("demoBanner")}</p>}
       {l.status !== "active" && (
         <p className="mb-4 rounded-xl bg-stone-800 p-3 text-sm text-white">{t(`statusBanner.${l.status}`)}</p>
       )}
@@ -234,7 +237,7 @@ export default async function ListingPage({
               </div>
             </Link>
             {blocked && <p className="rounded-lg bg-stone-100 p-2 text-sm text-stone-600">{t("blockedNotice")}</p>}
-            {!isOwner && !blocked && l.status === "active" && (
+            {!isOwner && !blocked && !l.demo && l.status === "active" && (
               <form action={startConversation}>
                 <input type="hidden" name="locale" value={locale} />
                 <input type="hidden" name="listingId" value={l.id} />
@@ -245,7 +248,7 @@ export default async function ListingPage({
           </div>
 
           <SafetyTips compact />
-          {!isOwner && <div className="text-center"><ReportButton type="listing" id={l.id} /></div>}
+          {!isOwner && !l.demo && <div className="text-center"><ReportButton type="listing" id={l.id} /></div>}
         </aside>
       </div>
     </main>

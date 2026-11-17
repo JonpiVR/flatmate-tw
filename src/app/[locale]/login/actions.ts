@@ -15,7 +15,7 @@ export async function requestLogin(_: LoginState, form: FormData): Promise<Login
   const locale = String(form.get("locale") ?? "zh-TW");
   const t = await getTranslations({ locale, namespace: "login" });
   const email = String(form.get("email") ?? "").trim().toLowerCase();
-  if (!EMAIL_RE.test(email) || email.length > 200) return { error: t("invalidEmail") };
+  if (!EMAIL_RE.test(email) || email.length > 200 || email.endsWith(".invalid")) return { error: t("invalidEmail") };
   if (!(await canSendLoginEmail(email))) return { error: t("tooMany") };
 
   const token = newToken();

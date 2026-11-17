@@ -22,6 +22,7 @@ export default async function ListingCard({ l, locale, compat = null }: { l: Lis
         )}
         <div className="absolute left-2 top-2"><CompatPill c={compat} /></div>
         {l.status === "filled" && <span className="absolute right-2 top-2 chip bg-stone-800 text-white">{t("status.filled")}</span>}
+        {l.demo && <span className="absolute bottom-2 right-2 chip bg-white/90 font-medium text-stone-700 shadow-sm">{t("demoBadge")}</span>}
       </div>
       <div className="p-3">
         <div className="flex items-baseline justify-between gap-2">

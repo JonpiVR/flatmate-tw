@@ -85,6 +85,6 @@ export async function searchListings(f: SearchFilters, stationIds: string[] | nu
 export async function districtMedians(): Promise<Record<string, number>> {
   const rows = await db.$queryRaw<{ district: string; median: number }[]>`
     SELECT district, percentile_cont(0.5) WITHIN GROUP (ORDER BY rent) AS median
-    FROM "Listing" WHERE status = 'active' GROUP BY district HAVING count(*) >= 3`;
+    FROM "Listing" WHERE status = 'active' AND demo = false GROUP BY district HAVING count(*) >= 3`;
   return Object.fromEntries(rows.map((r) => [r.district, Number(r.median)]));
 }
