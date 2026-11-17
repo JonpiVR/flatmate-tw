@@ -20,7 +20,7 @@ fi
 echo "$(date -Is) deploying $NEW (was $OLD)"
 git reset -q --hard origin/main
 export GIT_COMMIT="${NEW:0:7}"
-if docker compose build --pull web && docker compose up -d; then
+if docker compose build web && docker compose up -d; then
   mkdir -p data; echo "$NEW" > data/deployed-commit
   docker image prune -f >/dev/null
   echo "$(date -Is) deployed $GIT_COMMIT"
