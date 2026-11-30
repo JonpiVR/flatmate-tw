@@ -12,6 +12,16 @@ import MatchForm from "@/components/MatchForm";
 import CopyText from "@/components/CopyText";
 import { HouseholdLine } from "@/components/Household";
 import type { Profile, User } from "@prisma/client";
+import ProfileFacts from "@/components/ProfileFacts";
+import { listingCompat } from "@/lib/listings";
+
+const PROFILE_FIELDS = ["sleepSchedule", "cleanliness", "cooking", "guests", "noise", "wfh", "smoking", "pets", "languages", "birthYearRange"] as const;
+function missingFields(p: Profile) {
+  return PROFILE_FIELDS.filter((k) => {
+    const v = p[k];
+    return v === null || v === undefined || (Array.isArray(v) && v.length === 0);
+  });
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -58,6 +68,7 @@ export default async function MatchPage({ params, searchParams }: { params: Prom
         </div>
       ) : (
         <>
+          <ProfileBasis profile={profile!} />
           <MatchForm
             locale={locale}
             initial={{
@@ -80,6 +91,27 @@ export default async function MatchPage({ params, searchParams }: { params: Prom
   );
 }
 
+async function ProfileBasis({ profile }: { profile: Profile }) {
+  const t = await getTranslations("match");
+  const tp = await getTranslations("profile");
+  const missing = missingFields(profile);
+  return (
+    <div className="card mb-4 p-5">
+      <div className="mb-3 flex items-baseline justify-between gap-2">
+        <h2 className="font-semibold">{t("basisTitle")}</h2>
+        <Link href="/profile?next=/match" className="text-sm text-teal-700 underline">{t("editProfile")}</Link>
+      </div>
+      <p className="hint mb-3">{t("basisText")}</p>
+      <ProfileFacts p={profile} />
+      {missing.length > 0 && (
+        <p className="mt-3 rounded-lg bg-amber-50 p-2 text-sm text-amber-900">
+          {t("missing", { fields: missing.map((k) => tp(k === "birthYearRange" ? "age" : k)).join(", ") })}
+        </p>
+      )}
+    </div>
+  );
+}
+
 async function Thinking() {
   const t = await getTranslations("match");
   return (
@@ -93,6 +125,7 @@ async function Thinking() {
 async function Results({ user, profile, filters, locale }: { user: User; profile: Profile; filters: RecFilters; locale: string }) {
   const t = await getTranslations("match");
   const tl = await getTranslations("listing");
+  const tp = await getTranslations("profile");
   // remember the wishes for next time
   let prof = profile;
   if ((filters.wishes ?? null) !== (profile.lookingFor ?? null)) {
@@ -134,6 +167,7 @@ async function Results({ user, profile, filters, locale }: { user: User; profile
           if (!l) return null;
           const cover = coverUrl(l);
           const station = stationName(l.nearestMrt, locale);
+          const cmp = listingCompat(l, { id: user.id, profile: prof });
           return (
             <li key={p.id} className="card overflow-hidden">
               <Link href={`/listings/${l.id}`} className="flex gap-3 p-3 hover:bg-stone-50">
@@ -151,6 +185,19 @@ async function Results({ user, profile, filters, locale }: { user: User; profile
                   <div className="mt-1"><HouseholdLine l={l} /></div>
                 </div>
               </Link>
+              {cmp && cmp.details.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5 border-t border-stone-100 px-4 py-2 text-xs">
+                  <span className="text-stone-500">{t("profileMatch")}:</span>
+                  {cmp.details
+                    .slice()
+                    .sort((a, b) => b.match - a.match)
+                    .map((d) => (
+                      <span key={d.attr} className={`chip ${d.match >= 0.75 ? "bg-emerald-50 text-emerald-800" : d.match >= 0.5 ? "bg-stone-100 text-stone-700" : "bg-amber-50 text-amber-800"}`}>
+                        {d.match >= 0.75 ? "✓" : d.match >= 0.5 ? "≈" : "⚠"} {tp(d.attr)}
+                      </span>
+                    ))}
+                </div>
+              )}
               {(p.why.length > 0 || p.discuss || p.firstMessage) && (
                 <div className="border-t border-stone-100 bg-stone-50/60 p-4 text-sm">
                   {p.headline && p.headline !== l.title && <p className="mb-2 font-semibold text-teal-900">{p.headline}</p>}

@@ -107,7 +107,8 @@ Pick the ${MAX_PICKS} best rooms for this person (fewer if fewer are given) and 
 
 Rules:
 - Use ONLY the information given. Never invent facts about rooms or people. If something important is unknown, say so.
-- The compatibility score is computed from lifestyle answers; use it, but also weigh the seeker's wishes, budget and the rental conditions.
+- The seeker's PROFILE (lifestyle answers) is the main basis: the first reason of every pick must compare the seeker's lifestyle with the people living there (sleep, tidiness, cooking, guests, noise, working from home, languages).
+- The compatibility score is computed from those answers. Then weigh the optional wishes, the budget and the rental conditions.
 - Never use gender, nationality, ethnicity, religion or appearance as a reason. Do not mention them.
 - Be honest about trade-offs (e.g. different sleep schedules, no household registration).
 - Don't mention names of people; say "the flatmates" or "the person who posted".

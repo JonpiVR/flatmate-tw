@@ -687,7 +687,7 @@
     "budgetMax": "Max. rent (NT$)",
     "budgetMin": "Min. rent (NT$)",
     "moveInBy": "Move in by",
-    "wishes": "What matters to you? (optional)",
+    "wishes": "Additional wishes (optional)",
     "wishesPh": "e.g. quiet, cook together sometimes, English is fine",
     "wishesHint": "Saved for next time. Don't write personal contact details here.",
     "submit": "Get AI picks",
@@ -703,6 +703,11 @@
     "discuss": "Worth asking",
     "firstMessage": "Suggested first message",
     "seeAll": "See all {n} matching rooms",
-    "disclaimer": "AI can be wrong. Gender and nationality are not used."
+    "disclaimer": "AI can be wrong. Gender and nationality are not used.",
+    "basisTitle": "Your matching is based on your profile",
+    "basisText": "Flatmate compares these answers with the people living in each flat. Districts and budget only narrow down the choice; the text field below is optional.",
+    "editProfile": "Edit profile",
+    "missing": "Missing in your profile: {fields}. Fill them in for more precise matches.",
+    "profileMatch": "Your profile vs. the flatmates"
   }
 }

@@ -687,7 +687,7 @@
     "budgetMax": "最高月租（NT$）",
     "budgetMin": "最低月租（NT$）",
     "moveInBy": "最晚入住日",
-    "wishes": "你在意什麼？（選填）",
+    "wishes": "其他需求（選填）",
     "wishesPh": "例如：安靜、偶爾一起煮飯、可以說英文",
     "wishesHint": "會記住供下次使用。請勿填寫個人聯絡方式。",
     "submit": "取得 AI 推薦",
@@ -703,6 +703,11 @@
     "discuss": "看房時可以問",
     "firstMessage": "建議的第一則訊息",
     "seeAll": "查看全部 {n} 間符合條件的房間",
-    "disclaimer": "AI 可能出錯。不會使用性別與國籍。"
+    "disclaimer": "AI 可能出錯。不會使用性別與國籍。",
+    "basisTitle": "配對依據：你的個人檔案",
+    "basisText": "Flatmate 會把這些回答和每間房的室友比較。行政區和預算只用來縮小範圍，下方的文字欄位可不填。",
+    "editProfile": "編輯個人檔案",
+    "missing": "個人檔案尚未填寫：{fields}。填寫後配對會更準確。",
+    "profileMatch": "你和室友的比較"
   }
 }
