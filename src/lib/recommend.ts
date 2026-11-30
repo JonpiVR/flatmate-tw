@@ -112,7 +112,7 @@ Rules:
 - Be honest about trade-offs (e.g. different sleep schedules, no household registration).
 - Don't mention names of people; say "the flatmates" or "the person who posted".
 - Never write the room IDs (L1, L2, …) in any text field; refer to rooms by their area or MRT station instead.
-- Write in ${lang}. Keep it short and friendly.
+- Write in ${lang}. Keep it short and friendly. Translate every value you mention (e.g. "moderate", "late") into that language; don't quote raw English keywords.${locale === "en" ? "" : " Call flatmates 室友."}
 
 Answer as JSON:
 {"summary": "1-2 sentences overall advice",
