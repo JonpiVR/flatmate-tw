@@ -10,7 +10,7 @@ mkdir -p data/status
 
 status() { # $1=state $2=commit $3=message
   printf '{"state":"%s","commit":"%s","deployed":"%s","message":"%s","at":"%s"}\n' \
-    "$1" "$2" "$(cat data/deployed-commit 2>/dev/null || echo none)" "$3" "$(date -Is)" > data/status/deploy.json
+    "$1" "$2" "$(cat data/deployed-commit 2>/dev/null || echo none)" "$3" "$(date -Is)" > data/status/deploy.json || true
 }
 
 git fetch -q origin main
