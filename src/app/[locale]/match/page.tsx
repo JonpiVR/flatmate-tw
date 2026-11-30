@@ -94,10 +94,11 @@ async function Results({ user, profile, filters, locale }: { user: User; profile
   const t = await getTranslations("match");
   const tl = await getTranslations("listing");
   // remember the wishes for next time
+  let prof = profile;
   if ((filters.wishes ?? null) !== (profile.lookingFor ?? null)) {
-    await db.profile.update({ where: { userId: user.id }, data: { lookingFor: filters.wishes ?? null } });
+    prof = await db.profile.update({ where: { userId: user.id }, data: { lookingFor: filters.wishes ?? null } });
   }
-  const r = await recommend(user, profile, filters, locale);
+  const r = await recommend(user, prof, filters, locale);
   const searchHref = `/search?${new URLSearchParams({
     ...(filters.districts.length === 1 ? { district: filters.districts[0] } : {}),
     max: String(filters.max),

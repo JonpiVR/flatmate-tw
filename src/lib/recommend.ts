@@ -11,7 +11,7 @@ import { hiddenUserIds } from "./blocks";
 
 // The AI never sees the whole market: listings are filtered (districts, budget, date), conflicts removed,
 // ranked by the deterministic compatibility score, and only the best MAX_CANDIDATES are sent.
-export const MAX_CANDIDATES = 8;
+export const MAX_CANDIDATES = 6;
 export const MAX_PICKS = 3;
 const DAILY_AI_LIMIT = 15;
 const CACHE_HOURS = 24;
@@ -94,7 +94,7 @@ function describeListing(alias: string, l: ListingCardData, c: CompatResult | nu
   return `[${alias}] "${l.title}"
 facts: ${facts.join("; ")}
 compatibility score: ${score ?? "unknown"}${details ? ` (${details})` : ""}
-description: "${l.description.slice(0, 500).replace(/\s+/g, " ")}"
+description: "${l.description.slice(0, 350).replace(/\s+/g, " ")}"
 people living there:
 ${mates || "  (no information)"}`;
 }
@@ -111,6 +111,7 @@ Rules:
 - Never use gender, nationality, ethnicity, religion or appearance as a reason. Do not mention them.
 - Be honest about trade-offs (e.g. different sleep schedules, no household registration).
 - Don't mention names of people; say "the flatmates" or "the person who posted".
+- Never write the room IDs (L1, L2, …) in any text field; refer to rooms by their area or MRT station instead.
 - Write in ${lang}. Keep it short and friendly.
 
 Answer as JSON:
@@ -154,7 +155,7 @@ export async function recommend(user: User, profile: Profile | null, f: RecFilte
 
   // ---------- cache + daily limit ----------
   const cacheKey = createHash("sha256")
-    .update(JSON.stringify({ f, locale, p: profile && { ...profile, userId: undefined }, c: top.map(({ l }) => [l.id, l.updatedAt.getTime()]) }))
+    .update(JSON.stringify({ f, locale, p: profile && { ...profile, userId: undefined, lookingFor: undefined }, c: top.map(({ l }) => [l.id, l.updatedAt.getTime()]) }))
     .digest("hex");
   const cached = await db.aiRecommendation.findUnique({ where: { userId_cacheKey: { userId: user.id, cacheKey } } });
   if (cached && Date.now() - cached.createdAt.getTime() < CACHE_HOURS * 3600e3) return cached.result as unknown as RecResult;
@@ -174,7 +175,20 @@ ROOMS (${top.length} of ${total} matching, best by compatibility score)
 ${listingText}`;
 
   const ai = await chatJson<AiAnswer>(systemPrompt(locale), seekerText);
-  const clean = (s: unknown, max: number) => (typeof s === "string" && s.trim() ? s.trim().slice(0, max) : null);
+  // safety net: replace leftover IDs ("L2") with the pick number or the area
+  const rank = new Map<string, number>();
+  (ai?.picks ?? []).forEach((p) => {
+    const id = p.id?.trim();
+    if (id && alias.has(id) && !rank.has(id)) rank.set(id, rank.size + 1);
+  });
+  const deAlias = (s: string) =>
+    s.replace(/\bL(\d{1,2})\b/g, (m) => {
+      const r = rank.get(m);
+      if (r) return locale === "en" ? `#${r}` : `第 ${r} 間`;
+      const l = alias.get(m);
+      return l ? (locale === "en" ? districtById(l.district)?.en ?? "" : districtById(l.district)?.zh ?? "") : m;
+    });
+  const clean = (s: unknown, max: number) => (typeof s === "string" && s.trim() ? deAlias(s.trim()).slice(0, max) : null);
   const seen = new Set<string>();
   const picks: RecPick[] = [];
   for (const p of ai?.picks ?? []) {
