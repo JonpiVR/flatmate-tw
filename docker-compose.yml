@@ -44,8 +44,13 @@ services:
       VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
       VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
       VAPID_SUBJECT: ${VAPID_SUBJECT:-}
+      # AI recommendations (OpenAI-compatible chat API, e.g. the CGU university gateway)
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_BASE_URL: ${AI_BASE_URL:-}
+      AI_MODEL: ${AI_MODEL:-}
     volumes:
       - ./data/uploads:/data/uploads
+      - ./data/status:/data/status:ro
     networks: [default, stream]
     logging:
       driver: json-file

@@ -22,6 +22,7 @@ async function save(form: FormData) {
     occupation: text("occupation", 80),
     school: text("school", 80),
     bio: text("bio", 1000),
+    lookingFor: text("lookingFor", 300),
     languages: form.getAll("languages").filter((l) => isOneOf(LANGUAGES, l)) as string[],
     sleepSchedule: pick(SLEEP, "sleepSchedule"),
     cleanliness: clean >= 1 && clean <= 5 ? clean : null,
@@ -88,6 +89,11 @@ export default async function ProfileEdit({
           <Field label={t("languages")}>
             <ChoiceChips name="languages" multiple options={opts(LANGUAGES, "lang")} value={p?.languages ?? []} />
           </Field>
+          <label className="label">
+            {t("lookingFor")}
+            <textarea name="lookingFor" rows={2} maxLength={300} defaultValue={p?.lookingFor ?? ""} className="input" placeholder={t("lookingForPh")} />
+            <span className="hint">{t("lookingForHint")}</span>
+          </label>
           <label className="label">
             {t("bio")}
             <textarea name="bio" rows={4} maxLength={1000} defaultValue={p?.bio ?? ""} className="input" placeholder={t("bioPh")} />

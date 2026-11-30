@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1.7
 # Fast rebuilds: dependencies are only reinstalled when package*.json change (npm cache is kept between builds),
 # Next.js keeps its build cache, and nothing large is copied between stages.
 FROM node:22-alpine AS build

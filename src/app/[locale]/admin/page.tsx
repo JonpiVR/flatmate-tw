@@ -5,6 +5,16 @@ import { requireAdmin } from "@/lib/auth";
 import { districtMedians } from "@/lib/listings";
 import { districtName } from "@/lib/districts";
 import { adminListing, adminUser, handleReport } from "@/app/actions/admin";
+import { readFile } from "node:fs/promises";
+
+type DeployStatus = { state: string; commit: string; deployed: string; message: string; at: string };
+async function deployStatus(): Promise<DeployStatus | null> {
+  try {
+    return JSON.parse(await readFile("/data/status/deploy.json", "utf8"));
+  } catch {
+    return null;
+  }
+}
 
 export const metadata = { robots: { index: false } };
 
@@ -54,6 +64,7 @@ export default async function Admin({ params }: { params: Promise<{ locale: stri
   return (
     <main className="mx-auto flex max-w-5xl flex-col gap-8 px-4 py-6">
       <h1 className="text-2xl font-bold">{t("title")}</h1>
+      <DeployBox s={await deployStatus()} running={process.env.GIT_COMMIT ?? "dev"} label={t("deploy")} />
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         {[
           [t("users"), users],
@@ -150,5 +161,20 @@ export default async function Admin({ params }: { params: Promise<{ locale: stri
         </div>
       </section>
     </main>
+  );
+}
+
+function DeployBox({ s, running, label }: { s: DeployStatus | null; running: string; label: string }) {
+  const color = !s ? "bg-stone-100 text-stone-600" : s.state === "failed" ? "bg-red-50 text-red-800 ring-1 ring-red-200" : s.state === "ok" ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-900";
+  return (
+    <p className={`rounded-xl p-3 text-sm ${color}`}>
+      <span className="font-semibold">{label}:</span> running <code>{running}</code>
+      {s && (
+        <>
+          {" · "}last attempt <code>{s.commit}</code> → <span className="font-semibold">{s.state}</span>
+          {s.message && <> ({s.message})</>} · {new Date(s.at).toLocaleString("en-GB", { timeZone: "Asia/Taipei" })}
+        </>
+      )}
+    </p>
   );
 }

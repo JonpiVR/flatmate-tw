@@ -6,7 +6,8 @@
     "copied": "已複製",
     "share": "分享",
     "notFound": "找不到這個頁面。",
-    "backHome": "回首頁"
+    "backHome": "回首頁",
+    "copy": "複製"
   },
   "nav": {
     "home": "首頁",
@@ -15,7 +16,8 @@
     "messages": "訊息",
     "me": "我的",
     "login": "登入",
-    "admin": "管理"
+    "admin": "管理",
+    "match": "AI 推薦"
   },
   "footer": {
     "safety": "安全須知",
@@ -88,7 +90,10 @@
     "verifiedEdu": "學校信箱",
     "verifiedPhone": "手機",
     "gender": "性別",
-    "genderHint": "選填，會以圖示顯示在住戶概況中。"
+    "genderHint": "選填，會以圖示顯示在住戶概況中。",
+    "lookingFor": "你在找什麼樣的房間？",
+    "lookingForPh": "例如：安靜、離台大近、喜歡偶爾一起煮飯的室友",
+    "lookingForHint": "用於 AI 推薦，不會顯示在個人檔案上。"
   },
   "opt": {
     "sleep": {
@@ -434,7 +439,9 @@
     "none": "目前沒有符合條件的房間。",
     "noneCta": "身邊有人有空房？邀請他來刊登。",
     "prev": "上一頁",
-    "next": "下一頁"
+    "next": "下一頁",
+    "aiBanner": "不知道怎麼選？讓 AI 幫你挑出最適合的 3 間。",
+    "aiLink": "AI 推薦"
   },
   "home": {
     "heroTitle": "找一個家，也找到合得來的人。",
@@ -523,7 +530,8 @@
       }
     },
     "offerTitle": "家裡有空房？",
-    "offerText": "5 分鐘刊登、邀請室友一起介紹，找到真正合得來的人——完全免費。"
+    "offerText": "5 分鐘刊登、邀請室友一起介紹，找到真正合得來的人——完全免費。",
+    "aiCta": "讓 AI 幫你挑出最適合的房間"
   },
   "me": {
     "viewProfile": "查看公開個人檔案",
@@ -598,7 +606,8 @@
     "banned": "已停用的帳號",
     "unban": "恢復",
     "removed": "已移除的刊登",
-    "restore": "恢復"
+    "restore": "恢復",
+    "deploy": "部署狀態"
   },
   "safety": {
     "title": "注意安全",
@@ -665,5 +674,35 @@
     "legendMale": "男",
     "legendDiverse": "多元性別",
     "legendFree": "空房"
+  },
+  "match": {
+    "title": "AI 推薦",
+    "intro": "選擇行政區和預算。Flatmate 會依契合度排序符合條件的房間，AI 比較前 {n} 間，推薦最多 3 間並說明原因。",
+    "needProfile": "AI 推薦會比較你和每間房住戶的生活習慣。請先在個人檔案填寫生活習慣（約 2 分鐘）。",
+    "completeProfile": "填寫個人檔案",
+    "districts": "行政區",
+    "districtsHint": "已選 {n}/{max} · 不選 = 全部",
+    "taipei": "台北市",
+    "newtaipei": "新北市",
+    "budgetMax": "最高月租（NT$）",
+    "budgetMin": "最低月租（NT$）",
+    "moveInBy": "最晚入住日",
+    "wishes": "你在意什麼？（選填）",
+    "wishesPh": "例如：安靜、偶爾一起煮飯、可以說英文",
+    "wishesHint": "會記住供下次使用。請勿填寫個人聯絡方式。",
+    "submit": "取得 AI 推薦",
+    "thinking": "AI 比較中…",
+    "thinkingLong": "AI 正在幫你比較最符合條件的房間，大約需要 10–20 秒…",
+    "aiOff": "AI 服務尚未設定——以下依契合度顯示。",
+    "none": "目前沒有符合條件的房間。",
+    "noneHint": "試試多選幾個行政區或提高預算。",
+    "compared": "已比較 {total} 間符合條件中最適合的 {compared} 間",
+    "narrowHint": "減少行政區或縮小預算範圍，推薦會更精準",
+    "fallback": "AI 目前無法使用——以下依契合度顯示最適合的房間。",
+    "limit": "今天的 AI 推薦次數已用完——以下依契合度顯示最適合的房間。",
+    "discuss": "看房時可以問",
+    "firstMessage": "建議的第一則訊息",
+    "seeAll": "查看全部 {n} 間符合條件的房間",
+    "disclaimer": "AI 可能出錯。不會使用性別與國籍。"
   }
 }

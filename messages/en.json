@@ -6,7 +6,8 @@
     "copied": "Copied",
     "share": "Share",
     "notFound": "This page doesn't exist (anymore).",
-    "backHome": "Back to start"
+    "backHome": "Back to start",
+    "copy": "Copy"
   },
   "nav": {
     "home": "Home",
@@ -15,7 +16,8 @@
     "messages": "Messages",
     "me": "Me",
     "login": "Log in",
-    "admin": "Admin"
+    "admin": "Admin",
+    "match": "AI picks"
   },
   "footer": {
     "safety": "Safety tips",
@@ -88,7 +90,10 @@
     "verifiedEdu": "University email",
     "verifiedPhone": "Phone",
     "gender": "Gender",
-    "genderHint": "Optional. Shown as an icon in the household overview."
+    "genderHint": "Optional. Shown as an icon in the household overview.",
+    "lookingFor": "What are you looking for?",
+    "lookingForPh": "e.g. quiet, near NTU, people who like to cook together",
+    "lookingForHint": "Used for AI picks. Not shown on your profile."
   },
   "opt": {
     "sleep": {
@@ -434,7 +439,9 @@
     "none": "No rooms match your filters yet.",
     "noneCta": "Know someone with a free room? Invite them to post it.",
     "prev": "Previous",
-    "next": "Next"
+    "next": "Next",
+    "aiBanner": "Not sure which one? Let AI pick the 3 best rooms for you.",
+    "aiLink": "AI picks"
   },
   "home": {
     "heroTitle": "Find a home – and people you get along with.",
@@ -523,7 +530,8 @@
       }
     },
     "offerTitle": "Have a free room in your flat?",
-    "offerText": "Post it in 5 minutes, invite your flatmates and find someone who really fits – for free."
+    "offerText": "Post it in 5 minutes, invite your flatmates and find someone who really fits – for free.",
+    "aiCta": "Let AI pick the best rooms for you"
   },
   "me": {
     "viewProfile": "View public profile",
@@ -598,7 +606,8 @@
     "banned": "Banned users",
     "unban": "Unban",
     "removed": "Removed listings",
-    "restore": "Restore"
+    "restore": "Restore",
+    "deploy": "Deploy"
   },
   "safety": {
     "title": "Stay safe",
@@ -665,5 +674,35 @@
     "legendMale": "man",
     "legendDiverse": "diverse",
     "legendFree": "free room"
+  },
+  "match": {
+    "title": "AI picks",
+    "intro": "Choose districts and your budget. Flatmate ranks the matching rooms by compatibility, and the AI compares the best {n} and recommends up to 3 with reasons.",
+    "needProfile": "AI picks compare your lifestyle with the people living in each flat. Please answer the lifestyle questions in your profile first (takes 2 minutes).",
+    "completeProfile": "Complete profile",
+    "districts": "Districts",
+    "districtsHint": "{n}/{max} selected · none = all",
+    "taipei": "Taipei City",
+    "newtaipei": "New Taipei City",
+    "budgetMax": "Max. rent (NT$)",
+    "budgetMin": "Min. rent (NT$)",
+    "moveInBy": "Move in by",
+    "wishes": "What matters to you? (optional)",
+    "wishesPh": "e.g. quiet, cook together sometimes, English is fine",
+    "wishesHint": "Saved for next time. Don't write personal contact details here.",
+    "submit": "Get AI picks",
+    "thinking": "AI is comparing…",
+    "thinkingLong": "The AI is comparing the best matching rooms for you – this takes about 10–20 seconds…",
+    "aiOff": "The AI service is not configured – you'll see the best matches by score.",
+    "none": "No rooms match these filters right now.",
+    "noneHint": "Try more districts or a higher budget.",
+    "compared": "Compared the best {compared} of {total} matching rooms",
+    "narrowHint": "choose fewer districts or a tighter budget for more precise picks",
+    "fallback": "The AI isn't available right now – here are the best matches by compatibility score.",
+    "limit": "You've reached today's limit for AI picks – here are the best matches by compatibility score.",
+    "discuss": "Worth asking",
+    "firstMessage": "Suggested first message",
+    "seeAll": "See all {n} matching rooms",
+    "disclaimer": "AI can be wrong. Gender and nationality are not used."
   }
 }

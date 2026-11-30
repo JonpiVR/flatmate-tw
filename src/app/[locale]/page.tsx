@@ -69,6 +69,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               <input name="max" inputMode="numeric" placeholder={t("maxRent")} className="input border-0 text-stone-900" aria-label={t("maxRent")} />
               <button className="btn-primary shrink-0 px-6">{t("searchButton")}</button>
             </form>
+            <Link href="/match" className="mt-3 inline-flex items-center gap-2 rounded-xl bg-white/10 px-4 py-2 text-sm font-medium ring-1 ring-white/25 hover:bg-white/20">
+              ✨ {t("aiCta")} →
+            </Link>
             <div className="mt-4 flex flex-wrap gap-2 text-sm">
               {popular.map((id) => {
                 const d = DISTRICTS.find((x) => x.id === id)!;

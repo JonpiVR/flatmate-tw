@@ -165,6 +165,13 @@ export default async function Search({
               </Link>
             </div>
           </div>
+          <Link
+            href={`/match?${new URLSearchParams({ ...(f.district ? { d: f.district } : {}), ...(f.max ? { max: f.max } : {}), ...(f.min ? { min: f.min } : {}), ...(f.from ? { from: f.from } : {}) })}`}
+            className="mb-3 flex items-center justify-between gap-3 rounded-xl bg-gradient-to-r from-teal-700 to-emerald-700 p-3 text-sm text-white hover:brightness-110"
+          >
+            <span>✨ {t("aiBanner")}</span>
+            <span className="shrink-0 font-semibold">{t("aiLink")} →</span>
+          </Link>
           {me && !seeker?.profile && (
             <p className="mb-3 rounded-xl bg-teal-50 p-3 text-sm text-teal-900">
               {t("profileHint")}{" "}
