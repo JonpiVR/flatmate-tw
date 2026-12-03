@@ -40,26 +40,36 @@ function header(slide, part, title) {
   s.addText("Helping newcomers find a shared home – and people they feel at home with.", {
     x: 0.7, y: 2.55, w: 9.5, h: 0.5, fontSize: 20, italic: true, color: C.white, margin: 0, isTextBox: true,
   });
-  s.addText("Team [XX]", { x: 0.7, y: 3.35, w: 4, h: 0.4, fontSize: 18, bold: true, color: "FDBA74", margin: 0, isTextBox: true });
+  s.addText("Team 08", { x: 0.7, y: 3.35, w: 4, h: 0.4, fontSize: 18, bold: true, color: "FDBA74", margin: 0, isTextBox: true });
 
-  const n = 4, cw = 2.8, gap = 0.27, x0 = 0.7, y0 = 3.95;
+  const n = 3, cw = 3.55, gap = 0.35, x0 = 0.7, y0 = 3.95;
+  const MEMBERS = [
+    { name: "Jona Hallbaur", id: "[Student ID]", nick: "[Nickname]", avatar: "avatar-jona.png" },
+    { name: "[Name]", id: "[Student ID]", nick: "[Nickname]" },
+    { name: "[Name]", id: "[Student ID]", nick: "[Nickname]" },
+  ];
   for (let i = 0; i < n; i++) {
     const x = x0 + i * (cw + gap);
     s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: y0, w: cw, h: 3.0, rectRadius: 0.15, fill: { color: C.white, transparency: 8 }, line: { type: "none" }, objectName: `member-card-${i + 1}` });
-    s.addShape(pres.shapes.OVAL, { x: x + (cw - 1.25) / 2, y: y0 + 0.25, w: 1.25, h: 1.25, fill: { color: C.tealLight }, line: { color: C.teal, width: 1.5, dashType: "dash" }, objectName: `avatar-${i + 1}` });
-    s.addText("your\navatar", { x: x + (cw - 1.25) / 2, y: y0 + 0.25, w: 1.25, h: 1.25, fontSize: 11, color: C.teal, align: "center", valign: "middle", margin: 0, isTextBox: true });
+    const m = MEMBERS[i];
+    if (m.avatar) {
+      s.addImage({ path: `${A}/icons/${m.avatar}`, x: x + (cw - 1.35) / 2, y: y0 + 0.2, w: 1.35, h: 1.35, altText: `Avatar of ${m.name}`, objectName: `avatar-${i + 1}` });
+    } else {
+      s.addShape(pres.shapes.OVAL, { x: x + (cw - 1.25) / 2, y: y0 + 0.25, w: 1.25, h: 1.25, fill: { color: C.tealLight }, line: { color: C.teal, width: 1.5, dashType: "dash" }, objectName: `avatar-${i + 1}` });
+      s.addText("your\navatar", { x: x + (cw - 1.25) / 2, y: y0 + 0.25, w: 1.25, h: 1.25, fontSize: 11, color: C.teal, align: "center", valign: "middle", margin: 0, isTextBox: true });
+    }
     s.addText([
-      { text: "[Name]", options: { bold: true, fontSize: 16, color: C.text, breakLine: true } },
-      { text: "[Student ID]", options: { fontSize: 13, color: C.muted, breakLine: true } },
-      { text: "“[Nickname]”", options: { fontSize: 14, italic: true, color: C.teal } },
+      { text: m.name, options: { bold: true, fontSize: 16, color: C.text, breakLine: true } },
+      { text: m.id, options: { fontSize: 13, color: C.muted, breakLine: true } },
+      { text: `“${m.nick}”`, options: { fontSize: 14, italic: true, color: C.teal } },
     ], { x: x + 0.15, y: y0 + 1.65, w: cw - 0.3, h: 1.15, align: "center", valign: "top", margin: 0, isTextBox: true, paraSpaceAfter: 2 });
   }
   s.addNotes(
     "Part 0 – Cover & team info. Proposal title: Flatmate – AI flatmate matching for Taipei. " +
-      "TODO before submitting: fill in team number, names, student IDs and nicknames, and replace each dashed circle with your own avatar (each member designs their own). " +
+      "TODO before submitting: fill in the missing names, student IDs and nicknames, and replace the dashed circles with the other members' own avatars (each member designs their own). " +
       "Nickname ideas that fit the proposal: Match Maker, Safe Nest, Home Bridge, Roomie Radar.\n\n" +
       "AI tools used: Title, subtitle and slide layout were drafted with Claude (Anthropic, via Claude Code). The Flatmate logo was generated as vector code (SVG) by Claude. " +
-      "Avatars: [each member: name the tool you used for your avatar, e.g. an image generator or drawing app].",
+      "Avatars: Jona's avatar was created with Claude (Anthropic, via Claude Code) as a vector illustration (SVG) based on a selfie and refined with his feedback. [Other members: name the tool you used for your avatar.]",
   );
 }
 
