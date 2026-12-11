@@ -81,7 +81,7 @@ export default async function MatchPage({ params, searchParams }: { params: Prom
           />
           {!AI_ENABLED && <p className="mt-4 text-sm text-amber-700">{t("aiOff")}</p>}
           {/* the form jumps here (#ai-results), so on a phone the spinner and the results are on screen right away */}
-          <div id="ai-results" className="scroll-mt-4">
+          <div id="ai-results" className="scroll-mt-20">
             {filters && (
               <Suspense key={JSON.stringify(filters)} fallback={<Thinking />}>
                 <Results user={user} profile={profile!} filters={filters} locale={locale} />
