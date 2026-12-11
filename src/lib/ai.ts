@@ -30,9 +30,12 @@ export async function chatJson<T>(system: string, user: string, opts: { timeoutM
         if (res.status < 500 && res.status !== 429) return null;
         continue;
       }
-      const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+      const data = (await res.json()) as { choices?: { finish_reason?: string; message?: { content?: string } }[] };
       const content = data.choices?.[0]?.message?.content?.trim();
-      if (!content) continue; // empty answer – retry
+      if (!content) {
+        console.error("ai: empty answer, finish_reason", data.choices?.[0]?.finish_reason ?? "none");
+        continue; // retry
+      }
       return JSON.parse(content) as T;
     } catch (e) {
       console.error("ai: attempt failed", (e as Error).name);

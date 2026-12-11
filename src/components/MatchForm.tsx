@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { DISTRICTS } from "@/lib/districts";
 
@@ -15,12 +15,18 @@ export default function MatchForm({
   const t = useTranslations("match");
   const [sel, setSel] = useState<string[]>(initial.districts);
   const [pending, setPending] = useState(false);
+  // Back button / bfcache restores the page with the button still disabled – re-enable it.
+  useEffect(() => {
+    const reset = () => setPending(false);
+    window.addEventListener("pageshow", reset);
+    return () => window.removeEventListener("pageshow", reset);
+  }, []);
   const name = (d: { zh: string; en: string }) => (locale === "en" ? d.en : d.zh);
   const toggle = (id: string) =>
     setSel((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : cur.length >= MAX_DISTRICTS ? cur : [...cur, id]));
 
   return (
-    <form method="get" className="card flex flex-col gap-5 p-5" onSubmit={() => setPending(true)}>
+    <form method="get" action="#ai-results" className="card flex flex-col gap-5 p-5" onSubmit={() => setPending(true)}>
       <input type="hidden" name="d" value={sel.join(",")} />
       <div>
         <div className="mb-1 flex items-baseline justify-between">

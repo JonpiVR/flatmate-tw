@@ -161,7 +161,10 @@ export async function recommend(user: User, profile: Profile | null, f: RecFilte
   const cached = await db.aiRecommendation.findUnique({ where: { userId_cacheKey: { userId: user.id, cacheKey } } });
   if (cached && Date.now() - cached.createdAt.getTime() < CACHE_HOURS * 3600e3) return cached.result as unknown as RecResult;
   const today = await db.aiRecommendation.count({ where: { userId: user.id, usedAi: true, createdAt: { gt: new Date(Date.now() - 864e5) } } });
-  if (today >= DAILY_AI_LIMIT) return fallback("limit");
+  if (today >= DAILY_AI_LIMIT) {
+    console.error("recommend: daily AI limit reached for a user");
+    return fallback("limit");
+  }
 
   // ---------- ask the AI (anonymised: no names, contacts, addresses, genders) ----------
   const alias = new Map(top.map(({ l }, i) => [`L${i + 1}`, l]));
@@ -205,7 +208,10 @@ ${listingText}`;
       score: top.find((x) => x.l.id === l.id)?.c?.score ?? null,
     });
   }
-  if (!picks.length) return fallback("fallback");
+  if (!picks.length) {
+    console.error("recommend: no usable AI picks", ai ? `(answer had ${ai.picks?.length ?? 0} picks)` : "(no AI answer)");
+    return fallback("fallback");
+  }
 
   const result: RecResult = { status: "ok", total, compared: top.length, summary: clean(ai?.summary, 400), tip: clean(ai?.tip, 200), picks };
   await db.aiRecommendation.upsert({
