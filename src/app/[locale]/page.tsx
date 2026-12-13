@@ -133,7 +133,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
       {/* ---------- AI for newcomers ---------- */}
       <section className="mx-auto max-w-6xl px-4 pt-10">
-        <Link href="/ai" className="flex flex-col gap-3 rounded-3xl bg-gradient-to-br from-violet-50 via-white to-teal-50 p-6 ring-1 ring-teal-100 transition hover:shadow-md sm:flex-row sm:items-center">
+        <Link href="/safety" className="flex flex-col gap-3 rounded-3xl bg-gradient-to-br from-violet-50 via-white to-teal-50 p-6 ring-1 ring-teal-100 transition hover:shadow-md sm:flex-row sm:items-center">
           <span className="text-4xl">🛡️</span>
           <span className="flex-1">
             <span className="block text-lg font-bold">{tai("homeTitle")}</span>

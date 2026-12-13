@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { redirect } from "next/navigation";
+import { autoCheckProfile } from "@/lib/trust";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { AGE_RANGES, GENDERS, COOKING, GUESTS, isOneOf, LANGUAGES, NOISE, PETS, SLEEP, SMOKING, WFH } from "@/lib/options";
@@ -36,6 +37,7 @@ async function save(form: FormData) {
   const name = text("name", 40);
   if (name) await db.user.update({ where: { id: user.id }, data: { name } });
   await db.profile.upsert({ where: { userId: user.id }, create: { userId: user.id, ...data }, update: data });
+  void autoCheckProfile(user.id); // background fake-profile check (rules + AI)
   const next = String(form.get("next") ?? "");
   redirect(next.startsWith("/") && !next.startsWith("//") ? next : `/${locale}/users/${user.id}?saved=1`);
 }
@@ -62,7 +64,7 @@ export default async function ProfileEdit({
       {welcome && <p className="mb-4 rounded-xl bg-teal-50 p-3 text-sm text-teal-900">{t("welcomeHint")}</p>}
       <form action={save} className="flex flex-col gap-6">
         <input type="hidden" name="locale" value={locale} />
-        <input type="hidden" name="next" value={next ?? (welcome ? `/${locale}` : "")} />
+        <input type="hidden" name="next" value={next ?? (welcome ? `/${locale}/verify?next=/` : "")} />
         <section className="card flex flex-col gap-5 p-5">
           <h2 className="font-semibold">{t("about")}</h2>
           <AvatarUpload url={user.avatarUrl} name={user.name} />

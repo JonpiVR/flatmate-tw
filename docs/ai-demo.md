@@ -1,28 +1,26 @@
 # AI features – demo script (Team 08)
 
-All AI features use the same LLM gateway as AI picks (`AI_API_KEY`, `AI_BASE_URL`, optional `AI_MODEL` in the server `.env`).
-Photo verification runs in the browser (face-api, models in `public/models/face`) – no GPU or server model needed.
-Migration `0008_photo_verification` adds `User.verifiedPhotoAt`; it runs automatically on deploy.
+The AI uses the same LLM gateway as AI picks (`AI_API_KEY`, `AI_BASE_URL`, optional `AI_MODEL` in the server `.env`).
+Face verification runs in the browser (face-api, models in `public/models/face`) – no GPU needed.
+Migrations `0008_photo_verification` and `0009_risk_checks` run automatically on deploy.
 
-## Prepare (once)
-1. Log in as the demo user "Clara", fill in the lifestyle profile, upload a clear face photo.
-2. Make sure the demo listings exist (`scripts/seed-demo.mjs`).
+## Demo flow (≈ 8 minutes) – user "Clara"
+1. **Sign up** → welcome → lifestyle profile → **Verify your profile**: upload a face photo → live camera check
+   with random poses (look straight / smile / turn left or right) → face match → ✅ verified (or ❌ not verified).
+2. **Assistant** (💬 bottom right): "Find me a room under NT$15,000 near NTU" → 3 ranked rooms.
+3. Open a room → **Safety check** card on the listing (checked automatically by rules + AI).
+   Ask the assistant "Is this listing safe?".
+4. **Ask the flatmates for me** → approve the first message → simulated household answers in Chinese (translated)
+   → agent asks what is still unknown → report (fit / risks / unknowns) → fallback rooms.
+   Run again with **Simulate a scammer** → the agent stops.
+5. **Safety → Is this listing real?** – "Scam listing" example + upload a photo or screenshot → high risk,
+   red flags, photo check (reused photo, stock image, camera data), and what Flatmate does.
+6. **Safety → Understand your contract** – sample contract → risky clauses marked.
+7. **Chat**: send "please transfer the deposit to account 822-1234-5678-9012" → blocked for safety.
+8. **Admin → Safety review**: flagged listings/profiles with the AI's reasons → approve / remove / ban.
 
-## Demo flow (≈ 8 minutes)
-1. **/ai** – the problem (language, scams, unknown flatmates, loneliness) and the 5 AI tools + pipeline.
-2. **Photo verification** (/ai/verify) – random pose challenge → face match → 📷 Verified badge.
-3. **AI picks** (/match) – districts + budget → 3 explained picks (existing feature).
-4. **Outreach agent** – on a picked listing: "Let the AI agent ask the flatmates" →
-   approve the first message → simulated household replies in Chinese (auto-translated) →
-   agent probes unknowns → candidate report (fit / risks / unknowns) → fallback options.
-   Run it again with **"Simulate a scammer"** → the agent stops and flags the listing.
-5. **Scam check** (/ai/check) – "Scam listing" example → high risk, red flags with evidence, the action ladder.
-   Then "Normal listing" → low risk (shows the check is fair).
-6. **Lease explainer** (/ai/lease) – "Use a sample contract" → risky clauses (3-month deposit, no household
-   registration, landlord enters without notice, tenant pays all repairs).
-7. **Chat** – send "please pay the deposit first to hold the room" in a chat → red safety warning under the message.
-
-## Honest limits (say them)
-- The household in the agent demo is simulated by a second LLM; no real person is contacted. No scraping of 591/Dcard/PTT.
-- The face match runs in the browser, so the result could be faked by a skilled user; production would use a certified eKYC provider.
+## Honest limits
+- The household in the agent demo is simulated by a second AI; no scraping of 591/Dcard/PTT.
+- Face matching runs in the browser, so the result could be faked by an expert; production would use a certified eKYC provider.
+- Reading photos/screenshots needs a vision-capable model on the gateway; without it the photo check still does reuse + camera data.
 - The lease explainer is not legal advice.

@@ -24,7 +24,7 @@ export default async function Settings({
   const t = await getTranslations("settings");
   const sp = await searchParams;
   const tb = await getTranslations("block");
-  const tai = await getTranslations("ai");
+  const tv = await getTranslations("verify");
   const blocks = await db.block.findMany({ where: { blockerId: user.id }, include: { blocked: { select: { id: true, name: true, avatarUrl: true } } } });
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-6">
@@ -55,9 +55,9 @@ export default async function Settings({
           </>
         )}
         {user.verifiedPhotoAt ? (
-          <p className="text-sm text-sky-800">📷 {tai("verify.settingsDone")}</p>
+          <p className="text-sm text-sky-800">📷 {tv("settingsDone")}</p>
         ) : (
-          <Link href="/ai/verify" className="btn self-start text-sm">📷 {tai("verify.settingsCta")}</Link>
+          <Link href="/verify?next=/settings" className="btn self-start text-sm">📷 {tv("settingsCta")}</Link>
         )}
         <p className="hint">{t("phoneSoon")}</p>
       </section>

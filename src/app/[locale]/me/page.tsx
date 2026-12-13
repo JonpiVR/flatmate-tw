@@ -13,6 +13,7 @@ export default async function Me({ params, searchParams }: { params: Promise<{ l
   setRequestLocale(locale);
   const user = await requireUser(locale);
   const t = await getTranslations("me");
+  const tv = await getTranslations("verify");
   const tl = await getTranslations("listing");
   const { deleted } = await searchParams;
   const listings = await db.listing.findMany({
@@ -31,6 +32,14 @@ export default async function Me({ params, searchParams }: { params: Promise<{ l
         </div>
       </div>
       {deleted && <p className="mb-4 rounded-xl bg-teal-50 p-3 text-sm text-teal-900">{t("deleted")}</p>}
+      {user.verifiedPhotoAt ? (
+        <p className="mb-4 rounded-xl bg-sky-50 p-3 text-sm text-sky-900">📷 {tv("settingsDone")}</p>
+      ) : (
+        <Link href="/verify?next=/me" className="mb-4 flex items-center justify-between gap-3 rounded-xl bg-sky-50 p-3 text-sm text-sky-900 ring-1 ring-sky-200">
+          <span><b>📷 {tv("banner")}</b><br />{tv("bannerText")}</span>
+          <span className="shrink-0 font-medium">{tv("bannerCta")} →</span>
+        </Link>
+      )}
       {!hasProfile && (
         <Link href="/profile" className="mb-4 block rounded-xl bg-orange-50 p-3 text-sm text-orange-900">{t("completeProfile")} →</Link>
       )}

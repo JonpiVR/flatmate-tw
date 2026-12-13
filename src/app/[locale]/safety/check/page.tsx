@@ -21,7 +21,7 @@ export default async function CheckPage({ params, searchParams }: { params: Prom
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-8">
-      <Link href="/ai" className="text-sm text-teal-700 underline">← {ta("backToHub")}</Link>
+      <Link href="/safety" className="text-sm text-teal-700 underline">← {ta("backToHub")}</Link>
       <div className="mb-6 mt-3">
         <span className="chip bg-red-50 font-medium text-red-800">🛡️ Trust &amp; Safety AI</span>
         <h1 className="mt-2 text-2xl font-bold">{t("title")}</h1>

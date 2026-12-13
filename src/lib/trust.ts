@@ -4,6 +4,7 @@ import { chatJson, AI_ENABLED } from "./ai";
 import { findRiskSignals, type RiskSignal } from "./risk-patterns";
 import { districtById } from "./districts";
 import { districtMedians } from "./listings";
+import { reusedListingPhotos, type PhotoFinding } from "./photo-check";
 
 // Trust & Safety check: rule-based signals + an LLM review. The result is a risk level and a graduated platform
 // action. The AI never bans anyone on its own: "high" means a human moderator reviews the case.
@@ -116,6 +117,8 @@ export async function listingForCheck(id: string) {
   if (l.owner.verifiedPhotoAt) signals.push({ id: "verified_photo", positive: true });
   if (ageDays >= 30) signals.push({ id: "old_account", positive: true });
   if (l.canRegister || l.canSubsidy) signals.push({ id: "official_conditions", positive: true });
+  const reused = await reusedListingPhotos(id).catch(() => []);
+  if (reused.length) signals.push({ id: "photo_reused", positive: false, evidence: reused.map((r) => r.title).join(" · ").slice(0, 160) });
   const text = `${l.title}\n\n${l.description}\n\nRent NT$${l.rent}/month${l.deposit ? `, deposit NT$${l.deposit}` : ""}${l.utilitiesNote ? `, utilities: ${l.utilitiesNote}` : ""}`;
   const facts = [
     `district: ${districtById(l.district)?.en ?? l.district}`,
@@ -124,6 +127,84 @@ export async function listingForCheck(id: string) {
     `poster verified university email: ${l.owner.verifiedEduEmail ? "yes" : "no"}`,
     `poster verified photo (selfie check): ${l.owner.verifiedPhotoAt ? "yes" : "no"}`,
     `household registration possible: ${l.canRegister ? "yes" : "no"}; rent subsidy possible: ${l.canSubsidy ? "yes" : "no"}`,
+    `photos also used in other listings: ${reused.length ? reused.map((r) => r.title).join("; ") : "none"}`,
   ].join("\n");
   return { listing: l, text, facts, signals };
+}
+
+// ---------- automatic checks (run in the background on publish / profile save) ----------
+
+type StoredReasons = { summary: string | null; flags: { title: string; evidence: string; why: string }[]; signals: TrustSignal[] };
+const reasonsOf = (r: TrustResult): StoredReasons => ({ summary: r.summary, flags: r.flags, signals: r.signals });
+
+/**
+ * Checks a listing and stores the result. High risk → the listing is paused (hidden everywhere) until a moderator
+ * reviews it. Medium → stays visible with a warning and is left out of AI picks. Never runs on approved listings.
+ */
+export async function autoCheckListing(id: string) {
+  try {
+    const cur = await db.listing.findUnique({ where: { id }, select: { riskLevel: true, demo: true } });
+    if (!cur || cur.demo || cur.riskLevel === "approved") return;
+    const l = await listingForCheck(id);
+    if (!l) return;
+    const r = await trustCheck("listing", l.text, "en", { facts: l.facts, signals: l.signals });
+    await db.listing.update({
+      where: { id },
+      data: {
+        riskLevel: r.level,
+        riskScore: r.score,
+        riskReasons: reasonsOf(r),
+        riskCheckedAt: new Date(),
+        ...(r.level === "high" && l.listing.status === "active" ? { status: "paused" as const } : {}),
+      },
+    });
+  } catch (e) {
+    console.error("auto check listing failed", e);
+  }
+}
+
+/** Checks a profile for signs of a fake account. High risk → the account can't send messages until reviewed. */
+export async function autoCheckProfile(userId: string) {
+  try {
+    const u = await db.user.findUnique({ where: { id: userId }, include: { profile: true } });
+    if (!u || u.riskLevel === "approved" || u.role === "admin") return;
+    const p = u.profile;
+    const text = [
+      `Name: ${u.name}`,
+      p?.occupation && `Occupation: ${p.occupation}`,
+      p?.school && `School: ${p.school}`,
+      p?.birthYearRange && `Age range: ${p.birthYearRange}`,
+      p?.bio && `About me: ${p.bio}`,
+      p?.lookingFor && `Looking for: ${p.lookingFor}`,
+    ].filter(Boolean).join("\n");
+    if (!p?.bio && !p?.lookingFor) return; // nothing written yet → nothing to judge
+    const ageDays = Math.floor((Date.now() - u.createdAt.getTime()) / 864e5);
+    const signals: TrustSignal[] = [];
+    if (u.verifiedPhotoAt) signals.push({ id: "verified_photo", positive: true });
+    if (u.verifiedEduEmail) signals.push({ id: "verified_edu", positive: true });
+    const r = await trustCheck("profile", text, "en", { facts: `account age: ${ageDays} days`, signals });
+    await db.user.update({ where: { id: userId }, data: { riskLevel: r.level, riskReasons: reasonsOf(r), riskCheckedAt: new Date() } });
+  } catch (e) {
+    console.error("auto check profile failed", e);
+  }
+}
+
+/** Visible to the AI picks: not flagged as suspicious. */
+export const notRisky = { OR: [{ riskLevel: null }, { riskLevel: { in: ["low", "approved"] } }] };
+
+/** Turns photo findings into trust signals + facts for the AI review. */
+export function photoSignals(findings: PhotoFinding[]) {
+  const signals: TrustSignal[] = [];
+  const facts: string[] = [];
+  let screenshotText = "";
+  for (const f of findings) {
+    const n = f.index + 1;
+    if (f.reusedIn.length) signals.push({ id: "photo_reused", positive: false, evidence: `#${n}: ${f.reusedIn.map((r) => r.title).join(" · ").slice(0, 120)}` });
+    if (f.kind === "stock" || f.kind === "render" || f.kind === "ai_generated") signals.push({ id: `photo_${f.kind}`, positive: false, evidence: `#${n}` });
+    if (f.watermark) signals.push({ id: "photo_watermark", positive: false, evidence: `#${n}: ${f.watermark}` });
+    if (f.camera && f.kind !== "screenshot") signals.push({ id: "photo_camera", positive: true, evidence: `#${n}: ${f.camera}` });
+    if (f.text) screenshotText += `\n${f.text}`;
+    facts.push(`photo ${n}: kind=${f.kind ?? "unknown"}, camera data=${f.camera ?? "none"}, watermark=${f.watermark ?? "none"}, reused in other listings=${f.reusedIn.length}${f.note ? `, note: ${f.note}` : ""}`);
+  }
+  return { signals, facts: facts.join("\n"), screenshotText: screenshotText.trim() };
 }

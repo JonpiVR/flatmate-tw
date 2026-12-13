@@ -22,11 +22,11 @@ Maps: Leaflet + OpenStreetMap. Images: sharp (resized to WebP, EXIF/GPS stripped
 | PWA: manifest, service worker (offline fallback, push) | `src/app/manifest.ts`, `public/sw.js` |
 | Privacy: approx. map location only, data export, account deletion | `src/lib/geo.ts`, `api/me/export`, `settings` |
 | Legal drafts (need legal review!) | `src/content/legal.ts` |
-| **AI for newcomers hub** (problem, tools, agent pipeline, safety actions) | `src/app/[locale]/ai/page.tsx` |
-| AI scam & fake-profile check (rules + LLM, graduated actions), live chat warnings | `ai/check`, `src/lib/trust.ts`, `src/lib/risk-patterns.ts` |
-| AI lease explainer (Chinese contract → plain language, risky clauses) | `ai/lease`, `src/lib/lease.ts` |
+| **Profile verification** (photo upload → live camera check with random poses → face match, in the browser) | `verify`, `src/components/verify/VerifyFlow.tsx`, `public/models/face` |
+| **Automatic scam / fake-profile checks** (rules + AI on every listing & profile, reused-photo detection, admin review queue, payment details blocked in chat) | `src/lib/trust.ts`, `src/lib/photo-check.ts`, `src/lib/risk-patterns.ts` |
+| Manual scam check (paste text + upload photos/screenshots) and lease explainer – in the Safety center | `safety/check`, `safety/lease` |
+| **AI assistant** (chat bubble on every page: answers, finds rooms, checks listings, starts the agent) | `src/components/AssistantWidget.tsx`, `src/lib/assistant.ts` |
 | AI outreach agent (contact → probe → report → fallback; household simulated by AI) | `ai/agent`, `src/lib/agent.ts` |
-| Photo verification (selfie + random pose, face match in the browser) | `ai/verify`, `src/components/ai/PhotoVerify.tsx`, `public/models/face` |
 
 All UI texts live in `messages/zh-TW.json` and `messages/en.json` – always add a key to **both**.
 MRT stations: `src/data/mrt.json` (from OpenStreetMap, ODbL).

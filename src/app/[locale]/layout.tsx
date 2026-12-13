@@ -7,6 +7,8 @@ import { routing } from "@/i18n/routing";
 import { PUBLIC_URL } from "@/lib/config";
 import Header from "@/components/Header";
 import BottomNav from "@/components/BottomNav";
+import AssistantWidget from "@/components/AssistantWidget";
+import { getUser } from "@/lib/auth";
 import Footer from "@/components/Footer";
 import SwRegister from "@/components/SwRegister";
 import "../globals.css";
@@ -46,6 +48,7 @@ export default async function LocaleLayout({
           <div className="flex-1">{children}</div>
           <Footer />
           <BottomNav />
+          <AssistantWidget loggedIn={!!(await getUser())} />
           <SwRegister />
         </NextIntlClientProvider>
       </body>

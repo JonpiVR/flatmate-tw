@@ -17,6 +17,8 @@ type Result = {
   usedAi: boolean;
 };
 
+type PhotoFinding = { index: number; reusedIn: { id: string; title: string }[]; camera: string | null; kind: string | null; watermark: string | null; text: string | null; note: string | null };
+
 const LEVEL_STYLE = {
   low: "bg-emerald-50 text-emerald-900 ring-emerald-200",
   medium: "bg-amber-50 text-amber-900 ring-amber-200",
@@ -33,20 +35,35 @@ export default function SafetyChecker({ locale, listing }: { locale: string; lis
   const [err, setErr] = useState<string | null>(null);
   const [res, setRes] = useState<Result | null>(null);
   const [useListing, setUseListing] = useState(!!listing);
+  const [files, setFiles] = useState<{ file: File; url: string }[]>([]);
+  const [photos, setPhotos] = useState<PhotoFinding[]>([]);
+  const [shown, setShown] = useState<string[]>([]); // preview urls of the checked photos
 
   async function run() {
     setBusy(true);
     setErr(null);
     setRes(null);
+    setPhotos([]);
     try {
-      const r = await fetch("/api/ai/check", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(useListing && listing ? { kind: "listing", listingId: listing.id, locale } : { kind, text, locale }),
-      });
+      let r: Response;
+      if (useListing && listing) {
+        r = await fetch("/api/ai/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "listing", listingId: listing.id, locale }) });
+      } else {
+        const fd = new FormData();
+        fd.append("kind", kind);
+        fd.append("text", text);
+        fd.append("locale", locale);
+        // originals (not downscaled) so the camera data (EXIF) can be read
+        files.forEach((f) => fd.append("photos", f.file));
+        r = await fetch("/api/ai/check", { method: "POST", body: fd });
+      }
       const j = await r.json();
       if (!r.ok) setErr(ta(`error.${["limit", "short", "login"].includes(j.error) ? j.error : "generic"}`));
-      else setRes(j.result);
+      else {
+        setRes(j.result);
+        setPhotos(j.photos ?? []);
+        setShown(useListing ? [] : files.map((f) => f.url));
+      }
     } catch {
       setErr(ta("error.generic"));
     } finally {
@@ -87,6 +104,29 @@ export default function SafetyChecker({ locale, listing }: { locale: string; lis
               <textarea value={text} onChange={(e) => setText(e.target.value)} rows={8} maxLength={6000} className="input font-normal" placeholder={t("textPh")} />
               <span className="hint">{t("textHint")}</span>
             </label>
+            <div>
+              <span className="mb-1 block text-sm font-medium">{t("photosLabel")}</span>
+              <div className="flex flex-wrap items-center gap-2">
+                {files.map((f, i) => (
+                  <div key={f.url} className="relative h-20 w-20 overflow-hidden rounded-xl bg-stone-100">
+                    <img src={f.url} alt="" className="h-full w-full object-cover" />
+                    <button type="button" aria-label="remove" onClick={() => setFiles(files.filter((_, j) => j !== i))}
+                      className="absolute right-1 top-1 h-6 w-6 rounded-full bg-black/60 text-xs text-white">✕</button>
+                  </div>
+                ))}
+                {files.length < 4 && (
+                  <label className="flex h-20 w-20 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-stone-300 text-xs text-stone-500 hover:border-teal-500">
+                    <span className="text-xl">＋</span>{t("addPhoto")}
+                    <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => {
+                      const add = Array.from(e.target.files ?? []).filter((f) => f.size <= 10 * 1024 * 1024).slice(0, 4 - files.length);
+                      setFiles([...files, ...add.map((file) => ({ file, url: URL.createObjectURL(file) }))]);
+                      e.target.value = "";
+                    }} />
+                  </label>
+                )}
+              </div>
+              <span className="hint mt-1 block">{t("photosHint")}</span>
+            </div>
             <div className="flex flex-wrap items-center gap-2 text-sm">
               <span className="text-stone-500">{t("examples")}:</span>
               <button type="button" className="chip hover:bg-red-100" onClick={() => { setKind("listing"); setText(ex.scamListing); }}>⛔ {t("exScam")}</button>
@@ -96,14 +136,14 @@ export default function SafetyChecker({ locale, listing }: { locale: string; lis
             </div>
           </>
         )}
-        <button onClick={run} disabled={busy || (!useListing && text.trim().length < 20)} className="btn-primary py-3">
+        <button onClick={run} disabled={busy || (!useListing && text.trim().length < 20 && !files.length)} className="btn-primary py-3">
           {busy ? t("checking") : `🛡️ ${t("run")}`}
         </button>
         {err && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{err}</p>}
       </div>
 
       {busy && <Spinner text={t("checkingLong")} />}
-      {res && <ResultView res={res} />}
+      {res && <ResultView res={res} photos={photos} previews={shown} />}
     </div>
   );
 }
@@ -117,7 +157,7 @@ function Spinner({ text }: { text: string }) {
   );
 }
 
-function ResultView({ res }: { res: Result }) {
+function ResultView({ res, photos, previews }: { res: Result; photos: PhotoFinding[]; previews: string[] }) {
   const t = useTranslations("ai.check");
   return (
     <section className="flex flex-col gap-4">
@@ -154,6 +194,34 @@ function ResultView({ res }: { res: Result }) {
             ))}
           </ul>
           <p className="hint mt-2">{t("signalsHint")}</p>
+        </div>
+      )}
+
+      {photos.length > 0 && (
+        <div className="card p-4">
+          <h3 className="mb-2 font-semibold">📷 {t("photosTitle")}</h3>
+          <ul className="flex flex-col gap-3">
+            {photos.map((p) => {
+              const bad = p.reusedIn.length > 0 || p.watermark || p.kind === "stock" || p.kind === "render" || p.kind === "ai_generated";
+              return (
+                <li key={p.index} className={`flex gap-3 rounded-xl p-3 text-sm ${bad ? "bg-red-50" : "bg-stone-50"}`}>
+                  {previews[p.index] && <img src={previews[p.index]} alt="" className="h-20 w-20 shrink-0 rounded-lg object-cover" />}
+                  <div className="flex min-w-0 flex-col gap-1">
+                    {p.kind && <div><b>{t(`photoKind.${["real_photo", "stock", "render", "ai_generated", "screenshot"].includes(p.kind) ? p.kind : "other"}`)}</b></div>}
+                    <div>{p.reusedIn.length ? `🔴 ${t("photoReused", { n: p.reusedIn.length })}: ${p.reusedIn.map((r) => r.title).join(", ")}` : `🟢 ${t("photoUnique")}`}</div>
+                    <div>{p.camera ? `🟢 ${t("photoCamera")}: ${p.camera}` : `⚪ ${t("photoNoCamera")}`}</div>
+                    {p.watermark && <div>🔴 {t("photoWatermark")}: {p.watermark}</div>}
+                    {p.note && <div className="text-stone-600">{p.note}</div>}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="hint mt-2">
+            {t("reverseHint")}{" "}
+            <a href="https://lens.google.com/" target="_blank" rel="noreferrer" className="underline">Google Lens</a> ·{" "}
+            <a href="https://tineye.com/" target="_blank" rel="noreferrer" className="underline">TinEye</a>
+          </p>
         </div>
       )}
 

@@ -64,3 +64,10 @@ export function chatWarning(text: string): RiskSignalId | null {
   const s = findRiskSignals(text).find((x) => x.id === "deposit_first" || x.id === "payment_method" || x.id === "off_platform" || x.id === "id_documents");
   return s?.id ?? null;
 }
+
+/** A bank account number together with a payment/deposit request – blocked in the chat. */
+export function paymentRequest(text: string) {
+  const account = /(\(?\d{3}\)?[\s-]?)?\d{4}[\s-]?\d{4}[\s-]?\d{2,6}/.test(text) || /(帳號|account (no|number)|acct)/i.test(text);
+  const ask = findRiskSignals(text).some((s) => s.id === "payment_method" || s.id === "deposit_first");
+  return account && ask;
+}

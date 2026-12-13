@@ -2,6 +2,7 @@
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { autoCheckListing } from "@/lib/trust";
 import { db } from "@/lib/db";
 import { getUser } from "@/lib/auth";
 import { districtById } from "@/lib/districts";
@@ -122,6 +123,7 @@ export async function saveListing(form: FormData): Promise<ListingFormResult> {
   for (const r of mateRows) await db.listingFlatmate.create({ data: { listingId, ...r } });
 
   revalidatePath(`/${locale}/listings/${listingId}`);
+  void autoCheckListing(listingId); // re-check after every edit (background)
   redirect(`/${locale}/listings/${listingId}/edit${id ? "?saved=1" : "?created=1"}#photos`);
 }
 
@@ -130,7 +132,10 @@ export async function setListingStatus(listingId: string, status: "active" | "pa
   if (!o) return { error: "forbidden" };
   if (o.l.status === "removed") return { error: "removed" };
   if (status === "active" && o.l.status !== "active" && !(await canPublishListing(o.user.id, o.user.createdAt))) return { error: "limit" };
+  // a listing flagged by the scam check stays hidden until a moderator reviewed it
+  if (status === "active" && o.l.riskLevel === "high") return { error: "review" };
   await db.listing.update({ where: { id: listingId }, data: { status } });
+  if (status === "active") void autoCheckListing(listingId); // background: rules + AI scam check
   revalidatePath("/", "layout");
   return { ok: true };
 }

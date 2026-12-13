@@ -35,7 +35,7 @@ export default async function AgentPage({ params, searchParams }: { params: Prom
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-8">
-      <Link href="/ai" className="text-sm text-teal-700 underline">← {ta("backToHub")}</Link>
+      <Link href={l ? `/listings/${l.id}` : "/match"} className="text-sm text-teal-700 underline">← {l ? t("backToListing") : t("backToPicks")}</Link>
       <div className="mb-6 mt-3">
         <span className="chip bg-violet-50 font-medium text-violet-800">🤖 AI agent</span>
         <h1 className="mt-2 text-2xl font-bold">{t("title")}</h1>
@@ -61,7 +61,14 @@ export default async function AgentPage({ params, searchParams }: { params: Prom
               <div className="mt-1"><HouseholdLine l={l} /></div>
             </div>
           </div>
-          <AgentRunner key={l.id} locale={locale} listing={{ id: l.id, title: l.title, rent: l.rent }} />
+          {!l.demo && !user.verifiedPhotoAt ? (
+            <div className="card flex flex-col items-start gap-3 p-5">
+              <p>📷 {t("needVerify")}</p>
+              <Link href={`/verify?next=${encodeURIComponent(`/ai/agent?listing=${l.id}`)}`} className="btn-primary">{t("verifyNow")}</Link>
+            </div>
+          ) : (
+            <AgentRunner key={l.id} locale={locale} listing={{ id: l.id, title: l.title, rent: l.rent }} />
+          )}
         </>
       ) : (
         <div className="flex flex-col gap-3">
