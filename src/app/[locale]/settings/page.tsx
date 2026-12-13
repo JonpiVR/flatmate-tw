@@ -7,6 +7,7 @@ import PushToggle from "@/components/PushToggle";
 import { db } from "@/lib/db";
 import BlockButton from "@/components/BlockButton";
 import Avatar from "@/components/Avatar";
+import { Link } from "@/i18n/navigation";
 
 export const metadata = { robots: { index: false } };
 
@@ -23,6 +24,7 @@ export default async function Settings({
   const t = await getTranslations("settings");
   const sp = await searchParams;
   const tb = await getTranslations("block");
+  const tai = await getTranslations("ai");
   const blocks = await db.block.findMany({ where: { blockerId: user.id }, include: { blocked: { select: { id: true, name: true, avatarUrl: true } } } });
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-6">
@@ -51,6 +53,11 @@ export default async function Settings({
             <p className="hint">{t("eduHint")}</p>
             <EduForm locale={locale} />
           </>
+        )}
+        {user.verifiedPhotoAt ? (
+          <p className="text-sm text-sky-800">📷 {tai("verify.settingsDone")}</p>
+        ) : (
+          <Link href="/ai/verify" className="btn self-start text-sm">📷 {tai("verify.settingsCta")}</Link>
         )}
         <p className="hint">{t("phoneSoon")}</p>
       </section>

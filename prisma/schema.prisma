@@ -49,6 +49,7 @@ model User {
   locale           String    @default("zh-TW")
   verifiedEduEmail Boolean   @default(false)
   verifiedPhone    Boolean   @default(false)
+  verifiedPhotoAt  DateTime? // selfie + pose check matched the profile photo (reset when the photo changes)
   eduEmail         String?
   role             Role      @default(user)
   consentAt        DateTime?

@@ -16,6 +16,6 @@ export async function POST(req: Request) {
   const old = user.avatarUrl?.match(/\/api\/img\/([a-f0-9]{24})\.webp/)?.[1];
   if (old) await deleteImage(old);
   const url = imageUrl(name);
-  await db.user.update({ where: { id: user.id }, data: { avatarUrl: url } });
+  await db.user.update({ where: { id: user.id }, data: { avatarUrl: url, verifiedPhotoAt: null } }); // a new photo needs a new selfie check
   return Response.json({ url });
 }
