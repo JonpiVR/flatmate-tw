@@ -56,3 +56,23 @@ export async function adminUser(form: FormData) {
   if (form.get("action") === "unban") await db.user.update({ where: { id }, data: { bannedAt: null } });
   revalidatePath("/", "layout");
 }
+
+/** Moderator decision on an item flagged by the automatic scam / fake-profile check. */
+export async function adminRisk(form: FormData) {
+  await admin();
+  const type = String(form.get("type"));
+  const id = String(form.get("id"));
+  const action = String(form.get("action"));
+  if (type === "listing") {
+    const l = await db.listing.findUnique({ where: { id } });
+    if (!l) return;
+    if (action === "approve") await db.listing.update({ where: { id }, data: { riskLevel: "approved", ...(l.status === "paused" && l.riskLevel === "high" ? { status: "active" as const } : {}) } });
+    if (action === "remove") await db.listing.update({ where: { id }, data: { status: "removed" } });
+    if (action === "ban") await banUser(l.ownerId);
+  }
+  if (type === "user") {
+    if (action === "approve") await db.user.update({ where: { id }, data: { riskLevel: "approved" } });
+    if (action === "ban") await banUser(id);
+  }
+  revalidatePath("/", "layout");
+}

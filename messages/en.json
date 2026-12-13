@@ -18,7 +18,7 @@
     "login": "Log in",
     "admin": "Admin",
     "match": "AI picks",
-    "ai": "AI tools"
+    "ai": "Safety"
   },
   "footer": {
     "safety": "Safety tips",
@@ -225,7 +225,8 @@
     "statusError": {
       "forbidden": "Not allowed.",
       "removed": "This listing was removed by moderators.",
-      "limit": "New accounts can have at most 2 listings online in their first week."
+      "limit": "New accounts can have at most 2 listings online in their first week.",
+      "review": "This listing is waiting for a safety review by our team. We'll get back to you soon."
     },
     "currentStatus": "Status",
     "publish": "Publish",
@@ -383,7 +384,9 @@
       "empty": "Message is empty.",
       "forbidden": "Not allowed.",
       "limit": "You're sending too many messages. Please wait a bit.",
-      "blocked": "You can't message this person."
+      "blocked": "You can't message this person.",
+      "review": "Your account is being checked by our safety team. You can send messages again after the review.",
+      "payment": "Blocked for your safety: messages with bank account details and a payment request can't be sent. Pay only after the viewing and with a contract."
     }
   },
   "push": {
@@ -713,11 +716,11 @@
     "profileMatch": "Your profile vs. the flatmates"
   },
   "ai": {
-    "backToHub": "AI for newcomers",
+    "backToHub": "Safety",
     "aiOff": "The AI service is not configured on this server – only the rule-based checks work.",
     "listingBox": "AI helpers for this room",
-    "askAgent": "Let the AI agent ask the flatmates",
-    "askAgentDemo": "Try the AI agent (simulated)",
+    "askAgent": "Ask the flatmates for me",
+    "askAgentDemo": "Ask the flatmates for me (demo)",
     "checkListing": "AI safety check",
     "error": {
       "limit": "You've reached today's limit for this AI tool. Please try again tomorrow.",
@@ -733,8 +736,8 @@
       "mine": "Safety reminder: don't ask for or send money, documents or contact apps before the viewing."
     },
     "check": {
-      "title": "Scam & fake-profile check",
-      "intro": "Paste a listing (e.g. from a Facebook group), a profile or a chat message. Rules catch known scam patterns, the AI reviews the rest and explains the risk in plain language.",
+      "title": "Is this listing real?",
+      "intro": "Paste a listing, a profile or a message – from Facebook, LINE or anywhere – and add photos or screenshots. We check the text for scam patterns and the photos for reuse, stock images and fakes.",
       "thisListing": "This listing",
       "pasteOwn": "Paste text instead",
       "whatTitle": "What do you want to check?",
@@ -776,11 +779,35 @@
         "verified_edu": "University email verified",
         "verified_photo": "Photo verified (selfie check)",
         "old_account": "Account older than 30 days",
-        "official_conditions": "Allows household registration / rent subsidy"
+        "official_conditions": "Allows household registration / rent subsidy",
+        "photo_reused": "Photo also used in another listing",
+        "photo_stock": "Stock / marketing photo",
+        "photo_render": "3D render instead of a real photo",
+        "photo_ai_generated": "AI-generated photo",
+        "photo_watermark": "Watermark of another site or agency",
+        "photo_camera": "Original camera photo"
       },
       "flagsTitle": "What the AI noticed",
       "questionsTitle": "Ask before you go further",
-      "adviceTitle": "Stay safe"
+      "adviceTitle": "Stay safe",
+      "photosLabel": "Photos or screenshots (optional, up to 4)",
+      "addPhoto": "Add",
+      "photosHint": "Upload the original files if you can – we also read the camera data. Screenshots are read by the AI.",
+      "photosTitle": "Photo check",
+      "photoKind": {
+        "real_photo": "Looks like a real phone photo",
+        "stock": "Looks like a stock / marketing photo",
+        "render": "Looks like a 3D render",
+        "ai_generated": "Looks AI-generated",
+        "screenshot": "Screenshot – text was read",
+        "other": "Other image"
+      },
+      "photoReused": "Same photo found in {n} other listing(s)",
+      "photoUnique": "Not found in other Flatmate listings",
+      "photoCamera": "Camera data",
+      "photoNoCamera": "No camera data (downloaded, screenshot or edited)",
+      "photoWatermark": "Watermark / logo",
+      "reverseHint": "To check if a photo is copied from the internet, search it with"
     },
     "actions": {
       "title": "What Flatmate does",
@@ -804,7 +831,7 @@
       "human": "The AI never bans anyone by itself – every serious action is decided by a human, with the AI's reasons attached."
     },
     "lease": {
-      "title": "Lease explainer",
+      "title": "Understand your contract",
       "intro": "Paste a Chinese rental contract. The AI explains every clause in plain language, marks risky or unfair clauses and tells you what to ask before you sign.",
       "textLabel": "Contract text",
       "textPh": "Paste the contract text (Chinese or English)…",
@@ -885,183 +912,155 @@
       "unknowns": "Still unknown",
       "fallbackTitle": "Not quite right?",
       "nextBest": "Next best at the same rent or less",
-      "tradeOff": "Trade-off: +NT${diff}/month for a better fit"
-    },
-    "verify": {
-      "title": "Photo verification",
-      "intro": "Like on dating apps: follow a short random pose challenge with your camera. Face recognition checks that you are a real person and the same person as in your profile photo. You get a 📷 Verified badge.",
-      "already": "Your photo is verified.",
-      "needPhoto": "Please add a profile photo that shows your face first.",
-      "addPhoto": "Add photo",
-      "profilePhoto": "Your profile photo",
-      "start": "Start camera check",
-      "again": "Check again",
-      "retry": "Try again",
-      "loading": "Loading face models…",
-      "noFace": "No face found – look at the camera, good light",
-      "hold": "Great – hold it…",
-      "stepOf": "Step {n} of {total}",
-      "pose": {
-        "front": "Look straight at the camera",
-        "smile": "Smile big",
-        "left": "Turn your head to the left",
-        "right": "Turn your head to the right"
-      },
-      "matching": "Comparing your face with your profile photo…",
-      "passed": "Verified! Your profile now shows the 📷 Verified badge.",
-      "failed": "The face didn't match your profile photo clearly enough. Use a recent, clear photo and good light, then try again.",
-      "distance": "Face distance {d} (match below {th}, lower = more similar)",
-      "errCamera": "Camera access was blocked. Please allow the camera in your browser.",
-      "errLoad": "The face check couldn't start. Please reload the page.",
-      "errNoFaceInPhoto": "We couldn't find a face in your profile photo. Please upload a clear photo of your face.",
-      "privacyTitle": "Privacy",
-      "privacy1": "The camera image is processed only in your browser – it is never uploaded or stored.",
-      "privacy2": "Only the result (verified yes/no) is saved. Changing your profile photo removes the badge.",
-      "privacy3": "Optional: you can use Flatmate without it. A badge shows a real person, not that someone is honest.",
-      "privacy4": "Prototype note: a production version would use a certified eKYC provider and human review for failed checks.",
-      "settingsCta": "Verify your photo (selfie check)",
-      "settingsDone": "Photo verified"
+      "tradeOff": "Trade-off: +NT${diff}/month for a better fit",
+      "backToListing": "Back to the listing",
+      "backToPicks": "AI picks",
+      "needVerify": "To protect the people who live there, only verified members can let the agent contact a household.",
+      "verifyNow": "Verify my profile (1 minute)"
     },
     "hub": {
-      "eyebrow": "Generative AI for social good",
-      "title": "AI that protects newcomers looking for a home",
-      "lead": "Thousands of international students and young workers move to Taipei every year. They search in a language they can't read, in groups full of scams, and often end up stressed and alone. Flatmate's AI works for them – not for landlords.",
-      "sdg10": "reduced inequalities",
-      "sdg11": "safe, inclusive cities",
-      "sdg3": "well-being",
-      "homeTitle": "New to Taipei? Our AI looks out for you",
-      "homeText": "Scam check, lease explainer in your language, an agent that asks the flatmates for you, and photo verification.",
-      "homeCta": "See how",
-      "problemTitle": "The problem",
-      "problemText": "Finding a flatshare as a newcomer is not only hard – it is risky and lonely.",
-      "problem": {
-        "language": {
-          "icon": "🈶",
-          "title": "Language barrier",
-          "text": "Listings and contracts are mostly in Chinese.",
-          "ai": "AI translates listings, chats and contracts"
-        },
-        "scams": {
-          "icon": "🎣",
-          "title": "Scams",
-          "text": "Fake rooms, deposits before viewings, stolen photos.",
-          "ai": "AI scam check + photo verification"
-        },
-        "unknown": {
-          "icon": "❓",
-          "title": "Unknown flatmates",
-          "text": "Listings show a price, not the people you'd live with.",
-          "ai": "Agent asks the household for you"
-        },
-        "lonely": {
-          "icon": "🫥",
-          "title": "Stress & loneliness",
-          "text": "Weeks of searching alone in a new city.",
-          "ai": "Better matches → a home where you belong"
-        }
-      },
-      "toolsTitle": "What the AI does",
-      "toolsText": "Five working AI features – try them with the built-in examples.",
-      "open": "Open",
-      "tool": {
-        "match": {
-          "title": "AI picks",
-          "text": "Ranks rooms by lifestyle compatibility, then explains the best 3 and drafts a first message."
-        },
-        "agent": {
-          "title": "Outreach agent",
-          "text": "Contacts the household, asks about sleep, cleaning, guests, translates and writes a report."
-        },
-        "check": {
-          "title": "Scam & fake-profile check",
-          "text": "Rules + AI flag deposits before viewing, fake profiles and pressure tactics – with graduated actions."
-        },
-        "lease": {
-          "title": "Lease explainer",
-          "text": "Explains a Chinese contract clause by clause and marks unfair terms."
-        },
-        "verify": {
-          "title": "Photo verification",
-          "text": "Selfie with a random pose, face match with the profile photo – in the browser."
-        }
-      },
-      "pipelineTitle": "The agent pipeline",
-      "pipelineText": "How the agents find, compare, contact and recommend – the user decides at every important step.",
-      "legend": {
-        "data": "data agents",
-        "user": "decision with user",
-        "out": "outreach agents",
-        "loop": "fallback loop"
-      },
-      "step": {
-        "fetch": {
-          "title": "Fetch",
-          "text": "Collect rooms that match the basic filters.",
-          "status": "Prototype: Flatmate listings (no scraping)"
-        },
-        "fuse": {
-          "title": "Fuse",
-          "text": "One schema, duplicates removed, unknowns marked.",
-          "status": "Prototype: one database schema"
-        },
-        "rank": {
-          "title": "Rank & select",
-          "text": "Score + one-line reason; the user picks.",
-          "status": "Working: AI picks"
-        },
-        "contact": {
-          "title": "Contact",
-          "text": "Draft message, AI disclosed, user approves.",
-          "status": "Working: AI agent"
-        },
-        "wait": {
-          "title": "Waiting window",
-          "text": "Track replies, drop silent households.",
-          "status": "Working: AI agent (shortened)"
-        },
-        "probe": {
-          "title": "Probe",
-          "text": "Ask only what's still unknown; unanswered = unknown.",
-          "status": "Working: AI agent"
-        },
-        "decide": {
-          "title": "Decide",
-          "text": "Report per candidate: fit, risks, unknowns.",
-          "status": "Working: AI agent"
-        },
-        "fallback": {
-          "title": "Fallback",
-          "text": "Next best, or a trade-off like +NT$2k for a better fit.",
-          "status": "Working: AI agent"
-        }
-      },
-      "orchestrator": "Orchestrator: turns the request into tasks and keeps the state of every candidate. Trust & Safety checks listings at Fuse and watches messages during Contact and Probe. Translation runs through all steps (English ↔ Chinese).",
-      "safetyTitle": "Fake profiles & scams: what happens",
-      "safetyText": "Detection by rules and AI, then graduated actions – plus verification and reporting so honest users build trust.",
-      "principlesTitle": "Responsible AI",
-      "principlesText": "The rules we built into every feature.",
-      "principle": {
-        "human": {
-          "title": "Human in control",
-          "text": "Nothing is sent without approval; no automatic bans – a moderator decides."
-        },
-        "transparent": {
-          "title": "AI is disclosed",
-          "text": "The agent always says it is an AI; every score comes with reasons."
-        },
-        "privacy": {
-          "title": "Privacy first",
-          "text": "Only anonymised data goes to the AI; selfies never leave the browser; exact addresses are never shown."
-        },
-        "fair": {
-          "title": "No discrimination",
-          "text": "The AI may not use nationality, ethnicity, religion or appearance as a reason."
-        },
-        "honest": {
-          "title": "Honest about unknowns",
-          "text": "Unanswered questions stay “unknown” – the AI doesn't guess."
-        }
-      }
+      "homeTitle": "New to Taipei? We look out for you",
+      "homeText": "Every listing is checked for scams, profiles are verified with a live camera check, and our assistant helps in your language.",
+      "homeCta": "Safety center"
+    },
+    "askAgentText": "An AI agent asks about sleep, cleaning, guests and noise – translated for you."
+  },
+  "safetyCheck": {
+    "title": {
+      "none": "Safety check",
+      "low": "Safety check passed",
+      "approved": "Checked by our team",
+      "medium": "Safety check: be careful",
+      "high": "Safety check: high risk"
+    },
+    "text": {
+      "none": "Run a scam check on this listing (rules + AI).",
+      "low": "No scam signals found in the text, photos or account.",
+      "approved": "This listing was reviewed by a moderator.",
+      "medium": "Our automatic check found warning signs. Don't pay anything before a viewing and a contract.",
+      "high": "This listing is hidden while our team reviews it."
+    },
+    "ownerHigh": "Your listing is paused while our team reviews it. This usually takes less than a day – no action needed.",
+    "checked": "Checked automatically by rules + AI",
+    "notChecked": "Not checked yet",
+    "details": "See details",
+    "signal": {
+      "deposit_first": "Deposit before viewing",
+      "payment_method": "Bank transfer / unusual payment",
+      "no_viewing": "No viewing possible",
+      "off_platform": "Moves the chat to LINE/WhatsApp",
+      "id_documents": "Asks for ID documents",
+      "urgency": "Pressure / urgency",
+      "too_good": "Rent far below the area",
+      "new_account": "Brand-new account",
+      "photo_reused": "Photo also used in another listing"
     }
+  },
+  "safetyCenter": {
+    "check": {
+      "title": "Is this listing real?",
+      "text": "Paste a post or message and upload photos – we check for scams."
+    },
+    "lease": {
+      "title": "Understand your contract",
+      "text": "Paste a Chinese lease – clause by clause in plain words."
+    },
+    "verify": {
+      "title": "Verify your profile",
+      "text": "Photo + live camera check. Verified members get a badge."
+    }
+  },
+  "safetyQueue": {
+    "queueTitle": "Safety review (automatic check)",
+    "queueHint": "Listings and profiles the rules + AI flagged. High risk items are already hidden / frozen and wait for your decision.",
+    "listing": "Listing",
+    "profile": "Profile",
+    "approve": "Approve",
+    "banOwner": "Ban owner",
+    "ban": "Ban",
+    "frozen": "messages frozen"
+  },
+  "verify": {
+    "title": "Verify your profile",
+    "intro": "Upload a clear photo of your face, then do a short live camera check. Our face recognition makes sure you are a real person and the same person as in the photo.",
+    "step": {
+      "photo": "Photo",
+      "camera": "Live check",
+      "result": "Result"
+    },
+    "photoTitle": "Upload a photo of your face",
+    "photoText": "Clear, recent, only you, no sunglasses. It becomes your profile photo.",
+    "photoUpload": "Upload photo",
+    "photoChange": "Choose another photo",
+    "photoChecking": "Checking the photo…",
+    "photoFaceOk": "Face found",
+    "photoNoFace": "We couldn't find a face in this photo. Please upload a clear photo of your face.",
+    "photoManyFaces": "There is more than one person in this photo. Please upload a photo of only you.",
+    "uploadError": "Upload failed. Please try a different photo.",
+    "next": "Next",
+    "cameraTitle": "Live camera check",
+    "cameraText": "Follow the instructions on the screen. The poses are random each time, so an old photo or video can't pass.",
+    "startCamera": "Start camera",
+    "back": "Back",
+    "loading": "Loading…",
+    "noFace": "No face found – look at the camera, good light",
+    "manyFaces": "Only one person in front of the camera, please",
+    "hold": "Great – hold it…",
+    "stepOf": "Step {n} of {total}",
+    "pose": {
+      "front": "Look straight at the camera",
+      "smile": "Smile big",
+      "left": "Turn your head to the left",
+      "right": "Turn your head to the right"
+    },
+    "matching": "Comparing your face with your photo…",
+    "okTitle": "You're verified",
+    "okText": "Your face matches your photo. Your profile now shows the 📷 Verified badge.",
+    "failTitle": "Not verified",
+    "failText": "The live face didn't match the uploaded photo. Use good light and a recent, clear photo of yourself, then try again.",
+    "distance": "Face distance {d} (match below {th})",
+    "continue": "Continue",
+    "retry": "Try the camera again",
+    "otherPhoto": "Upload another photo",
+    "skip": "Skip for now",
+    "errCamera": "Camera access was blocked. Please allow the camera in your browser.",
+    "errLoad": "The check couldn't start. Please reload the page.",
+    "privacyTitle": "Privacy",
+    "privacy1": "The camera image is processed only on your device – it is never uploaded or stored.",
+    "privacy2": "We only save the result (verified yes/no). Changing your photo removes the badge.",
+    "privacy3": "A badge shows that someone is a real person – not that they are honest. Keep following the safety tips.",
+    "settingsCta": "Verify your profile (photo + camera)",
+    "settingsDone": "Your profile is verified",
+    "banner": "Verify your profile",
+    "bannerText": "Verified members get more replies and can use the AI agent.",
+    "bannerCta": "Verify"
+  },
+  "assistant": {
+    "button": "Ask Flatmate AI",
+    "open": "Open the assistant",
+    "close": "Close",
+    "title": "Flatmate assistant",
+    "subtitle": "AI · answers in seconds",
+    "hello": "Hi! I can find rooms that fit you, check a listing for scams, ask the flatmates for you or explain a contract. What do you need?",
+    "login": "Log in to chat",
+    "placeholder": "Ask anything…",
+    "send": "Send",
+    "thinking": "Thinking…",
+    "sugFind": "Find me a room under NT$15,000 near NTU",
+    "sugSafe": "Is this listing safe?",
+    "sugAgent": "Ask the flatmates about noise and guests",
+    "sugLease": "Can you explain my rental contract?",
+    "sugDeposit": "How much deposit is normal in Taipei?",
+    "noRooms": "No matching rooms right now.",
+    "level": {
+      "none": "Not checked yet",
+      "low": "No scam signals",
+      "approved": "Reviewed by our team",
+      "medium": "Warning signs found",
+      "high": "High risk"
+    },
+    "errLimit": "You've reached today's limit. Please try again tomorrow.",
+    "errGeneric": "Sorry, I couldn't answer right now. Please try again.",
+    "disclaimer": "AI can make mistakes. Never pay before a viewing and a contract."
   }
 }

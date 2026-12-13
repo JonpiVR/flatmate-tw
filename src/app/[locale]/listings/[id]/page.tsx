@@ -17,6 +17,7 @@ import ReportButton from "@/components/ReportButton";
 import VerifiedBadges from "@/components/VerifiedBadges";
 import MapView from "@/components/MapView";
 import SafetyTips from "@/components/SafetyTips";
+import SafetyBadge from "@/components/SafetyBadge";
 import CompatBox from "@/components/CompatBox";
 import { blockedEitherWay } from "@/lib/blocks";
 import { HouseholdBox, PersonIcon } from "@/components/Household";
@@ -254,19 +255,15 @@ export default async function ListingPage({
             <p className="hint mt-2">{t("posted", { date: fmtDate(l.createdAt) })}</p>
           </div>
 
-          {!isOwner && !l.demo && l.status === "active" && (
-            <div className="card flex flex-col gap-2 p-4">
-              <div className="text-sm font-semibold">✨ {tai("listingBox")}</div>
-              <Link href={`/ai/agent?listing=${l.id}`} className="btn text-sm">🤖 {tai("askAgent")}</Link>
-              <Link href={`/ai/check?listing=${l.id}`} className="btn text-sm">🛡️ {tai("checkListing")}</Link>
-            </div>
-          )}
-          {!isOwner && l.demo && l.status === "active" && (
-            <div className="card flex flex-col gap-2 p-4">
-              <div className="text-sm font-semibold">✨ {tai("listingBox")}</div>
-              <Link href={`/ai/agent?listing=${l.id}`} className="btn text-sm">🤖 {tai("askAgentDemo")}</Link>
-              <Link href={`/ai/check?listing=${l.id}`} className="btn text-sm">🛡️ {tai("checkListing")}</Link>
-            </div>
+          <SafetyBadge listingId={l.id} level={l.demo ? null : l.riskLevel} reasons={l.riskReasons} checkedAt={l.riskCheckedAt} isOwner={isOwner} isAdmin={isAdmin} />
+          {!isOwner && l.status === "active" && (
+            <Link href={`/ai/agent?listing=${l.id}`} className="card flex items-center gap-3 p-4 hover:bg-stone-50">
+              <span className="text-2xl">🤖</span>
+              <span className="text-sm">
+                <span className="block font-semibold">{tai(l.demo ? "askAgentDemo" : "askAgent")}</span>
+                <span className="text-stone-600">{tai("askAgentText")}</span>
+              </span>
+            </Link>
           )}
           <SafetyTips compact />
           {!isOwner && !l.demo && <div className="text-center"><ReportButton type="listing" id={l.id} /></div>}

@@ -1,4 +1,5 @@
 import "server-only";
+import { notRisky } from "./trust";
 import { createHash } from "node:crypto";
 import type { Prisma, Profile, User } from "@prisma/client";
 import { db } from "./db";
@@ -130,6 +131,7 @@ export async function recommend(user: User, profile: Profile | null, f: RecFilte
       f.districts.length ? { district: { in: f.districts } } : {},
       { ownerId: { not: user.id } },
       { flatmates: { none: { userId: user.id } } },
+      notRisky, // suspicious listings (scam check) are never recommended
       // household gender rule: only if the seeker told us their gender
       profile?.gender === "female" || profile?.gender === "male" ? { householdGender: { in: ["any", profile.gender] } } : {},
     ],

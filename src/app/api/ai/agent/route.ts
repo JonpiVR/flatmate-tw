@@ -25,6 +25,8 @@ export async function POST(req: Request) {
   if (!aiAllowed(user.id, "agent", 120)) return Response.json({ error: "limit" }, { status: 429 });
   const l = await loadListing(listingId);
   if (!l || l.status !== "active") return Response.json({ error: "notfound" }, { status: 404 });
+  // only verified people may let the agent contact real households (example listings are open for the demo)
+  if (!l.demo && !user.verifiedPhotoAt) return Response.json({ error: "verify" }, { status: 403 });
   const profile = await db.profile.findUnique({ where: { userId: user.id } });
 
   if (step === "draft") {

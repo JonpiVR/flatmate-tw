@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { districtMedians } from "@/lib/listings";
 import { districtName } from "@/lib/districts";
-import { adminListing, adminUser, handleReport } from "@/app/actions/admin";
+import { adminListing, adminUser, handleReport, adminRisk } from "@/app/actions/admin";
 import { readFile } from "node:fs/promises";
 
 type DeployStatus = { state: string; commit: string; deployed: string; message: string; at: string };
@@ -36,6 +36,7 @@ export default async function Admin({ params }: { params: Promise<{ locale: stri
   setRequestLocale(locale);
   await requireAdmin(locale);
   const t = await getTranslations("admin");
+  const ta = await getTranslations("safetyQueue");
   const o = await getTranslations("opt");
   const reasonText = (r: string) => {
     const [key, ...rest] = r.split(": ");
@@ -58,6 +59,19 @@ export default async function Admin({ params }: { params: Promise<{ locale: stri
     const newAcc = Date.now() - l.owner.createdAt.getTime() < 2 * 864e5;
     return cheap || newAcc;
   });
+  // automatic scam / fake-profile check (rules + AI): everything that is not low risk waits for a human decision
+  const riskyListings = await db.listing.findMany({
+    where: { riskLevel: { in: ["high", "medium"] }, status: { not: "removed" } },
+    include: { owner: { select: { id: true, name: true } } },
+    orderBy: [{ riskScore: "desc" }],
+    take: 50,
+  });
+  const riskyUsers = await db.user.findMany({
+    where: { riskLevel: { in: ["high", "medium"] }, bannedAt: null },
+    select: { id: true, name: true, riskLevel: true, riskReasons: true },
+    take: 50,
+  });
+  type Reasons = { summary?: string | null; flags?: { title: string; evidence?: string }[] } | null;
   const banned = await db.user.findMany({ where: { bannedAt: { not: null } }, select: { id: true, name: true, email: true, bannedAt: true } });
   const removed = await db.listing.findMany({ where: { status: "removed" }, select: { id: true, title: true }, take: 50, orderBy: { updatedAt: "desc" } });
 
@@ -108,6 +122,57 @@ export default async function Admin({ params }: { params: Promise<{ locale: stri
             </div>
           ))}
         </div>
+      </section>
+
+      <section>
+        <h2 className="mb-1 text-lg font-semibold">🛡️ {ta("queueTitle")}</h2>
+        <p className="hint mb-3">{ta("queueHint")}</p>
+        {riskyListings.length + riskyUsers.length === 0 && <p className="text-sm text-stone-500">{t("none")}</p>}
+        <ul className="flex flex-col gap-2">
+          {riskyListings.map((l) => {
+            const r = l.riskReasons as Reasons;
+            return (
+              <li key={l.id} className={`card flex flex-col gap-2 p-3 text-sm ring-1 ${l.riskLevel === "high" ? "ring-red-200" : "ring-amber-200"}`}>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className={`chip font-semibold ${l.riskLevel === "high" ? "bg-red-100 text-red-900" : "bg-amber-100 text-amber-900"}`}>{l.riskLevel === "high" ? "⛔" : "⚠️"} {l.riskScore}</span>
+                  <span className="chip">🏠 {ta("listing")}</span>
+                  <Link href={`/listings/${l.id}`} className="flex-1 font-medium text-teal-700 underline">{l.title}</Link>
+                  <span className="text-stone-500">{l.owner.name} · {l.status}</span>
+                </div>
+                {r?.summary && <p className="text-stone-700">{r.summary}</p>}
+                {!!r?.flags?.length && <p className="text-stone-500">{r.flags.map((f) => f.title).join(" · ")}</p>}
+                <form action={adminRisk} className="flex flex-wrap gap-2">
+                  <input type="hidden" name="type" value="listing" />
+                  <input type="hidden" name="id" value={l.id} />
+                  <button name="action" value="approve" className="btn px-3 py-1 text-xs">✅ {ta("approve")}</button>
+                  <button name="action" value="remove" className="btn-danger px-3 py-1 text-xs">{t("remove")}</button>
+                  <button name="action" value="ban" className="btn-danger px-3 py-1 text-xs">{ta("banOwner")}</button>
+                </form>
+              </li>
+            );
+          })}
+          {riskyUsers.map((u) => {
+            const r = u.riskReasons as Reasons;
+            return (
+              <li key={u.id} className={`card flex flex-col gap-2 p-3 text-sm ring-1 ${u.riskLevel === "high" ? "ring-red-200" : "ring-amber-200"}`}>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className={`chip font-semibold ${u.riskLevel === "high" ? "bg-red-100 text-red-900" : "bg-amber-100 text-amber-900"}`}>{u.riskLevel === "high" ? "⛔" : "⚠️"}</span>
+                  <span className="chip">👤 {ta("profile")}</span>
+                  <Link href={`/users/${u.id}`} className="flex-1 font-medium text-teal-700 underline">{u.name}</Link>
+                  {u.riskLevel === "high" && <span className="text-red-700">{ta("frozen")}</span>}
+                </div>
+                {r?.summary && <p className="text-stone-700">{r.summary}</p>}
+                {!!r?.flags?.length && <p className="text-stone-500">{r.flags.map((f) => f.title).join(" · ")}</p>}
+                <form action={adminRisk} className="flex flex-wrap gap-2">
+                  <input type="hidden" name="type" value="user" />
+                  <input type="hidden" name="id" value={u.id} />
+                  <button name="action" value="approve" className="btn px-3 py-1 text-xs">✅ {ta("approve")}</button>
+                  <button name="action" value="ban" className="btn-danger px-3 py-1 text-xs">{ta("ban")}</button>
+                </form>
+              </li>
+            );
+          })}
+        </ul>
       </section>
 
       <section>

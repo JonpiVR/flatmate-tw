@@ -5,7 +5,10 @@ import "server-only";
 
 export const AI_ENABLED = !!(process.env.AI_API_KEY && process.env.AI_BASE_URL);
 
-export async function chatJson<T>(system: string, user: string, opts: { timeoutMs?: number; retries?: number } = {}): Promise<T | null> {
+export type ContentPart = { type: "text"; text: string } | { type: "image_url"; image_url: { url: string } };
+
+/** `user` can be text or text + images (for vision models). */
+export async function chatJson<T>(system: string, user: string | ContentPart[], opts: { timeoutMs?: number; retries?: number } = {}): Promise<T | null> {
   if (!AI_ENABLED) return null;
   const { timeoutMs = 60_000, retries = 2 } = opts;
   const url = `${process.env.AI_BASE_URL!.replace(/\/$/, "")}/chat/completions`;

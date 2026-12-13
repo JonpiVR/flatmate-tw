@@ -6,6 +6,7 @@ import { getUser } from "@/lib/auth";
 import { notifyNewMessage } from "@/lib/notify";
 import { canSendMessage, canStartConversation } from "@/lib/ratelimit";
 import { blockedEitherWay } from "@/lib/blocks";
+import { paymentRequest } from "@/lib/risk-patterns";
 
 /** Seeker contacts the offerer: opens (or reuses) the conversation for this listing. */
 export async function startConversation(form: FormData) {
@@ -40,6 +41,10 @@ export async function sendMessage(conversationId: string, body: string) {
   const other = await db.conversationParticipant.findFirst({ where: { conversationId, userId: { not: user.id } }, select: { userId: true } });
   if (other && (await blockedEitherWay(user.id, other.userId))) return { error: "blocked" as const };
   if (!(await canSendMessage(user.id))) return { error: "limit" as const };
+  // Trust & Safety: accounts flagged as likely fake are frozen until a moderator reviewed them,
+  // and nobody can send bank account numbers together with a payment request in the chat.
+  if (user.riskLevel === "high") return { error: "review" as const };
+  if (paymentRequest(text)) return { error: "payment" as const };
   const now = new Date();
   const m = await db.message.create({ data: { conversationId, senderId: user.id, body: text, createdAt: now } });
   await db.conversation.update({ where: { id: conversationId }, data: { lastMessageAt: now } });
