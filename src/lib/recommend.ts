@@ -43,7 +43,7 @@ type AiAnswer = {
 
 const BUCKET: Record<string, string> = { u20: "under 20", "20_24": "20-24", "25_29": "25-29", "30_34": "30-34", "35_39": "35-39", "40p": "40+" };
 
-function lifestyle(p: Profile | null | undefined) {
+export function lifestyle(p: Profile | null | undefined) {
   if (!p) return "no profile";
   const parts = [
     p.birthYearRange && `age ${BUCKET[p.birthYearRange] ?? p.birthYearRange}`,
@@ -63,7 +63,7 @@ function lifestyle(p: Profile | null | undefined) {
   return parts.filter(Boolean).join("; ");
 }
 
-function describeListing(alias: string, l: ListingCardData, c: CompatResult | null, ownerId: string) {
+export function describeListing(alias: string, l: ListingCardData, c: CompatResult | null, ownerId: string) {
   const mates = l.flatmates
     .map((f, i) => {
       if (f.user) return `  - flatmate ${i + 1}${f.userId === ownerId ? " (posted the listing)" : ""}: ${lifestyle(f.user.profile)}`;

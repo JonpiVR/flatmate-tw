@@ -70,6 +70,7 @@ export default async function ListingPage({
   const t = await getTranslations("listing");
   const o = await getTranslations("opt");
   const tHh = await getTranslations("household");
+  const tai = await getTranslations("ai");
   const { joined, limit } = await searchParams;
   const station = stationById(l.nearestMrt);
   const blocked = !!me && !isOwner && (await blockedEitherWay(me.id, l.ownerId));
@@ -193,7 +194,7 @@ export default async function ListingPage({
                       <div className="text-xs text-stone-500">
                         {[f.user!.profile?.birthYearRange && o(`age.${f.user!.profile.birthYearRange}`), f.user!.profile?.occupation, f.user!.profile?.school].filter(Boolean).join(" · ")}
                       </div>
-                      <VerifiedBadges edu={f.user!.verifiedEduEmail} />
+                      <VerifiedBadges edu={f.user!.verifiedEduEmail} photo={!!f.user!.verifiedPhotoAt} />
                     </div>
                   </Link>
                   <ProfileFacts p={f.user!.profile} />
@@ -239,7 +240,7 @@ export default async function ListingPage({
               <div>
                 <div className="text-xs text-stone-500">{t("postedBy")}</div>
                 <div className="font-medium">{l.owner.name}</div>
-                <VerifiedBadges edu={l.owner.verifiedEduEmail} phone={l.owner.verifiedPhone} line={!!l.owner.lineId} />
+                <VerifiedBadges edu={l.owner.verifiedEduEmail} phone={l.owner.verifiedPhone} line={!!l.owner.lineId} photo={!!l.owner.verifiedPhotoAt} />
               </div>
             </Link>
             {blocked && <p className="rounded-lg bg-stone-100 p-2 text-sm text-stone-600">{t("blockedNotice")}</p>}
@@ -253,6 +254,20 @@ export default async function ListingPage({
             <p className="hint mt-2">{t("posted", { date: fmtDate(l.createdAt) })}</p>
           </div>
 
+          {!isOwner && !l.demo && l.status === "active" && (
+            <div className="card flex flex-col gap-2 p-4">
+              <div className="text-sm font-semibold">✨ {tai("listingBox")}</div>
+              <Link href={`/ai/agent?listing=${l.id}`} className="btn text-sm">🤖 {tai("askAgent")}</Link>
+              <Link href={`/ai/check?listing=${l.id}`} className="btn text-sm">🛡️ {tai("checkListing")}</Link>
+            </div>
+          )}
+          {!isOwner && l.demo && l.status === "active" && (
+            <div className="card flex flex-col gap-2 p-4">
+              <div className="text-sm font-semibold">✨ {tai("listingBox")}</div>
+              <Link href={`/ai/agent?listing=${l.id}`} className="btn text-sm">🤖 {tai("askAgentDemo")}</Link>
+              <Link href={`/ai/check?listing=${l.id}`} className="btn text-sm">🛡️ {tai("checkListing")}</Link>
+            </div>
+          )}
           <SafetyTips compact />
           {!isOwner && !l.demo && <div className="text-center"><ReportButton type="listing" id={l.id} /></div>}
         </aside>

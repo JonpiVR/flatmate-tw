@@ -3,11 +3,13 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { sendMessage } from "@/app/actions/chat";
 import ReportButton from "./ReportButton";
+import { chatWarning } from "@/lib/risk-patterns";
 
 type Msg = { id: string; senderId: string; body: string; createdAt: string };
 
 export default function ChatThread({ conversationId, me, initial, initialOtherRead, locale, disabled = false }: { conversationId: string; me: string; initial: Msg[]; initialOtherRead: string | null; locale: string; disabled?: boolean }) {
   const t = useTranslations("messages");
+  const tw = useTranslations("ai.chatWarn");
   const [msgs, setMsgs] = useState(initial);
   const [otherRead, setOtherRead] = useState(initialOtherRead);
   const [text, setText] = useState("");
@@ -60,6 +62,15 @@ export default function ChatThread({ conversationId, me, initial, initialOtherRe
               <div className={`max-w-[80%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 ${mine ? "rounded-br-sm bg-teal-700 text-white" : "rounded-bl-sm bg-white shadow-sm"}`}>
                 {m.body}
               </div>
+              {(() => {
+                // Trust & Safety: live warning when a message asks for money, documents or to move off the platform
+                const w = chatWarning(m.body);
+                return w ? (
+                  <div className="mt-1 max-w-[80%] rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-900">
+                    🛡️ {tw(mine ? "mine" : w)}
+                  </div>
+                ) : null;
+              })()}
               <div className="mt-0.5 flex gap-2 text-[11px] text-stone-400">
                 <span>{time(m.createdAt)}</span>
                 {mine && lastMine?.id === m.id && otherRead && new Date(otherRead) >= new Date(m.createdAt) && <span>{t("read")}</span>}

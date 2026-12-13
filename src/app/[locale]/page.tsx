@@ -34,6 +34,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   setRequestLocale(locale);
   const t = await getTranslations("home");
   const tl = await getTranslations("listing");
+  const tai = await getTranslations("ai.hub");
   const me = await getUser();
   const seeker = me ? { id: me.id, profile: await db.profile.findUnique({ where: { userId: me.id } }) } : null;
   const where = { status: "active" as const, owner: { bannedAt: null }, ownerId: { notIn: await hiddenUserIds(me?.id) } };
@@ -128,6 +129,18 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             ))}
           </div>
         </div>
+      </section>
+
+      {/* ---------- AI for newcomers ---------- */}
+      <section className="mx-auto max-w-6xl px-4 pt-10">
+        <Link href="/ai" className="flex flex-col gap-3 rounded-3xl bg-gradient-to-br from-violet-50 via-white to-teal-50 p-6 ring-1 ring-teal-100 transition hover:shadow-md sm:flex-row sm:items-center">
+          <span className="text-4xl">🛡️</span>
+          <span className="flex-1">
+            <span className="block text-lg font-bold">{tai("homeTitle")}</span>
+            <span className="block text-sm text-stone-600">{tai("homeText")}</span>
+          </span>
+          <span className="btn-primary shrink-0">{tai("homeCta")} →</span>
+        </Link>
       </section>
 
       {/* ---------- universities ---------- */}

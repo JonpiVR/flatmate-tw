@@ -54,7 +54,7 @@ export default async function UserPage({
               {[p?.birthYearRange && o(`age.${p.birthYearRange}`), p?.occupation, p?.school].filter(Boolean).join(" · ")}
             </p>
             <div className="mt-1">
-              <VerifiedBadges edu={user.verifiedEduEmail} phone={user.verifiedPhone} line={!!user.lineId} />
+              <VerifiedBadges edu={user.verifiedEduEmail} phone={user.verifiedPhone} line={!!user.lineId} photo={!!user.verifiedPhotoAt} />
             </div>
           </div>
         </div>

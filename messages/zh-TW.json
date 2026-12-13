@@ -17,7 +17,8 @@
     "me": "我的",
     "login": "登入",
     "admin": "管理",
-    "match": "AI 推薦"
+    "match": "AI 推薦",
+    "ai": "AI 助手"
   },
   "footer": {
     "safety": "安全須知",
@@ -93,7 +94,8 @@
     "genderHint": "選填，會以圖示顯示在住戶概況中。",
     "lookingFor": "你在找什麼樣的房間？",
     "lookingForPh": "例如：安靜、離台大近、喜歡偶爾一起煮飯的室友",
-    "lookingForHint": "用於 AI 推薦，不會顯示在個人檔案上。"
+    "lookingForHint": "用於 AI 推薦，不會顯示在個人檔案上。",
+    "verifiedPhoto": "照片已驗證"
   },
   "opt": {
     "sleep": {
@@ -709,5 +711,357 @@
     "editProfile": "編輯個人檔案",
     "missing": "個人檔案尚未填寫：{fields}。填寫後配對會更準確。",
     "profileMatch": "你和室友的比較"
+  },
+  "ai": {
+    "backToHub": "新來者的 AI 助手",
+    "aiOff": "此伺服器尚未設定 AI 服務 – 目前只有規則檢查可用。",
+    "listingBox": "這間房的 AI 助手",
+    "askAgent": "讓 AI 代理幫我問室友",
+    "askAgentDemo": "試用 AI 代理(模擬)",
+    "checkListing": "AI 安全檢查",
+    "error": {
+      "limit": "今天這個 AI 工具的使用次數已達上限,請明天再試。",
+      "short": "請貼上多一點文字。",
+      "login": "請重新登入。",
+      "generic": "AI 沒有回應 – 請稍後再試。"
+    },
+    "chatWarn": {
+      "deposit_first": "請注意:看房和看合約之前,絕對不要先付訂金或「保留費」。",
+      "payment_method": "請注意:這則訊息要求匯款。請在看房並簽訂書面合約後再付款。",
+      "off_platform": "請注意:詐騙常把對話轉到 LINE/WhatsApp。見面之前請留在這裡聊。",
+      "id_documents": "請注意:見面並簽約前,不要傳護照、居留證或身分證照片。",
+      "mine": "安全提醒:看房前請不要要求或傳送金錢、證件或其他聯絡方式。"
+    },
+    "check": {
+      "title": "詐騙與假帳號檢查",
+      "intro": "貼上房屋貼文(例如來自臉書社團)、個人檔案或聊天訊息。規則會抓出常見的詐騙模式,AI 再檢查其餘內容,並用白話說明風險。",
+      "thisListing": "這則房屋",
+      "pasteOwn": "改為貼上文字",
+      "whatTitle": "你想檢查什麼?",
+      "kind": {
+        "listing": "🏠 房屋貼文",
+        "profile": "👤 個人檔案",
+        "message": "💬 聊天訊息"
+      },
+      "textLabel": "文字",
+      "textPh": "在這裡貼上文字 – 中文或英文都可以",
+      "textHint": "請不要貼上你自己的護照、銀行或聯絡資料。",
+      "examples": "試試範例",
+      "exScam": "詐騙貼文",
+      "exGood": "正常貼文",
+      "exProfile": "假帳號",
+      "exMessage": "詐騙訊息",
+      "run": "檢查詐騙跡象",
+      "checking": "檢查中…",
+      "checkingLong": "正在檢查規則訊號並詢問 AI – 約 10 秒…",
+      "level": {
+        "low": "低風險",
+        "medium": "可疑 – 請小心",
+        "high": "高風險 – 很可能是詐騙"
+      },
+      "riskScore": "風險分數",
+      "scoreParts": "規則:{rules} · AI:{ai} · 取較高者",
+      "rulesOnly": "AI 無法使用,僅規則檢查",
+      "signalsTitle": "訊號",
+      "signalsHint": "🔴 規則偵測到的警訊 · 🟢 Flatmate 的信任訊號(驗證、帳號時間)",
+      "signal": {
+        "deposit_first": "看房前要求訂金",
+        "payment_method": "匯款/不尋常的付款方式",
+        "no_viewing": "無法看房(屋主「在國外」)",
+        "off_platform": "把對話轉到 LINE/WhatsApp",
+        "id_documents": "要求證件或護照照片",
+        "urgency": "施壓/催促",
+        "too_good": "租金遠低於該區中位數",
+        "new_account": "全新帳號",
+        "verified_edu": "已驗證學校信箱",
+        "verified_photo": "已驗證照片(自拍檢查)",
+        "old_account": "帳號超過 30 天",
+        "official_conditions": "可入籍/可申請租金補貼"
+      },
+      "flagsTitle": "AI 注意到的地方",
+      "questionsTitle": "繼續之前先問清楚",
+      "adviceTitle": "保護自己"
+    },
+    "actions": {
+      "title": "Flatmate 會怎麼處理",
+      "intro": "分級處理,而不是立即停權 – 證據越強,處理越嚴格。",
+      "low": {
+        "label": "低風險",
+        "text": "正常刊登,旁邊顯示安全提示。"
+      },
+      "medium": {
+        "label": "可疑",
+        "text": "向使用者顯示警示標籤、不出現在 AI 推薦中,AI 代理暫停聯絡,直到刊登者完成驗證(學校信箱或照片驗證)。"
+      },
+      "high": {
+        "label": "高風險",
+        "text": "封鎖含付款或銀行資訊的訊息、凍結帳號並交由真人管理員審核。已聊過天的使用者會收到警告。"
+      },
+      "confirmed": {
+        "label": "確認為假",
+        "text": "經人工審核後:刪除刊登、停權帳號、通知檢舉人。刊登者可以申訴。"
+      },
+      "human": "AI 不會自己停權任何人 – 每個重大處置都由真人決定,並附上 AI 的理由。"
+    },
+    "lease": {
+      "title": "合約白話解說",
+      "intro": "貼上中文租屋合約。AI 會逐條用白話說明,標出有風險或不公平的條款,並告訴你簽約前要問什麼。",
+      "textLabel": "合約內容",
+      "textPh": "貼上合約內容(中文或英文)…",
+      "textHint": "貼上前請先刪除姓名、身分證字號和地址。",
+      "sample": "使用範例合約(含問題條款)",
+      "run": "解說這份合約",
+      "working": "閱讀合約中…",
+      "workingLong": "AI 正在逐條閱讀合約 – 約需 20–40 秒…",
+      "countRisky": "{n} 條有風險",
+      "countCheck": "{n} 條需確認",
+      "countOk": "{n} 條沒問題",
+      "keyTerms": "重點條件",
+      "clauses": "逐條說明",
+      "onlyProblems": "只看問題",
+      "rights": "你的權利",
+      "questions": "簽約前先問",
+      "disclaimer": "這是 AI 的說明,不是法律意見。遇到嚴重問題,請詢問學校國際事務處或各縣市的免費租屋諮詢。"
+    },
+    "agent": {
+      "title": "AI 代理:幫我問室友",
+      "intro": "房屋貼文很少寫出一起生活是什麼樣子。代理會替你聯絡住戶(並表明自己是 AI),詢問作息、打掃、訪客、噪音和吸菸,自動翻譯,最後寫出一份誠實的報告。",
+      "needProfile": "代理會用你的生活習慣來介紹你 – 請先完成個人檔案。",
+      "completeProfile": "完成個人檔案",
+      "choose": "選一間房(最相配的在前)",
+      "noRooms": "目前沒有可選的房間。",
+      "scenario": "原型情境",
+      "scenarioOpt": {
+        "honest": "一般住戶",
+        "scammer": "模擬詐騙者"
+      },
+      "scenarioHint": "在這個原型中,住戶由另一個 AI 扮演 – 不會聯絡任何真人。選「模擬詐騙者」可以看到安全停止機制。",
+      "start": "撰寫第一則訊息",
+      "drafting": "代理正在撰寫第一則訊息…",
+      "draftTitle": "第一則訊息 – 請確認",
+      "draftHint": "沒有你的同意不會送出任何訊息。你可以修改內容。",
+      "approve": "同意並送出",
+      "redraft": "重新撰寫",
+      "chatTitle": "對話",
+      "showOriginal": "顯示原文",
+      "simNotice": "模擬:住戶的回覆是由 AI 為此原型產生的。",
+      "agentName": "Flatmate 代理",
+      "householdName": "住戶",
+      "translated": "已自動翻譯",
+      "waiting": "等待住戶回覆…",
+      "thinking": "代理正在檢查還有什麼不清楚…",
+      "writingReport": "正在撰寫候選報告…",
+      "stopped": "代理已停止聯絡這個住戶:對方要求付款、證件或改用其他 App。此刊登已標記待審核。",
+      "restart": "重新開始",
+      "stage": {
+        "contact": "聯絡",
+        "wait": "等待",
+        "probe": "追問",
+        "decide": "報告",
+        "fallback": "備案"
+      },
+      "reportTitle": "候選報告",
+      "fit": "契合度",
+      "scamDefault": "對話中有可疑行為 – 請不要付任何錢。",
+      "topic": "項目",
+      "householdSaid": "住戶說",
+      "status": "狀態",
+      "topics": {
+        "sleep": "作息",
+        "cleanliness": "打掃",
+        "guests": "訪客",
+        "noise": "噪音",
+        "smoking": "吸菸",
+        "pets": "寵物",
+        "bills": "費用"
+      },
+      "st": {
+        "match": "相符",
+        "mismatch": "不同",
+        "unknown": "未知"
+      },
+      "selfDescribed": "回答是住戶自己說的,未經驗證 – 看房時請再確認。",
+      "risks": "風險",
+      "unknowns": "仍不清楚",
+      "fallbackTitle": "不太適合?",
+      "nextBest": "同樣或更低租金的次佳選擇",
+      "tradeOff": "取捨:每月多 NT${diff},但更契合"
+    },
+    "verify": {
+      "title": "照片驗證",
+      "intro": "就像交友 App:用相機完成一個簡短的隨機動作挑戰。人臉辨識會確認你是真人,而且和個人檔案照片是同一個人。完成後會顯示 📷 已驗證 標章。",
+      "already": "你的照片已通過驗證。",
+      "needPhoto": "請先上傳一張看得到臉的個人照片。",
+      "addPhoto": "新增照片",
+      "profilePhoto": "你的個人照片",
+      "start": "開始相機驗證",
+      "again": "再驗證一次",
+      "retry": "再試一次",
+      "loading": "載入人臉模型中…",
+      "noFace": "找不到人臉 – 請看鏡頭,光線要充足",
+      "hold": "很好 – 保持住…",
+      "stepOf": "第 {n} 步,共 {total} 步",
+      "pose": {
+        "front": "正視鏡頭",
+        "smile": "大大微笑",
+        "left": "把頭轉向左邊",
+        "right": "把頭轉向右邊"
+      },
+      "matching": "正在比對你的臉和個人照片…",
+      "passed": "驗證成功!你的檔案現在會顯示 📷 已驗證 標章。",
+      "failed": "臉部和個人照片不夠相符。請使用近期、清楚的照片並在光線充足處再試一次。",
+      "distance": "人臉距離 {d}(低於 {th} 即相符,越低越像)",
+      "errCamera": "相機權限被封鎖。請在瀏覽器中允許使用相機。",
+      "errLoad": "無法啟動人臉檢查。請重新整理頁面。",
+      "errNoFaceInPhoto": "在你的個人照片中找不到人臉。請上傳一張清楚的正臉照片。",
+      "privacyTitle": "隱私",
+      "privacy1": "相機影像只在你的瀏覽器中處理 – 不會上傳或儲存。",
+      "privacy2": "只會儲存結果(是否驗證)。更換個人照片後標章會被移除。",
+      "privacy3": "非強制:不驗證也能使用 Flatmate。標章代表是真人,不代表一定誠實。",
+      "privacy4": "原型說明:正式版本會使用經認證的 eKYC 服務,並由真人審核未通過的案例。",
+      "settingsCta": "驗證你的照片(自拍檢查)",
+      "settingsDone": "照片已驗證"
+    },
+    "hub": {
+      "eyebrow": "生成式 AI 促進社會公益",
+      "title": "保護新來者找到家的 AI",
+      "lead": "每年有成千上萬的國際學生和年輕工作者搬到台北。他們用看不懂的語言找房,在充滿詐騙的社團裡搜尋,常常又累又孤單。Flatmate 的 AI 是為他們工作 – 不是為房東。",
+      "sdg10": "減少不平等",
+      "sdg11": "安全、包容的城市",
+      "sdg3": "身心健康",
+      "homeTitle": "剛到台北?我們的 AI 幫你把關",
+      "homeText": "詐騙檢查、用你的語言解說合約、幫你問室友的代理,以及照片驗證。",
+      "homeCta": "看看怎麼做",
+      "problemTitle": "問題",
+      "problemText": "身為新來者找分租,不只是困難 – 還有風險,也很孤單。",
+      "problem": {
+        "language": {
+          "icon": "🈶",
+          "title": "語言障礙",
+          "text": "房屋貼文和合約大多是中文。",
+          "ai": "AI 翻譯貼文、對話和合約"
+        },
+        "scams": {
+          "icon": "🎣",
+          "title": "詐騙",
+          "text": "假房間、看房前收訂金、盜用照片。",
+          "ai": "AI 詐騙檢查 + 照片驗證"
+        },
+        "unknown": {
+          "icon": "❓",
+          "title": "不認識的室友",
+          "text": "貼文只寫價格,沒寫你會跟誰住。",
+          "ai": "代理替你詢問住戶"
+        },
+        "lonely": {
+          "icon": "🫥",
+          "title": "壓力與孤單",
+          "text": "在新城市獨自找房好幾週。",
+          "ai": "更好的配對 → 有歸屬感的家"
+        }
+      },
+      "toolsTitle": "AI 做了什麼",
+      "toolsText": "五個可實際使用的 AI 功能 – 用內建範例試試看。",
+      "open": "開啟",
+      "tool": {
+        "match": {
+          "title": "AI 推薦",
+          "text": "依生活習慣契合度排序房間,說明最適合的 3 間並擬好第一則訊息。"
+        },
+        "agent": {
+          "title": "聯絡代理",
+          "text": "聯絡住戶,詢問作息、打掃、訪客,自動翻譯並寫出報告。"
+        },
+        "check": {
+          "title": "詐騙與假帳號檢查",
+          "text": "規則 + AI 標出看房前收訂金、假帳號和施壓手法 – 並分級處理。"
+        },
+        "lease": {
+          "title": "合約白話解說",
+          "text": "逐條解說中文合約並標出不公平條款。"
+        },
+        "verify": {
+          "title": "照片驗證",
+          "text": "隨機動作自拍,與個人照片比對人臉 – 全在瀏覽器中完成。"
+        }
+      },
+      "pipelineTitle": "代理流程",
+      "pipelineText": "代理如何搜尋、比較、聯絡和推薦 – 每個重要步驟都由使用者決定。",
+      "legend": {
+        "data": "資料代理",
+        "user": "與使用者一起決定",
+        "out": "聯絡代理",
+        "loop": "備案循環"
+      },
+      "step": {
+        "fetch": {
+          "title": "搜尋",
+          "text": "收集符合基本條件的房間。",
+          "status": "原型:Flatmate 刊登(不爬取網站)"
+        },
+        "fuse": {
+          "title": "整合",
+          "text": "統一格式、去除重複、標出未知。",
+          "status": "原型:單一資料庫結構"
+        },
+        "rank": {
+          "title": "排序與選擇",
+          "text": "分數 + 一句理由;由使用者選擇。",
+          "status": "已完成:AI 推薦"
+        },
+        "contact": {
+          "title": "聯絡",
+          "text": "擬好訊息、表明是 AI、使用者同意後送出。",
+          "status": "已完成:AI 代理"
+        },
+        "wait": {
+          "title": "等待期",
+          "text": "追蹤回覆,放棄沒回應的住戶。",
+          "status": "已完成:AI 代理(縮短)"
+        },
+        "probe": {
+          "title": "追問",
+          "text": "只問還不清楚的;沒回答 = 未知。",
+          "status": "已完成:AI 代理"
+        },
+        "decide": {
+          "title": "決定",
+          "text": "每個候選的報告:契合度、風險、未知。",
+          "status": "已完成:AI 代理"
+        },
+        "fallback": {
+          "title": "備案",
+          "text": "次佳選擇,或像「多 NT$2k 換更契合」的取捨。",
+          "status": "已完成:AI 代理"
+        }
+      },
+      "orchestrator": "協調器:把需求拆成任務,並記錄每個候選的狀態。信任與安全檢查會在「整合」時檢查刊登,在「聯絡」和「追問」時監看訊息。翻譯貫穿所有步驟(中文 ↔ 英文)。",
+      "safetyTitle": "假帳號與詐騙:會發生什麼",
+      "safetyText": "用規則和 AI 偵測,再分級處理 – 加上驗證和檢舉,讓誠實的使用者建立信任。",
+      "principlesTitle": "負責任的 AI",
+      "principlesText": "我們在每個功能中遵守的原則。",
+      "principle": {
+        "human": {
+          "title": "由人掌控",
+          "text": "未經同意不送出任何訊息;不會自動停權 – 由管理員決定。"
+        },
+        "transparent": {
+          "title": "表明是 AI",
+          "text": "代理一定會說自己是 AI;每個分數都附上理由。"
+        },
+        "privacy": {
+          "title": "隱私優先",
+          "text": "只有匿名資料會送給 AI;自拍不離開瀏覽器;從不顯示精確地址。"
+        },
+        "fair": {
+          "title": "不歧視",
+          "text": "AI 不得以國籍、族群、宗教或外貌作為理由。"
+        },
+        "honest": {
+          "title": "誠實面對未知",
+          "text": "沒回答的問題就是「未知」– AI 不會猜。"
+        }
+      }
+    }
   }
 }
