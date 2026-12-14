@@ -1,10 +1,24 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
-import { areaName, cityName, kindName } from "@/lib/zh-terms";
+import { areaName, cityName, kindName, placeName } from "@/lib/zh-terms";
+import { MAX_POSTS, normArea, REUSE_HOURS } from "@/lib/explore";
+import { searchArea } from "@/app/actions/explore";
+import { SearchButton } from "@/components/explore/SearchButton";
+import { AgentProgress } from "@/components/explore/AgentProgress";
 
-// Rooms the explorer agents saved (scripts/explorer). Users only search what is stored: no fetch happens here.
-// Never select `contact` or anything address-like: this page is public.
+// Rooms the explorer agents found. Searching an area sends the agents out (queued, scripts/explorer/worker.mjs)
+// unless that area was searched in the last REUSE_HOURS – then the saved rooms are the answer and PTT is not asked again.
+// This page never fetches anything itself. Never select `contact` or anything address-like: this page is public.
+
+const QUICK = ["台北", "新北", "桃園", "林口", "龜山", "中壢", "新竹", "台中", "台南", "高雄"];
+const AGENTS = [
+  { key: "navigator", icon: "🧭" },
+  { key: "fetcher", icon: "📄" },
+  { key: "checker", icon: "✅" },
+  { key: "translator", icon: "🌐" },
+  { key: "photos", icon: "🖼️" },
+];
 
 type F = { max?: string; q?: string; flagged?: string };
 const ASKABLE = ["flatmates", "sleepSchedule", "cleanliness", "guests", "noise", "petsAllowed", "smokingAllowed", "depositMonths", "cookingAllowed"];
@@ -21,7 +35,8 @@ export default async function Explore({ params, searchParams }: { params: Promis
   const f = await searchParams;
   const t = await getTranslations("explore");
   const max = parseInt(f.max ?? "", 10);
-  const q = f.q?.trim().replace(/區$/, "");
+  const q = normArea(f.q) ?? f.q?.trim().replace(/區$/, "");
+  const area = normArea(f.q);
 
   const where: Prisma.ExternalListingWhereInput = {
     gone: false,
@@ -29,7 +44,8 @@ export default async function Explore({ params, searchParams }: { params: Promis
     ...(Number.isFinite(max) ? { rentMin: { lte: max } } : {}),
     ...(q ? { OR: [{ districtRaw: { contains: q } }, { city: { contains: q } }, { title: { contains: q } }] } : {}),
   };
-  const [rooms, last] = await Promise.all([
+  const since = new Date(Date.now() - REUSE_HOURS * 3600e3);
+  const [rooms, last, job] = await Promise.all([
     db.externalListing.findMany({
       where,
       orderBy: [{ rentMin: "asc" }],
@@ -37,11 +53,17 @@ export default async function Explore({ params, searchParams }: { params: Promis
       select: {
         id: true, title: true, titleEn: true, city: true, districtRaw: true, rentMin: true, rentMax: true, depositMonths: true, sizePing: true,
         kind: true, petsAllowed: true, cookingAllowed: true, smokingAllowed: true, unknown: true, photos: true,
-        checkStatus: true, checkWarnings: true, sourceUrl: true,
+        checkStatus: true, checkWarnings: true, sourceUrl: true, summaryEn: true,
       },
     }),
     db.externalListing.findFirst({ orderBy: { fetchedAt: "desc" }, select: { fetchedAt: true } }),
+    area ? db.searchJob.findFirst({ where: { area, createdAt: { gte: since } }, orderBy: { createdAt: "desc" } }) : null,
   ]);
+  const ago = (d: Date) => {
+    const h = Math.floor((Date.now() - d.getTime()) / 3600e3);
+    return h < 1 ? t("justNow") : t("hoursAgo", { n: h });
+  };
+  const live = job && (job.status === "queued" || job.status === "running");
   const fmt = (d: Date) => d.toLocaleString(locale === "en" ? "en-GB" : "zh-TW", { dateStyle: "medium", timeStyle: "short" });
 
   return (
@@ -50,23 +72,62 @@ export default async function Explore({ params, searchParams }: { params: Promis
       <p className="mt-1 max-w-2xl text-sm text-stone-600">{t("intro")}</p>
       <p className="mt-2 text-xs text-stone-500">{last ? t("lastRun", { date: fmt(last.fetchedAt) }) : t("never")}</p>
 
-      <form method="get" className="card mt-4 flex flex-wrap items-end gap-3 p-4">
+      <form action={searchArea} className="card mt-4 flex flex-wrap items-end gap-3 p-4">
+        <input type="hidden" name="locale" value={locale} />
+        <label className="label min-w-48 flex-1">
+          {t("area")}
+          <input name="q" defaultValue={f.q} placeholder="林口" className="input text-lg" />
+        </label>
         <label className="label w-36">
           {t("maxRent")}
           <input name="max" inputMode="numeric" defaultValue={f.max} placeholder="15000" className="input" />
         </label>
-        <label className="label min-w-48 flex-1">
-          {t("area")}
-          <input name="q" defaultValue={f.q} className="input" />
-        </label>
         <label className="flex items-center gap-2 pb-3 text-sm">
           <input type="checkbox" name="flagged" value="1" defaultChecked={!!f.flagged} className="h-4 w-4 accent-teal-700" /> {t("showFlagged")}
         </label>
-        <button className="btn-primary">{t("search")}</button>
+        <SearchButton label={t("search")} busy={t("sending")} />
+        <div className="flex w-full flex-wrap gap-2">
+          {QUICK.map((a) => (
+            <a key={a} href={`/${locale}/explore?q=${encodeURIComponent(a)}`} className="chip bg-stone-100 text-stone-700 hover:bg-teal-50 hover:text-teal-800">
+              📍 {placeName(a, locale) || a}
+            </a>
+          ))}
+        </div>
       </form>
 
+      {job && live && (
+        <AgentProgress
+          status={job.status}
+          step={job.step}
+          read={job.read}
+          saved={job.saved}
+          max={MAX_POSTS}
+          title={t("agentsOut", { area: placeName(job.area, locale) || job.area })}
+          waiting={t("queued")}
+          readLabel={t("readN")}
+          savedLabel={t("savedN")}
+          agents={AGENTS.map((a) => ({ ...a, name: t(`a_${a.key}`), does: t(`a_${a.key}_does`) }))}
+        />
+      )}
+      {job && job.status === "done" && (
+        <p className="card mt-4 flex items-center gap-3 p-4 text-sm text-stone-700">
+          <span className="text-2xl">🗂️</span>
+          <span>{t("searchedBefore", { area: placeName(job.area, locale) || job.area, ago: ago(job.finishedAt ?? job.createdAt), read: job.read, saved: job.saved, hours: REUSE_HOURS })}</span>
+        </p>
+      )}
+      {job && job.status === "failed" && <p className="card mt-4 p-4 text-sm text-red-700">⚠️ {t("failed")}</p>}
+      {area && !job && (
+        <form action={searchArea} className="card mt-4 flex flex-wrap items-center gap-3 p-4">
+          <input type="hidden" name="locale" value={locale} />
+          <input type="hidden" name="q" value={area} />
+          <span className="text-2xl">🧭</span>
+          <span className="flex-1 text-sm text-stone-700">{t("notSearched", { area: placeName(area, locale) || area })}</span>
+          <SearchButton label={t("sendAgents")} busy={t("sending")} />
+        </form>
+      )}
+
       <p className="mt-4 text-sm text-stone-500">{t("count", { n: rooms.length })}</p>
-      {rooms.length === 0 && <p className="card mt-3 p-6 text-center text-stone-600">{t("empty")}</p>}
+      {rooms.length === 0 && !live && <p className="card mt-3 p-6 text-center text-stone-600">{t("empty")}</p>}
 
       <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {rooms.map((r) => {
@@ -115,6 +176,7 @@ export default async function Explore({ params, searchParams }: { params: Promis
                   <h3 className="line-clamp-2 font-medium" lang="zh-TW">{r.title}</h3>
                 )}
                 {locale === "en" && !r.titleEn && <p className="-mt-1 text-xs text-stone-500">{t("originalTitle")}</p>}
+                {locale === "en" && r.summaryEn && <p className="line-clamp-4 text-sm text-stone-700">{r.summaryEn}</p>}
                 <p className="text-sm text-stone-600">
                   {[cityName(r.city, locale), areaName(r.districtRaw, locale), kindName(r.kind, locale)].filter(Boolean).join(" · ")}
                 </p>

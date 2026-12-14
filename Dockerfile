@@ -9,6 +9,11 @@ COPY . .
 # next build also type-checks; a failure aborts the deploy and the old version keeps running
 RUN --mount=type=cache,target=/app/.next/cache npx prisma generate && npx next build
 
+# Explorer worker (scripts/explorer/worker.mjs): the agents users send out from "Agent finds".
+# Uses the build stage's full node_modules; `docker compose` starts it next to the website.
+FROM build AS explorer
+CMD ["node", "scripts/explorer/worker.mjs"]
+
 FROM node:22-alpine AS run
 WORKDIR /app
 RUN apk add --no-cache openssl

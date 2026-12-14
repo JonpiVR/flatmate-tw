@@ -38,14 +38,15 @@ export class Navigator {
   /**
    * Walks a board's index pages from newest to older and yields post links not read before.
    * Titles starting with 徵 (someone looking for a room) or announcements are skipped.
+   * With `search` it walks PTT's own board search for that word (one area a user asked for) instead of the index.
    */
-  async *posts(board, { maxPages = 2, cityFilter = null } = {}) {
-    let page = `${BASE}/bbs/${board}/index.html`;
+  async *posts(board, { maxPages = 2, cityFilter = null, search = null } = {}) {
+    let page = search ? `${BASE}/bbs/${board}/search?q=${encodeURIComponent(search)}` : `${BASE}/bbs/${board}/index.html`;
     for (let i = 0; i < maxPages && page; i++) {
       console.log(`navigator: index ${page}`);
       const html = await politeFetch(page);
       const prev = html.match(/<a class="btn wide" href="([^"]+)">&lsaquo; 上頁/);
-      page = prev ? BASE + prev[1] : null;
+      page = prev ? BASE + decodeHtml(prev[1]) : null;
       const entries = [...html.matchAll(/<div class="title">\s*<a href="(\/bbs\/[^"]+\.html)">([^<]*)<\/a>/g)]
         .map((m) => ({ url: BASE + m[1], title: decodeHtml(m[2]).trim() }))
         .reverse(); // newest first

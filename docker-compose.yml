@@ -56,6 +56,29 @@ services:
       driver: json-file
       options: {max-size: "5m", max-file: "3"}
 
+  # The agents: picks up area searches queued by the website, fetches politely, saves rooms to the DB.
+  # Never reachable from outside; one search at a time.
+  explorer:
+    build:
+      context: .
+      target: explorer
+    container_name: flatmate-explorer
+    restart: unless-stopped
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      DATABASE_URL: postgresql://roomie:${POSTGRES_PASSWORD}@db:5432/roomie
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_BASE_URL: ${AI_BASE_URL:-}
+      AI_MODEL: ${AI_MODEL:-}
+      FLICKR_API_KEY: ${FLICKR_API_KEY:-}
+    volumes:
+      - ./data/explorer:/app/data/explorer
+    networks: [default]
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
 networks:
   stream:
     external: true

@@ -15,3 +15,9 @@ export function areaName(raw: string | null, locale: string) {
 export function kindName(raw: string | null, locale: string) {
   return locale === "en" ? translate(KINDS, raw) ?? raw : raw;
 }
+
+/** A searched place: a city (台北) or an area (林口). */
+export function placeName(raw: string | null, locale: string) {
+  if (locale !== "en" || !raw) return raw;
+  return translate(CITIES, raw) ?? areaName(raw, locale);
+}
