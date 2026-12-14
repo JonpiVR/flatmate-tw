@@ -23,7 +23,7 @@ export function similarity(a, b) {
 
 // Same template from the same landlord can be >90% similar for two different rooms,
 // so a text match only counts if the key facts don't contradict each other.
-function factsConflict(a, b) {
+export function factsConflict(a, b) {
   if (a.kind && b.kind && a.kind !== b.kind) return true;
   if (a.rentMin && b.rentMin && (a.rentMin > (b.rentMax ?? b.rentMin) || b.rentMin > (a.rentMax ?? a.rentMin))) return true;
   if (a.district && b.district && a.district !== b.district) return true;

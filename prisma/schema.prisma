@@ -291,6 +291,7 @@ model ExternalListing {
   postedAt       String? // as shown by the source
   title          String
   titleEn        String? // English title from the LLM reader; null without AI
+  summaryEn      String? // short English summary of the post (translator agent); null without AI
   postText       String // phone numbers removed
   textHash       String
   city           String?
@@ -329,4 +330,23 @@ model ExternalListing {
   @@index([district, rentMin])
   @@index([checkStatus, gone])
   @@index([fetchedAt])
+}
+
+// A user's area search that sent the agents out. The web app only queues it; the explorer worker
+// (scripts/explorer/worker.mjs) fetches that area politely, saves rooms to ExternalListing and reports progress.
+// The same area within 24 h is answered from what we saved: the source site is not contacted again.
+model SearchJob {
+  id         String    @id @default(cuid())
+  area       String // normalised, e.g. "林口"
+  status     String    @default("queued") // queued | running | done | failed
+  step       String? // what the agents are doing now (navigator / fetcher / checker / translator)
+  read       Int       @default(0)
+  saved      Int       @default(0)
+  error      String?
+  createdAt  DateTime  @default(now())
+  startedAt  DateTime?
+  finishedAt DateTime?
+
+  @@index([area, createdAt])
+  @@index([status, createdAt])
 }
