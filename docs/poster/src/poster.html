@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Team08 Poster – Flatmate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@500;700;900&display=block" rel="stylesheet">
+<style>
+@page { size: 594mm 841mm; margin: 0; }
+:root {
+  --teal: #0f766e; --teal-d: #134e4a; --teal-l: #ccfbf1; --teal-xl: #f0fdfa;
+  --orange: #f97316; --orange-l: #ffedd5; --violet: #6d28d9; --violet-l: #ede9fe;
+  --red: #dc2626; --red-l: #fee2e2; --ink: #1c1917; --mute: #57534e; --line: #e7e5e4; --bg: #fafaf9;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 594mm; height: 841mm; }
+body { font-family: "Plus Jakarta Sans", "Noto Sans TC", sans-serif; color: var(--ink); background: var(--bg);
+  font-size: 23pt; line-height: 1.38; -webkit-print-color-adjust: exact; print-color-adjust: exact; overflow: hidden; }
+.zh { font-family: "Noto Sans TC", sans-serif; }
+
+/* ---------- header ---------- */
+header { height: 154mm; padding: 26mm 30mm 0; color: #fff;
+  background: radial-gradient(120% 140% at 100% 0%, #14b8a6 0%, #0f766e 45%, #134e4a 100%); position: relative; }
+.brand { display: flex; align-items: center; gap: 9mm; }
+.brand img { width: 34mm; height: 34mm; border-radius: 8mm; box-shadow: 0 2mm 6mm rgba(0,0,0,.25); }
+.brand h1 { font-size: 118pt; line-height: 1; font-weight: 800; letter-spacing: -2pt; }
+.brand h1 .zh { font-size: 70pt; font-weight: 700; color: #99f6e4; margin-left: 6mm; letter-spacing: 0; }
+.claim { margin-top: 5mm; font-size: 43pt; font-weight: 700; line-height: 1.18; max-width: 380mm; }
+.claim em { font-style: normal; color: #fdba74; }
+.coursename { margin-top: 4mm; font-size: 17pt; font-weight: 700; color: #fdba74; letter-spacing: .5pt; text-transform: uppercase; }
+.sub { margin-top: 5mm; font-size: 24pt; color: #ccfbf1; max-width: 370mm; }
+.course { position: absolute; left: 30mm; bottom: 11mm; display: flex; flex-wrap: wrap; gap: 3mm 9mm; align-items: center; font-size: 19pt; color: #ccfbf1; max-width: 400mm; }
+.course b { color: #fff; }
+.pill { background: rgba(255,255,255,.14); border: .5mm solid rgba(255,255,255,.3); border-radius: 20mm; padding: 1.6mm 6mm; }
+.qr { position: absolute; right: 30mm; top: 22mm; width: 108mm; background: #fff; border-radius: 7mm; padding: 7mm 7mm 5mm; text-align: center; color: var(--teal-d); box-shadow: 0 3mm 10mm rgba(0,0,0,.25); }
+.qr img { width: 94mm; height: 94mm; display: block; }
+.qr b { display: block; margin-top: 3mm; font-size: 22pt; }
+.qr span { font-size: 13pt; color: var(--mute); }
+
+main { padding: 12mm 30mm 0; }
+h2 { font-size: 46pt; line-height: 1.1; font-weight: 800; color: var(--teal-d); letter-spacing: -.5pt; }
+h2 small { font-size: 22pt; font-weight: 600; color: var(--mute); margin-left: 5mm; letter-spacing: 0; }
+h3 { font-size: 30pt; line-height: 1.15; font-weight: 800; }
+.tag { display: inline-block; font-size: 15pt; font-weight: 700; padding: 1mm 4mm; border-radius: 10mm; margin-bottom: 2.5mm; letter-spacing: .3pt; text-transform: uppercase; }
+
+/* ---------- phones ---------- */
+.phone { flex: none; width: 56mm; border-radius: 6mm; background: #fff; padding: 1.4mm; box-shadow: 0 1.5mm 6mm rgba(28,25,23,.18), 0 0 0 .5mm #d6d3d1; }
+.phone .scr { border-radius: 4.8mm; overflow: hidden; height: 100%; }
+.phone img { width: 100%; display: block; }
+
+/* ---------- concept ---------- */
+.concept { display: grid; grid-template-columns: 1fr 1fr 1fr 182mm; gap: 7mm; margin-top: 6mm; height: 120mm; }
+.cbox { background: #fff; border: .5mm solid var(--line); border-radius: 6mm; padding: 6mm 6.5mm; }
+.cbox h3 { font-size: 26pt; margin-bottom: 2.5mm; }
+.cbox p, .cbox li { font-size: 18.5pt; line-height: 1.36; }
+.cbox ul { padding-left: 6mm; } .cbox li { margin: 1.2mm 0; }
+.cbox.problem { background: #fff7ed; border-color: #fed7aa; }
+.cbox.value { background: var(--teal-xl); border-color: #99f6e4; }
+.phones3 { display: flex; gap: 5mm; justify-content: flex-end; height: 120mm; }
+.phones3 .phone { width: 57mm; height: 114mm; }
+
+/* ---------- AI section ---------- */
+.ai-head { margin-top: 11mm; display: flex; align-items: baseline; justify-content: space-between; }
+.ai-head p { font-size: 19pt; color: var(--mute); max-width: 250mm; text-align: right; }
+.feat { background: #fff; border: .5mm solid var(--line); border-radius: 7mm; padding: 6.5mm; display: flex; gap: 6.5mm; }
+.feat .txt { flex: 1; min-width: 0; }
+.feat p, .feat li { font-size: 19pt; line-height: 1.36; }
+.feat p { margin-top: 2.5mm; }
+.feat ul { margin-top: 2.5mm; padding-left: 6mm; } .feat li { margin: 1mm 0; }
+.feat .phone { height: 113mm; }
+.how { margin-top: 3mm; font-size: 15.5pt !important; color: var(--mute); }
+
+.row1 { margin-top: 6mm; }
+.row1 .feat { border: .8mm solid #5eead4; background: linear-gradient(135deg, #fff 55%, var(--teal-xl)); height: 112mm; }
+.row1 .feat .phone { height: 98mm; width: 60mm; }
+.pipe { display: flex; align-items: stretch; gap: 0; margin-top: 5mm; }
+.step { flex: 1; background: #fff; border: .5mm solid #99f6e4; border-radius: 4.5mm; padding: 3.5mm 3.5mm; font-size: 15.5pt; line-height: 1.28; position: relative; }
+.step b { display: block; font-size: 17pt; color: var(--teal-d); margin-bottom: 1mm; }
+.step.ai { background: var(--teal); border-color: var(--teal); color: #fff; } .step.ai b { color: #fff; }
+.arrow { flex: none; width: 7mm; display: flex; align-items: center; justify-content: center; color: var(--teal); font-size: 22pt; font-weight: 800; }
+.num { position: absolute; top: -3.5mm; left: 3mm; background: var(--orange); color: #fff; font-size: 12pt; font-weight: 800; border-radius: 5mm; padding: 0 2.4mm; }
+
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7mm; margin-top: 7mm; }
+.row2 .feat { height: 148mm; }
+.row2 .feat .phone { width: 60mm; height: 118mm; align-self: center; }
+.row2 .feat p, .row2 .feat li { font-size: 17pt; }
+.row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7mm; margin-top: 7mm; }
+.row3 .feat { height: 122mm; }
+.row3 .feat .phone { height: 104mm; width: 53mm; align-self: center; }
+.row3 .feat .txt p, .row3 .feat .txt li { font-size: 16.5pt; }
+.row3 h3 { font-size: 26pt; }
+
+.t-teal { background: var(--teal-l); color: var(--teal-d); }
+.t-red { background: var(--red-l); color: #991b1b; }
+.t-violet { background: var(--violet-l); color: var(--violet); }
+.t-orange { background: var(--orange-l); color: #9a3412; }
+
+/* verification illustration */
+.verify-vis { flex: none; width: 50mm; height: 104mm; align-self: center; border-radius: 6mm; background: linear-gradient(180deg, var(--violet-l), #fff); border: .5mm solid #ddd6fe;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4mm; text-align: center; font-size: 14pt; color: var(--violet); font-weight: 700; padding: 4mm; }
+.verify-vis .big { font-size: 50pt; line-height: 1; }
+.verify-vis .poses { display: flex; gap: 2mm; font-size: 24pt; }
+
+/* ---------- footer ---------- */
+footer { margin: 7mm 30mm 0; display: grid; grid-template-columns: 1.35fr 1fr; gap: 7mm; }
+.fbox { border-radius: 6mm; padding: 5.5mm 6.5mm; font-size: 17pt; line-height: 1.34; }
+.fbox h3 { font-size: 23pt; margin-bottom: 2mm; }
+.guard { background: var(--teal-d); color: #e6fffa; }
+.guard h3 { color: #fff; }
+.guard ul { columns: 2; column-gap: 8mm; padding-left: 5.5mm; } .guard li { margin: .8mm 0; break-inside: avoid; }
+.tech { background: #fff; border: .5mm solid var(--line); color: var(--mute); }
+.tech b { color: var(--ink); }
+.disclose { margin-top: 2.5mm; font-size: 13pt; color: var(--mute); }
+</style></head>
+<body>
+<header>
+  <div class="brand" style="margin-top:-6mm">
+    <img src="icon-512.png" alt="">
+    <h1>Flatmate<span class="zh">室友</span></h1>
+  </div>
+  <div class="coursename">Generative AI for Mental Health / Social Good · Final project</div>
+  <div class="claim">Find a room – <em>and people you get along with.</em></div>
+  <div class="sub">An AI-supported flatshare platform for international students and newcomers: transparent matching, scam protection and help in a language they understand.</div>
+  <div class="course">
+    <span class="pill"><b>Team 08</b></span>
+    <span>Jona Hallbaur · M1561020</span><span>Alexander Alfaro · M1561036</span><span>Soham Gupta · M1561024</span>
+  </div>
+  <div class="qr">
+    <img src="qr.svg" alt="QR code">
+    <b>Try the live prototype</b>
+    <span>flatmate.46-250-252-8.sslip.io</span>
+  </div>
+</header>
+
+<main>
+  <h2>The concept <small>why Flatmate?</small></h2>
+  <div class="concept">
+    <div class="cbox problem">
+      <h3>😟 The problem</h3>
+      <p>Newcomers search in Facebook and LINE groups: Chinese posts, a photo, a price – and a deposit “to hold the room”.</p>
+      <ul><li>Who would they <b>live with</b>?</li><li>Fake listings and <b>deposit scams</b></li><li>Contracts they can’t read</li><li>Stress and <b>loneliness</b></li></ul>
+    </div>
+    <div class="cbox">
+      <h3>🏠 Our solution</h3>
+      <p>A flatshare platform where rooms are posted by the <b>people who live there</b>.</p>
+      <ul><li>Lifestyle profile: sleep, tidiness, cooking, guests</li><li>Each room shows its flatmates + a <b>compatibility score</b></li><li>Bilingual 中文 / English, chat, moderation</li></ul>
+    </div>
+    <div class="cbox value">
+      <h3>💚 Social value</h3>
+      <ul><li><b>Less anxiety:</b> clear, safe steps instead of guesswork</li><li><b>Belonging:</b> live with people who fit your life</li><li><b>Safety:</b> scams are stopped before money moves</li><li><b>Inclusion</b> of international students (SDG 10 &amp; 11)</li></ul>
+    </div>
+    <div class="phones3">
+      <div class="phone"><div class="scr"><img src="crops/home.png"></div></div>
+      <div class="phone"><div class="scr"><img src="crops/search.png"></div></div>
+      <div class="phone"><div class="scr"><img src="crops/listing.png"></div></div>
+    </div>
+  </div>
+
+  <div class="ai-head">
+    <h2>Our AI features <small>generative AI where it helps – rules where they’re safer</small></h2>
+  </div>
+
+  <div class="row1">
+    <div class="feat">
+      <div class="txt">
+        <span class="tag t-teal">Core feature · AI picks</span>
+        <h3>AI matching that explains <i>why</i> a room fits you</h3>
+        <p>Instead of an endless list, Flatmate recommends <b>up to 3 rooms</b> and says why: how your habits fit the people living there, what to clarify at the viewing, and a friendly <b>first message</b> in the household’s language.</p>
+        <div class="pipe">
+          <div class="step"><span class="num">1</span><b>Filter</b>districts, budget, move-in date, household rules</div>
+          <div class="arrow">→</div>
+          <div class="step"><span class="num">2</span><b>Score</b>transparent, rule-based compatibility of lifestyles</div>
+          <div class="arrow">→</div>
+          <div class="step"><span class="num">3</span><b>Anonymise</b>top 6 only – no names, contacts, addresses, gender</div>
+          <div class="arrow">→</div>
+          <div class="step ai"><span class="num">4</span><b>LLM picks 3</b>reasons, trade-offs, viewing question, first message</div>
+          <div class="arrow">→</div>
+          <div class="step"><span class="num">5</span><b>You decide</b>open the room, edit &amp; send the message</div>
+        </div>
+        <p class="how">Suspicious listings are never recommended · results cached 24 h · daily limit per user · falls back to the score ranking if the AI is unavailable.</p>
+      </div>
+      <div class="phone"><div class="scr"><img src="crops/match.png"></div></div>
+    </div>
+  </div>
+
+  <div class="row2">
+    <div class="feat">
+      <div class="txt">
+        <span class="tag t-red">Trust &amp; Safety</span>
+        <h3>“Is this listing real?” – scam check</h3>
+        <p>Paste any listing, profile or chat message – also from Facebook or LINE – plus photos.</p>
+        <ul>
+          <li><b>Rules</b> find red flags: deposit before viewing, “owner abroad”, ID requests</li>
+          <li><b>LLM review</b> explains each finding in plain language</li>
+          <li><b>Photo check:</b> reused photos, no camera data, stock or AI images</li>
+          <li>Runs <b>automatically</b> on new listings – a <b>human</b> decides on bans</li>
+        </ul>
+      </div>
+      <div class="phone"><div class="scr"><img src="crops/check.png"></div></div>
+      <div class="phone"><div class="scr"><img src="crops/check_actions.png"></div></div>
+    </div>
+    <div class="feat">
+      <div class="txt">
+        <span class="tag t-violet">AI agent · prototype</span>
+        <h3>“Ask the flatmates for me”</h3>
+        <p>The agent writes to the household for you – and says it is an AI.</p>
+        <ul>
+          <li>You <b>approve</b> the first message</li>
+          <li>Asks what is still unknown: sleep, cleaning, guests, bills</li>
+          <li><b>Translates</b> Chinese ↔ English</li>
+          <li><b>Candidate report:</b> fit, risks, open questions, fallback rooms</li>
+          <li><b>Stops</b> immediately on scam signals</li>
+        </ul>
+        <p class="how">Demo: the household is simulated by a second LLM (clearly labelled).</p>
+      </div>
+      <div class="phone"><div class="scr"><img src="crops/agent_chat.png"></div></div>
+      <div class="phone"><div class="scr"><img src="crops/agent_report.png"></div></div>
+    </div>
+  </div>
+
+  <div class="row3">
+    <div class="feat">
+      <div class="txt">
+        <span class="tag t-orange">Lease explainer</span>
+        <h3>Understand your contract</h3>
+        <p>Paste a Chinese rental contract: every clause explained in plain language and marked <b>OK / check / risky</b>.</p>
+        <p>Plus your rights and what to ask <b>before signing</b>. Not legal advice.</p>
+      </div>
+      <div class="phone"><div class="scr"><img src="crops/lease_clauses.png"></div></div>
+    </div>
+    <div class="feat">
+      <div class="txt">
+        <span class="tag t-teal">Assistant</span>
+        <h3>Help on every page</h3>
+        <p>A chat assistant answers questions and runs the tools: find rooms, check a listing, contact flatmates, explain a contract.</p>
+        <p>It <b>never invents listings</b>.</p>
+      </div>
+      <div class="phone"><div class="scr"><img src="crops/assistant.png"></div></div>
+    </div>
+    <div class="feat">
+      <div class="txt">
+        <span class="tag t-violet">Verification</span>
+        <h3>Real people, verified</h3>
+        <p>Live camera check with <b>random poses</b> and face matching against the profile photo.</p>
+        <p>Runs <b>in the browser</b> – the video never leaves the phone.</p>
+      </div>
+      <div class="verify-vis">
+        <div class="big">🤳</div>
+        <div class="poses">🙂 😄 👈 👉</div>
+        <div>random poses<br>→ face match</div>
+        <div class="big">✅</div>
+        <div>verified badge</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="fbox guard">
+    <h3>🛡️ Responsible AI by design</h3>
+    <ul>
+      <li>Ranking stays rule-based and explainable</li>
+      <li>No gender, nationality, religion or looks as reasons</li>
+      <li>Data minimisation: only anonymised top 6 go to the LLM</li>
+      <li>Human in the loop: users send, moderators ban</li>
+      <li>Honest limits shown: AI can be wrong, not legal advice</li>
+      <li>Rate limits and caching protect the shared gateway</li>
+    </ul>
+  </div>
+  <div class="fbox tech">
+    <h3 style="color:var(--ink)">⚙️ How it’s built</h3>
+    <b>Next.js 15 · React 19 · PostgreSQL (Prisma)</b> · Docker on a VPS · LLM: <b>CGU gateway (gpt-6-luna)</b>, JSON outputs · face check with face-api in the browser · bilingual (next-intl)
+    <div class="disclose">AI tools used: prototype code written with the help of Claude (Anthropic) via Claude Code; screenshots show live output of the CGU LLM gateway; demo listings and texts are invented. Reviewed by the team.</div>
+  </div>
+</footer>
+</body></html>
