@@ -269,7 +269,11 @@
     "contactLimit": "你今天已聯絡很多則刊登，請明天再試。",
     "blockedNotice": "你無法聯絡這個人。",
     "demoBadge": "示範",
-    "demoBanner": "這是示範刊登，用來展示 Flatmate 的功能，並非真實房間，無法聯絡。"
+    "demoBanner": "這是示範刊登，用來展示 Flatmate 的功能，並非真實房間，無法聯絡。",
+    "sourceBadge": "來自 {site}",
+    "sourceBanner": "這是代理人在 {site} 找到的真實房間，目前還不能透過 Flatmate 聯絡，聯絡方式請見原文。",
+    "sourceOpen": "查看原始文章",
+    "sourcePhotos": "查看全部照片"
   },
   "listingForm": {
     "newTitle": "刊登房間",

@@ -118,6 +118,9 @@ model Listing {
   languages         String[] // languages spoken in the household
   flatmateInvite    String?       @unique
   demo              Boolean       @default(false) // example listing (seed script), clearly labelled, cannot be contacted
+  sourceUrl         String? // demo rooms taken from a real post (explorer agents): link to the original, shown with "From PTT"
+  sourceSite        String? // e.g. "PTT"
+  sourceAlbum       String? // photo album the post links to (Flickr, Google Photos …), only linked
   seekingAgeMin     Int?
   seekingAgeMax     Int?
   flatmateCount     Int           @default(1)

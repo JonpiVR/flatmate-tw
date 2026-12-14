@@ -269,7 +269,11 @@
     "contactLimit": "You've contacted many listings today. Please try again tomorrow.",
     "blockedNotice": "You can't contact this person.",
     "demoBadge": "Example",
-    "demoBanner": "This is an example listing to show how Flatmate works. It's not a real room and can't be contacted."
+    "demoBanner": "This is an example listing to show how Flatmate works. It's not a real room and can't be contacted.",
+    "sourceBadge": "From {site}",
+    "sourceBanner": "A real room our agents found on {site}. You can't contact it through Flatmate yet – contact details are in the original post.",
+    "sourceOpen": "Open the original post",
+    "sourcePhotos": "See all photos"
   },
   "listingForm": {
     "newTitle": "Offer a room",
