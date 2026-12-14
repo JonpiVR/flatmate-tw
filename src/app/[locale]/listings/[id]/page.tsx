@@ -96,7 +96,16 @@ export default async function ListingPage({
     <main className="mx-auto max-w-5xl px-4 py-6">
       {joined && <p className="mb-4 rounded-xl bg-teal-50 p-3 text-sm text-teal-900">{t("joined")}</p>}
       {limit && <p className="mb-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{t("contactLimit")}</p>}
-      {l.demo && <p className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">ℹ️ {t("demoBanner")}</p>}
+      {l.demo && !l.sourceUrl && <p className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">ℹ️ {t("demoBanner")}</p>}
+      {l.demo && l.sourceUrl && (
+        <div className="mb-4 flex flex-col gap-2 rounded-xl border border-teal-200 bg-teal-50 p-3 text-sm text-teal-900">
+          <p>🧭 {t("sourceBanner", { site: l.sourceSite ?? "PTT" })}</p>
+          <div className="flex flex-wrap gap-3 font-medium">
+            <a href={l.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline">{t("sourceOpen")} ↗</a>
+            {l.sourceAlbum && <a href={l.sourceAlbum} target="_blank" rel="noopener noreferrer" className="underline">{t("sourcePhotos")} ↗</a>}
+          </div>
+        </div>
+      )}
       {l.status !== "active" && (
         <p className="mb-4 rounded-xl bg-stone-800 p-3 text-sm text-white">{t(`statusBanner.${l.status}`)}</p>
       )}

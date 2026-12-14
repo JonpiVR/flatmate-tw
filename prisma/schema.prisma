@@ -118,6 +118,9 @@ model Listing {
   languages         String[] // languages spoken in the household
   flatmateInvite    String?       @unique
   demo              Boolean       @default(false) // example listing (seed script), clearly labelled, cannot be contacted
+  sourceUrl         String? // demo rooms taken from a real post (explorer agents): link to the original, shown with "From PTT"
+  sourceSite        String? // e.g. "PTT"
+  sourceAlbum       String? // photo album the post links to (Flickr, Google Photos …), only linked
   seekingAgeMin     Int?
   seekingAgeMax     Int?
   flatmateCount     Int           @default(1)
@@ -273,4 +276,57 @@ model AiRecommendation {
 
   @@unique([userId, cacheKey])
   @@index([userId, createdAt])
+}
+
+// Rooms found by the explorer agents on other sites (PTT first). Kept apart from tenant-posted Listings.
+// Filled once a day by scripts/explorer; users only ever read from here, they never trigger a fetch.
+// No exact address is stored; the public position is the district centre.
+model ExternalListing {
+  id             String   @id @default(cuid())
+  poolId         String   @unique // stable id from the explorer (hash of the source URL)
+  source         String // "ptt"
+  sourceBoard    String?
+  sourceUrl      String   @unique
+  sourceAuthor   String?
+  postedAt       String? // as shown by the source
+  title          String
+  titleEn        String? // English title from the LLM reader; null without AI
+  postText       String // phone numbers removed
+  textHash       String
+  city           String?
+  districtRaw    String? // as written in the post
+  district       String? // id from src/lib/districts.ts when it is one of ours
+  latApprox      Float? // district centre only
+  lngApprox      Float?
+  kind           String?
+  rentMin        Int?
+  rentMax        Int?
+  depositMonths  Int?
+  sizePing       Decimal? @db.Decimal(5, 1)
+  floor          String?
+  minStay        String?
+  utilities      String?
+  equipment      String[]
+  genderRule     String? // any | female | male
+  petsAllowed    Boolean?
+  smokingAllowed Boolean?
+  cookingAllowed Boolean?
+  lifestyle      Json? // flatmates, sleepSchedule, cleanliness, guests, noise (from the post or from probing)
+  unknown        String[] // fields nobody has stated yet: input for the probe step
+  evidence       Json // field -> exact words it came from
+  contact        Json? // phones / LINE id from the post: never public, only for user-approved probe messages
+  photos         Json? // [{ src }]
+  extractedBy    String // llm | rules
+  checkStatus    String // pass | pass_on_retry | flagged
+  checkIssues    String[]
+  checkWarnings  String[]
+  duplicates     Json? // other URLs of the same room (fuse step)
+  gone           Boolean  @default(false) // post deleted at the source
+  fetchedAt      DateTime
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([district, rentMin])
+  @@index([checkStatus, gone])
+  @@index([fetchedAt])
 }

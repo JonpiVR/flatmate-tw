@@ -1,3 +1,5 @@
+import { placeLabel } from "./place-names";
+
 // Launch area: Taipei + the New Taipei districts around it. Centroids are approximate (map fallback only).
 export type District = { id: string; zh: string; en: string; city: "taipei" | "newtaipei"; lat: number; lng: number };
 
@@ -30,5 +32,6 @@ export const DISTRICTS: District[] = [
 export const districtById = (id: string | null | undefined) => DISTRICTS.find((d) => d.id === id);
 export const districtName = (id: string | null | undefined, locale: string) => {
   const d = districtById(id);
-  return d ? (locale === "en" ? d.en : d.zh) : (id ?? "");
+  if (d) return locale === "en" ? d.en : d.zh;
+  return id?.includes("|") ? placeLabel(id, locale) : (id ?? ""); // rooms outside the launch area, from the explorer
 };

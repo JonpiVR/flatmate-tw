@@ -22,6 +22,7 @@ export default async function Header() {
         <nav className="ml-6 hidden items-center gap-5 text-sm md:flex">
           <Link href="/search" className="hover:text-teal-700">{t("search")}</Link>
           <Link href="/match" className="font-medium text-teal-700 hover:text-teal-800">✨ {t("match")}</Link>
+          <Link href="/explore" className="hover:text-teal-700">🧭 {t("explore")}</Link>
           <Link href="/safety" className="hover:text-teal-700">🛡️ {t("ai")}</Link>
           <Link href="/listings/new" className="hover:text-teal-700">{t("post")}</Link>
           {user && (
