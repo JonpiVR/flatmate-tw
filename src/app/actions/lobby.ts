@@ -4,7 +4,11 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { getUser } from "@/lib/auth";
 import { paymentRequest } from "@/lib/risk-patterns";
-import { LOBBY_DAYS, SEAT_HOURS, freeSeat, joinBlock, note, postGender, roomsOf, tick, type Gender } from "@/lib/lobby";
+import { LOBBY_DAYS, SEAT_HOURS, freeSeat, joinBlock, note, postGender, reopen, roomsOf, tick, type Gender } from "@/lib/lobby";
+import { ROUTINE_QUESTIONS, type RoutineAnswers } from "@/lib/options";
+import { answered } from "@/lib/routines";
+import { AI_ENABLED, chatJson } from "@/lib/ai";
+import { aiAllowed } from "@/lib/ai-limit";
 
 const H = 3600e3;
 const loc = (form: FormData) => String(form.get("locale") ?? "zh-TW");
@@ -89,7 +93,7 @@ export async function acceptOffer(form: FormData) {
   back(locale, lobbyId);
 }
 
-/** Lock: a promise to the group, no money. (Phase 3 adds: only after answering the routine questions.) */
+/** Lock: a promise to the group, no money. Only after answering the routine questions. */
 export async function lockSeat(form: FormData) {
   const locale = loc(form);
   const lobbyId = String(form.get("lobbyId"));
@@ -99,6 +103,8 @@ export async function lockSeat(form: FormData) {
   await db.$transaction(async (tx) => {
     const seat = await tx.lobbySeat.findFirst({ where: { lobbyId, userId: user.id, state: "reserved" }, include: { lobby: { select: { status: true } } } });
     if (!seat || seat.lobby.status !== "open") return;
+    const mine = await tx.lobbyAnswer.findUnique({ where: { lobbyId_userId: { lobbyId, userId: user.id } } });
+    if (!mine?.doneAt) return;
     await tx.lobbySeat.update({ where: { id: seat.id }, data: { state: "locked", lockedAt: new Date(), deadline: null } });
     await note(tx, lobbyId, "locked", { name: user.name, seat: seat.number });
   });
@@ -114,8 +120,9 @@ export async function leaveSeat(form: FormData) {
   if (!user) redirect(`/${locale}/login`);
   await db.$transaction(async (tx) => {
     const seat = await tx.lobbySeat.findFirst({ where: { lobbyId, userId: user.id }, include: { lobby: true } });
-    if (!seat || !["open"].includes(seat.lobby.status)) return;
+    if (!seat || !["open", "contract"].includes(seat.lobby.status)) return;
     await note(tx, lobbyId, seat.state === "offered" ? "passed" : "left", { name: user.name, seat: seat.number });
+    await reopen(tx, lobbyId);
     await freeSeat(tx, seat, false);
     if (seat.lobby.hostId === user.id) {
       // the host role moves to whoever has been in the longest
@@ -164,4 +171,115 @@ export async function sendLobbyMessage(lobbyId: string, body: string) {
   if (paymentRequest(text)) return { error: "payment" as const };
   await db.lobbyMessage.create({ data: { lobbyId, senderId: user.id, body: text } });
   return { ok: true as const };
+}
+
+/** Saves one page of the private routine questions. Answers can change only while the lobby is still filling. */
+export async function saveAnswers(form: FormData) {
+  const locale = loc(form);
+  const lobbyId = String(form.get("lobbyId"));
+  const page = Number(form.get("page")) === 2 ? 2 : 1;
+  const user = await getUser();
+  if (!user) redirect(`/${locale}/login`);
+  const seat = await db.lobbySeat.findFirst({ where: { lobbyId, userId: user.id, state: { in: ["reserved", "locked"] } }, include: { lobby: { select: { status: true } } } });
+  if (!seat || seat.lobby.status !== "open") back(locale, lobbyId);
+  const old = await db.lobbyAnswer.findUnique({ where: { lobbyId_userId: { lobbyId, userId: user.id } } });
+  const a: RoutineAnswers = { ...((old?.answers ?? {}) as RoutineAnswers) };
+  for (const q of ROUTINE_QUESTIONS.filter((q) => q.page === page)) {
+    const v = String(form.get(q.key) ?? "");
+    if ((q.opts as readonly string[]).includes(v)) a[q.key] = v;
+  }
+  const missing = ROUTINE_QUESTIONS.filter((q) => q.page === page && !a[q.key]).length;
+  const doneAt = answered(a) ? (old?.doneAt ?? new Date()) : null;
+  await db.lobbyAnswer.upsert({
+    where: { lobbyId_userId: { lobbyId, userId: user.id } },
+    create: { lobbyId, userId: user.id, answers: a, doneAt },
+    update: { answers: a, doneAt },
+  });
+  if (missing) redirect(`/${locale}/lobbies/${lobbyId}/questions?page=${page}&e=missing`);
+  if (page === 1) redirect(`/${locale}/lobbies/${lobbyId}/questions?page=2`);
+  back(locale, lobbyId, "?answered=1");
+}
+
+async function contractMember(lobbyId: string) {
+  const user = await getUser();
+  if (!user) return null;
+  const seat = await db.lobbySeat.findFirst({ where: { lobbyId, userId: user.id, state: "locked" }, include: { lobby: { select: { status: true } } } });
+  return seat && seat.lobby.status === "contract" ? { user, seat } : null;
+}
+const toContract = (locale: string, id: string, q = "") => redirect(`/${locale}/lobbies/${id}/contract${q}`);
+
+/** Accept the current proposal for a conflict. When everyone has, the topic is agreed. */
+export async function acceptTopic(form: FormData) {
+  const locale = loc(form);
+  const lobbyId = String(form.get("lobbyId"));
+  const topicId = String(form.get("topicId"));
+  const m = await contractMember(lobbyId);
+  if (!m) toContract(locale, lobbyId);
+  await db.$transaction(async (tx) => {
+    const t = await tx.lobbyTopic.findFirst({ where: { id: topicId, lobbyId } });
+    if (!t || t.agreedAt || t.accepts.includes(m!.user.id)) return;
+    const accepts = [...t.accepts, m!.user.id];
+    const members = await tx.lobbySeat.findMany({ where: { lobbyId, userId: { not: null } }, select: { userId: true } });
+    const all = members.every((s) => accepts.includes(s.userId!));
+    await tx.lobbyTopic.update({ where: { id: t.id }, data: { accepts, agreedAt: all ? new Date() : null } });
+    await note(tx, lobbyId, all ? "agreed" : "accepted", { name: m!.user.name, topic: t.key });
+    if (all && !(await tx.lobbyTopic.count({ where: { lobbyId, agreedAt: null } }))) await note(tx, lobbyId, "allAgreed");
+  });
+  toContract(locale, lobbyId);
+}
+
+/** Ask the AI for another proposal for a conflict, using the answers in conflict and the recent lobby chat. */
+export async function aiPropose(form: FormData) {
+  const locale = loc(form);
+  const lobbyId = String(form.get("lobbyId"));
+  const topicId = String(form.get("topicId"));
+  const m = await contractMember(lobbyId);
+  if (!m) toContract(locale, lobbyId);
+  const t = await db.lobbyTopic.findFirst({ where: { id: topicId, lobbyId, agreedAt: null } });
+  if (!t || !AI_ENABLED) toContract(locale, lobbyId);
+  if (!aiAllowed(m!.user.id, "lobbyPropose", 10)) toContract(locale, lobbyId, "?e=aiLimit");
+  const chat = await db.lobbyMessage.findMany({ where: { lobbyId, senderId: { not: null } }, orderBy: { createdAt: "desc" }, take: 20, include: { sender: { select: { name: true } } } });
+  const r = await chatJson<{ en?: string; zh?: string }>(
+    "You moderate a flatshare group in Taiwan agreeing on house rules. Propose ONE fair compromise clause for the topic, " +
+      "taking both sides' routines and the chat into account. Concrete times/numbers, one or two short sentences, friendly and neutral, " +
+      "no money changing hands through the platform, nothing about anyone's character. " +
+      'Answer as JSON: {"en": "<clause in English>", "zh": "<the same clause in Traditional Chinese (Taiwan)>"}',
+    JSON.stringify({
+      topic: t!.key,
+      answers: t!.detail,
+      currentProposal: t!.proposal,
+      chat: chat.reverse().map((c) => `${c.sender?.name}: ${c.body}`),
+    }),
+    { timeoutMs: 45_000 },
+  );
+  const en = r?.en?.trim().slice(0, 400), zh = r?.zh?.trim().slice(0, 300);
+  if (!en || !zh) toContract(locale, lobbyId, "?e=ai");
+  await db.$transaction(async (tx) => {
+    await tx.lobbyTopic.update({ where: { id: t!.id }, data: { proposal: { en, zh }, accepts: [] } });
+    await tx.lobbySeat.updateMany({ where: { lobbyId }, data: { signedAt: null } });
+    await note(tx, lobbyId, "proposal", { topic: t!.key, en: en!, zh: zh! });
+  });
+  toContract(locale, lobbyId);
+}
+
+/** Sign the team contract (a house agreement, not a legal contract). Everyone signed → group viewing. */
+export async function signContract(form: FormData) {
+  const locale = loc(form);
+  const lobbyId = String(form.get("lobbyId"));
+  const m = await contractMember(lobbyId);
+  if (!m) toContract(locale, lobbyId);
+  await db.$transaction(async (tx) => {
+    if (await tx.lobbyTopic.count({ where: { lobbyId, agreedAt: null } })) return;
+    if (!(await tx.lobbyTopic.count({ where: { lobbyId } }))) return;
+    const seat = await tx.lobbySeat.findUnique({ where: { id: m!.seat.id } });
+    if (!seat || seat.signedAt) return;
+    await tx.lobbySeat.update({ where: { id: seat.id }, data: { signedAt: new Date() } });
+    await note(tx, lobbyId, "signed", { name: m!.user.name });
+    const unsigned = await tx.lobbySeat.count({ where: { lobbyId, signedAt: null } });
+    if (!unsigned) {
+      await tx.lobbyRoom.update({ where: { id: lobbyId }, data: { status: "viewing" } });
+      await note(tx, lobbyId, "allSigned");
+    }
+  });
+  toContract(locale, lobbyId);
 }

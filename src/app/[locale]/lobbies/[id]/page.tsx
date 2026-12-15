@@ -13,9 +13,9 @@ import { FlatStrip } from "@/components/lobby/FlatStrip";
 import { PhoneBack } from "@/components/lobby/PhoneBack";
 import { Stepper } from "@/components/lobby/Stepper";
 import { InviteButton } from "@/components/lobby/InviteButton";
-import { LobbyChat, type ChatLine } from "@/components/lobby/LobbyChat";
+import { LobbyChatBox } from "@/components/lobby/LobbyChatBox";
 import { LobbyError } from "@/components/lobby/LobbyError";
-import { CheckIcon, ClockIcon, HomeIcon, LockIcon, PlusIcon, ShareIcon, ShieldIcon, UsersIcon } from "@/components/lobby/icons";
+import { CheckIcon, ClockIcon, HomeIcon, LockIcon, PenIcon, PlusIcon, ShareIcon, ShieldIcon, UsersIcon } from "@/components/lobby/icons";
 
 export const metadata = { robots: { index: false } };
 
@@ -36,6 +36,8 @@ export default async function LobbyPage({ params, searchParams }: { params: Prom
       host: { select: { name: true } },
       seats: { orderBy: { number: "asc" }, include: { user: { select: { id: true, name: true, avatarUrl: true } } } },
       queue: { orderBy: { createdAt: "asc" }, include: { user: { select: { id: true, name: true, avatarUrl: true } } } },
+      answers: { where: { userId: user?.id ?? "" }, select: { doneAt: true } },
+      topics: { select: { agreedAt: true } },
       messages: { orderBy: { createdAt: "asc" }, take: 200, include: { sender: { select: { id: true, name: true, avatarUrl: true } } } },
     },
   });
@@ -57,7 +59,6 @@ export default async function LobbyPage({ params, searchParams }: { params: Prom
   const area = areaName(flat.districtRaw, locale) ?? flat.city ?? "";
   const url = `${PUBLIC_URL}/${locale}/lobbies/${lobby.id}`;
   const ago = Math.floor((Date.now() - lobby.createdAt.getTime()) / 864e5);
-  const fmtTime = (d: Date) => d.toLocaleTimeString(locale === "en" ? "en-GB" : "zh-TW", { hour: "2-digit", minute: "2-digit", hour12: false });
   const steps = [t("stepSeats"), t("stepLock"), t("stepContract"), t("stepViewing"), t("stepLease"), t("stepMoveIn")];
   const H = (d: Date | null) => hoursLeft(d);
   const hidden = { locale, lobbyId: lobby.id };
@@ -153,9 +154,27 @@ export default async function LobbyPage({ params, searchParams }: { params: Prom
   );
 
   const openSeat = lobby.seats.find((s) => s.state === "open");
+  const answeredAll = !!lobby.answers[0]?.doneAt;
+  const agreedTopics = lobby.topics.filter((x) => x.agreedAt).length;
+  const signed = lobby.seats.filter((s) => s.signedAt).length;
   const yourSeat =
     lobby.status === "closed" ? (
       <div className="card p-4 text-sm"><strong>{t("closedTitle")}</strong> <span className="text-stone-600">{t(`closed_${lobby.closedReason ?? "expired"}`)}</span></div>
+    ) : mine?.state === "locked" && lobby.status !== "open" ? (
+      <div className="card border-teal-200 bg-teal-50 p-4">
+        <div className="flex items-start gap-2.5"><span className="flex-none text-teal-700"><PenIcon size={22} /></span><div>
+          <div className="font-semibold">{lobby.status === "contract" ? t("contractTitle") : t("allSignedTitle")}</div>
+          <p className="mt-0.5 text-[13px] text-teal-900">
+            {lobby.status === "contract" ? t("contractText", { k: agreedTopics, n: lobby.topics.length, s: signed, m: n }) : t("allSignedText")}
+          </p>
+          <div className="mt-2.5 flex flex-wrap items-center gap-2">
+            <Link href={`/lobbies/${lobby.id}/contract`} className="btn-primary min-h-11 gap-1.5"><PenIcon size={16} />{t("openContract")}</Link>
+            {lobby.status === "contract" && (
+              <form action={leaveSeat} className="flex flex-wrap items-center gap-2"><Hidden /><button className="btn min-h-11 bg-white">{t("unlock")}</button><span className="text-xs text-teal-900">{t("unlockContract")}</span></form>
+            )}
+          </div>
+        </div></div>
+      </div>
     ) : mine?.state === "locked" ? (
       <div className="card border-teal-200 p-4">
         <div className="flex items-start gap-2.5"><span className="flex-none text-teal-700"><LockIcon size={22} /></span><div>
@@ -173,10 +192,19 @@ export default async function LobbyPage({ params, searchParams }: { params: Prom
       <div className="card border-amber-200 p-4">
         <div className="flex items-start gap-2.5"><span className="flex-none text-amber-600"><ClockIcon size={22} /></span><div>
           <div className="font-semibold">{t("lockTitle", { h: H(mine.deadline) })}</div>
-          <p className="mt-0.5 text-[13px] text-stone-600">{t("lockText", { share })} <strong>{t("noMoney")}</strong>{t("noMoneyRest")}</p>
-          <div className="mt-2.5 flex flex-wrap gap-2">
-            <form action={lockSeat}><Hidden /><button className="btn-primary min-h-11 gap-1.5"><LockIcon size={16} />{t("lockButton")}</button></form>
+          {answeredAll ? (
+            <p className="mt-0.5 text-[13px] text-stone-600">{t("lockText", { share })} <strong>{t("noMoney")}</strong>{t("noMoneyRest")}</p>
+          ) : (
+            <p className="mt-0.5 text-[13px] text-stone-600">{t("answerFirst")}</p>
+          )}
+          <div className="mt-2.5 flex flex-wrap items-center gap-2">
+            {answeredAll ? (
+              <form action={lockSeat}><Hidden /><button className="btn-primary min-h-11 gap-1.5"><LockIcon size={16} />{t("lockButton")}</button></form>
+            ) : (
+              <Link href={`/lobbies/${lobby.id}/questions`} className="btn-primary min-h-11 gap-1.5"><PenIcon />{t("answerButton")}</Link>
+            )}
             <form action={leaveSeat}><Hidden /><button className="btn min-h-11">{t("leave")}</button></form>
+            {answeredAll && <Link href={`/lobbies/${lobby.id}/questions`} className="text-[13px] font-semibold text-teal-700">{t("editAnswers")}</Link>}
           </div>
         </div></div>
       </div>
@@ -211,20 +239,8 @@ export default async function LobbyPage({ params, searchParams }: { params: Prom
     </div>
   );
 
-  const lines: ChatLine[] = lobby.messages.map((m) => {
-    if (!m.senderId || !m.sender) {
-      const ev = (m.event ?? {}) as { key?: string; values?: Record<string, string | number> };
-      return { id: m.id, who: "ai", name: "AI", avatarUrl: null, time: fmtTime(m.createdAt), text: ev.key ? t(`ev_${ev.key}`, ev.values ?? {}) : "" };
-    }
-    return { id: m.id, who: m.senderId === user?.id ? "me" : "other", name: m.sender.name, avatarUrl: m.sender.avatarUrl, time: fmtTime(m.createdAt), text: m.body ?? "" };
-  });
   const chat = member ? (
-    <LobbyChat
-      lobbyId={lobby.id}
-      lines={lines}
-      canWrite={lobby.status !== "closed"}
-      t={{ title: t("chatTitle"), ai: t("aiName"), placeholder: t("chatPlaceholder"), send: t("send"), readOnly: t("chatClosed"), errors: { limit: t("chatLimit"), payment: t("chatPayment"), review: t("chatReview"), forbidden: t("chatForbidden") } }}
-    />
+    <LobbyChatBox lobbyId={lobby.id} messages={lobby.messages} userId={user?.id} locale={locale} canWrite={lobby.status !== "closed"} />
   ) : (
     <div className="card p-4 text-[13px] text-stone-600"><div className="mb-1 text-xs font-semibold uppercase tracking-wide text-stone-500">{t("chatTitle")}</div>{t("chatMembers")}</div>
   );

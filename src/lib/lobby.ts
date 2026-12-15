@@ -1,6 +1,8 @@
 import "server-only";
 import type { Prisma, User } from "@prisma/client";
 import { db } from "./db";
+import { findTopics, type Member } from "./routines";
+import type { RoutineAnswers } from "./options";
 
 // Lobby rules (concept "whole flats + lobby", agreed with the team):
 //   - one seat per bedroom; 2 only where the post allows it (ExternalListing.roomSeats from the judge step)
@@ -74,7 +76,8 @@ async function offerFreeSeats(tx: Tx, lobbyId: string, now: Date) {
 
 /** Frees a seat; its holder goes to the back of the queue when `toQueue`. */
 export async function freeSeat(tx: Tx, seat: { id: string; lobbyId: string; userId: string | null }, toQueue: boolean, now = new Date()) {
-  await tx.lobbySeat.update({ where: { id: seat.id }, data: { userId: null, state: "open", deadline: null, joinedAt: null, lockedAt: null } });
+  await tx.lobbySeat.update({ where: { id: seat.id }, data: { userId: null, state: "open", deadline: null, joinedAt: null, lockedAt: null, signedAt: null } });
+  if (seat.userId) await tx.lobbyAnswer.deleteMany({ where: { lobbyId: seat.lobbyId, userId: seat.userId } }); // answers are private to this lobby
   if (toQueue && seat.userId) {
     await tx.lobbyQueue.upsert({
       where: { lobbyId_userId: { lobbyId: seat.lobbyId, userId: seat.userId } },
@@ -116,8 +119,40 @@ export async function tick(lobbyId: string) {
     if (seats.every((s) => s.state === "locked")) {
       await tx.lobbyRoom.update({ where: { id: lobbyId }, data: { status: "contract" } });
       await note(tx, lobbyId, "allLocked", { n: seats.length });
+      await draftContract(tx, lobbyId);
     }
   });
+}
+
+/** Everyone locked: compare the private answers and draft the team contract (one topic per clause). */
+async function draftContract(tx: Tx, lobbyId: string) {
+  const seats = await tx.lobbySeat.findMany({ where: { lobbyId, userId: { not: null } }, orderBy: { number: "asc" }, include: { user: { select: { id: true, name: true } } } });
+  const answers = await tx.lobbyAnswer.findMany({ where: { lobbyId } });
+  const members: Member[] = seats.map((s) => ({ userId: s.user!.id, name: s.user!.name, a: (answers.find((a) => a.userId === s.userId)?.answers ?? {}) as RoutineAnswers }));
+  const topics = findTopics(members);
+  await tx.lobbyTopic.deleteMany({ where: { lobbyId } });
+  const now = new Date();
+  await tx.lobbyTopic.createMany({
+    data: topics.map((t, i) => ({
+      lobbyId, key: t.key, order: i, conflict: t.conflict,
+      detail: t.detail ?? undefined, proposal: t.proposal, cons: t.cons ?? undefined,
+      accepts: [], agreedAt: t.conflict ? null : now,
+    })),
+  });
+  const n = topics.filter((t) => t.conflict).length;
+  await note(tx, lobbyId, n ? "conflictsFound" : "noConflicts", { n });
+}
+
+/** Someone left during the team contract: the seat reopens, the draft and signatures are dropped. */
+export async function reopen(tx: Tx, lobbyId: string, now = new Date()) {
+  const lobby = await tx.lobbyRoom.findUnique({ where: { id: lobbyId } });
+  if (!lobby || lobby.status !== "contract") return;
+  await tx.lobbyTopic.deleteMany({ where: { lobbyId } });
+  await tx.lobbySeat.updateMany({ where: { lobbyId }, data: { signedAt: null } });
+  // the queue needs time to fill the seat: at least an offer + a reservation
+  const minEnd = new Date(now.getTime() + (OFFER_HOURS + SEAT_HOURS) * H);
+  await tx.lobbyRoom.update({ where: { id: lobbyId }, data: { status: "open", expiresAt: lobby.expiresAt > minEnd ? lobby.expiresAt : minEnd } });
+  await note(tx, lobbyId, "reopened");
 }
 
 /** Open lobbies for these flats (for the Agent finds cards). */

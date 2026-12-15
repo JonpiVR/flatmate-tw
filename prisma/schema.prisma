@@ -69,6 +69,7 @@ model User {
   lobbySeats    LobbySeat[]
   lobbyQueue    LobbyQueue[]
   lobbyMessages LobbyMessage[]
+  lobbyAnswers  LobbyAnswer[]
 
   profile       Profile?
   listings      Listing[]
@@ -386,6 +387,8 @@ model LobbyRoom {
   seats    LobbySeat[]
   queue    LobbyQueue[]
   messages LobbyMessage[]
+  answers  LobbyAnswer[]
+  topics   LobbyTopic[]
 
   @@index([flatId, status])
   @@index([status, expiresAt])
@@ -403,6 +406,7 @@ model LobbySeat {
   deadline DateTime? // end of the 24 h offer or the 48 h reservation
   joinedAt DateTime?
   lockedAt DateTime?
+  signedAt DateTime? // signed the team contract (cleared when the contract changes)
 
   @@unique([lobbyId, number])
   @@index([userId])
@@ -431,4 +435,34 @@ model LobbyMessage {
   createdAt DateTime  @default(now())
 
   @@index([lobbyId, createdAt])
+}
+
+// Private routine answers for one lobby. Only the conflict finder reads them; the group sees conflicts, never the list.
+model LobbyAnswer {
+  lobbyId   String
+  lobby     LobbyRoom @relation(fields: [lobbyId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  answers   Json // { questionKey: optionKey }, see src/lib/routines.ts
+  doneAt    DateTime? // every question answered
+  updatedAt DateTime  @updatedAt
+
+  @@id([lobbyId, userId])
+}
+
+// One topic of the team contract (quiet hours, cleaning …). A conflict needs everyone to accept the proposal.
+model LobbyTopic {
+  id       String    @id @default(cuid())
+  lobbyId  String
+  lobby    LobbyRoom @relation(fields: [lobbyId], references: [id], onDelete: Cascade)
+  key      String // quiet | cleaning | guests | bills | kitchen | pets | smoking | shared
+  order    Int
+  conflict Boolean
+  detail   Json? // { en, zh }: who answered what (only for conflicts)
+  proposal Json // { en, zh }: the clause text
+  cons     Json? // { en, zh }: what happens if it's broken
+  accepts  String[] // user ids who accepted the current proposal
+  agreedAt DateTime?
+
+  @@unique([lobbyId, key])
 }
