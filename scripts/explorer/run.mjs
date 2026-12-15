@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { Navigator } from "./navigator.mjs";
 import { readPost } from "./fetcher.mjs";
 import { readPostFully } from "./loop.mjs";
+import { judge } from "./judge.mjs";
 import { findPhotos } from "./photos.mjs";
 import { fuse } from "./fuse.mjs";
 import { AI_ENABLED, hash, taskPool } from "./lib.mjs";
@@ -53,6 +54,7 @@ async function handle(post, url, h) {
   const result = listing.check;
   stats[{ pass: "passed", pass_on_retry: "passedOnRetry", flagged: "flagged" }[status]]++;
   listing.postText = post.text;
+  Object.assign(listing, judge(listing, post.text)); // whole flat? seats per bedroom
   console.log(`  [${tag}] checker: ${status}${result.issues.length ? ` – ${result.issues.join("; ")}` : ""}`);
   await findPhotos(listing, post, join(OUT, "photos"));
   fresh.push(listing); // duplicates are merged once at the end (fuse)

@@ -307,6 +307,10 @@ model ExternalListing {
   bedrooms       Int? // layout of the whole apartment ("3房2廳1衛"), checked against the post
   livingRooms    Int?
   bathrooms      Int?
+  offerType      String? // judge step: room | shared_room | whole_flat (scripts/explorer/judge.mjs)
+  offerQuote     String? // the words the offer type came from
+  roomSeats      Json? // whole flats: [{ room, seats, bed, quote }] – 2 seats only where the post allows it
+  seatsTotal     Int? // whole flats: sum of roomSeats, the most people a lobby for this flat can have
   floor          String?
   minStay        String?
   utilities      String?
@@ -333,6 +337,7 @@ model ExternalListing {
   @@index([district, rentMin])
   @@index([checkStatus, gone])
   @@index([fetchedAt])
+  @@index([offerType, gone])
 }
 
 // A user's area search that sent the agents out. The web app only queues it; the explorer worker

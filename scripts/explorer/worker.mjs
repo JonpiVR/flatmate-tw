@@ -19,6 +19,7 @@ import { PrismaClient } from "@prisma/client";
 import { Navigator } from "./navigator.mjs";
 import { readPost } from "./fetcher.mjs";
 import { readPostFully } from "./loop.mjs";
+import { judge } from "./judge.mjs";
 import { translate } from "./translate.mjs";
 import { findPhotos } from "./photos.mjs";
 import { similarity, factsConflict } from "./fuse.mjs";
@@ -74,6 +75,7 @@ async function runJob(job) {
     }
     const status = listing.check.status;
     listing.postText = post.text;
+    Object.assign(listing, judge(listing, post.text)); // whole flat? seats per bedroom
     nav.mark(url, { status, textHash: listing.textHash, id: listing.id });
     console.log(`  [${tag}] checker: ${status} – ${post.title}`);
 

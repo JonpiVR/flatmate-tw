@@ -47,6 +47,14 @@ Real 台北 search page (Dec 2026): 20 posts, 9 of them bumps of 4 offers → 11
 Before: 1 + 8 posts (~5 different rooms) + up to 32 imgur downloads in the same line. After: 1 + 11 posts (11 rooms), no downloads.
 Test: `node scripts/explorer/test-navigator.mjs`.
 
+## Judge: whole flats and seats (`judge.mjs`)
+After reading, the judge labels each post `room` (套房), `shared_room` (雅房) or `whole_flat` (整層 / 整棟 / 整戶 / 透天),
+from the title first, then the 類型 field, then the text, and keeps the words it decided on (`offerQuote`).
+For whole flats it sets the seats per bedroom (`roomSeats`, `seatsTotal`): 1 per bedroom, 2 only where the post itself
+allows it (主臥可住2人, 每間房可住兩人, 房間B 2人入住) – never more than the post says – plus the bed type (單人床 / 雙人床),
+so a lobby can say "2nd person brings a mattress". A vague 可住2人 with no room named in a multi-bedroom flat is ignored.
+Old rooms: `node scripts/explorer/backfill-judge.mjs` (dry run) / `--write`. Test: `node scripts/explorer/test-judge.mjs`.
+
 ## Apartment layout
 `layout.mjs` reads the layout of the whole apartment (`格局：3房2廳1衛`, `三房兩廳一衛`, `３房２廳２衛浴`) into
 `bedrooms`, `livingRooms`, `bathrooms` on ExternalListing. 房 only counts when 廳 or 衛 follows it (or on a 格局 line),

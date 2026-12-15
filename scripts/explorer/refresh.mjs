@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { readPost } from "./fetcher.mjs";
 import { readPostFully } from "./loop.mjs";
+import { judge } from "./judge.mjs";
 import { hash } from "./lib.mjs";
 
 const id = process.argv[2];
@@ -37,7 +38,7 @@ if (hash(post.text) === old.textHash) { // unchanged text: no AI call
 } else {
   const fresh = await readPostFully(post);
   const changed = ["rentMin", "rentMax", "depositMonths"].filter((k) => fresh[k] !== old[k]);
-  data.listings[i] = { ...fresh, photos: old.photos, postText: post.text, changed };
+  data.listings[i] = { ...fresh, ...judge(fresh, post.text), photos: old.photos, postText: post.text, changed };
   console.log(`post changed${changed.length ? `: ${changed.join(", ")}` : ""}`);
 }
 writeFileSync(poolPath, JSON.stringify(data, null, 2));
