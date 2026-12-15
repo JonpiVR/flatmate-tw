@@ -17,19 +17,19 @@ body { font-family: "Plus Jakarta Sans", "Noto Sans TC", sans-serif; color: var(
 
 /* ---------- header ---------- */
 header { height: 154mm; padding: 26mm 30mm 0; color: #fff;
-  background: radial-gradient(120% 140% at 100% 0%, #14b8a6 0%, #0f766e 45%, #134e4a 100%); position: relative; }
+  background: linear-gradient(120deg, #292524 0%, #3a3633 60%, #4a4541 100%); position: relative; }
 .brand { display: flex; align-items: center; gap: 9mm; }
 .brand img { width: 34mm; height: 34mm; border-radius: 8mm; box-shadow: 0 2mm 6mm rgba(0,0,0,.25); }
 .brand h1 { font-size: 118pt; line-height: 1; font-weight: 800; letter-spacing: -2pt; }
-.brand h1 .zh { font-size: 70pt; font-weight: 700; color: #99f6e4; margin-left: 6mm; letter-spacing: 0; }
+.brand h1 .zh { font-size: 70pt; font-weight: 700; color: #d6d3d1; margin-left: 6mm; letter-spacing: 0; }
 .claim { margin-top: 5mm; font-size: 43pt; font-weight: 700; line-height: 1.18; max-width: 380mm; }
 .claim em { font-style: normal; color: #fdba74; }
 .coursename { margin-top: 4mm; font-size: 17pt; font-weight: 700; color: #fdba74; letter-spacing: .5pt; text-transform: uppercase; }
-.sub { margin-top: 5mm; font-size: 24pt; color: #ccfbf1; max-width: 370mm; }
-.course { position: absolute; left: 30mm; bottom: 11mm; display: flex; flex-wrap: wrap; gap: 3mm 9mm; align-items: center; font-size: 19pt; color: #ccfbf1; max-width: 400mm; }
+.sub { margin-top: 5mm; font-size: 24pt; color: #e7e5e4; max-width: 370mm; }
+.course { position: absolute; left: 30mm; bottom: 11mm; display: flex; flex-wrap: wrap; gap: 3mm 9mm; align-items: center; font-size: 19pt; color: #e7e5e4; max-width: 400mm; }
 .course b { color: #fff; }
 .pill { background: rgba(255,255,255,.14); border: .5mm solid rgba(255,255,255,.3); border-radius: 20mm; padding: 1.6mm 6mm; }
-.qr { position: absolute; right: 30mm; top: 22mm; width: 108mm; background: #fff; border-radius: 7mm; padding: 7mm 7mm 5mm; text-align: center; color: var(--teal-d); box-shadow: 0 3mm 10mm rgba(0,0,0,.25); }
+.qr { position: absolute; right: 30mm; top: 22mm; width: 108mm; background: #fff; border-radius: 7mm; padding: 7mm 7mm 5mm; text-align: center; color: #292524; box-shadow: 0 3mm 10mm rgba(0,0,0,.25); }
 .qr img { width: 94mm; height: 94mm; display: block; }
 .qr b { display: block; margin-top: 3mm; font-size: 22pt; }
 .qr span { font-size: 13pt; color: var(--mute); }
@@ -116,8 +116,8 @@ footer { margin: 7mm 30mm 0; display: grid; grid-template-columns: 1.35fr 1fr; g
     <h1>Flatmate<span class="zh">室友</span></h1>
   </div>
   <div class="coursename">Generative AI for Mental Health / Social Good · Final project</div>
-  <div class="claim">Find a room – <em>and people you get along with.</em></div>
-  <div class="sub">An AI-supported flatshare platform for international students and newcomers: transparent matching, scam protection and help in a language they understand.</div>
+  <div class="claim">Find a room <em>and people you get along with.</em></div>
+  <div class="sub">An AI supported flatshare platform for international students and newcomers: transparent matching, scam protection and help in a language they understand.</div>
   <div class="course">
     <span class="pill"><b>Team 08</b></span>
     <span>Jona Hallbaur · M1561020</span><span>Alexander Alfaro · M1561036</span><span>Soham Gupta · M1561024</span>
@@ -125,7 +125,7 @@ footer { margin: 7mm 30mm 0; display: grid; grid-template-columns: 1.35fr 1fr; g
   <div class="qr">
     <img src="qr.svg" alt="QR code">
     <b>Try the live prototype</b>
-    <span>flatmate.46-250-252-8.sslip.io</span>
+    <span>Scan the code with your phone</span>
   </div>
 </header>
 
@@ -134,7 +134,7 @@ footer { margin: 7mm 30mm 0; display: grid; grid-template-columns: 1.35fr 1fr; g
   <div class="concept">
     <div class="cbox problem">
       <h3>😟 The problem</h3>
-      <p>Newcomers search in Facebook and LINE groups: Chinese posts, a photo, a price – and a deposit “to hold the room”.</p>
+      <p>Newcomers search in Facebook and LINE groups: Chinese posts, a photo, a price and a deposit “to hold the room”.</p>
       <ul><li>Who would they <b>live with</b>?</li><li>Fake listings and <b>deposit scams</b></li><li>Contracts they can’t read</li><li>Stress and <b>loneliness</b></li></ul>
     </div>
     <div class="cbox">
@@ -154,7 +154,7 @@ footer { margin: 7mm 30mm 0; display: grid; grid-template-columns: 1.35fr 1fr; g
   </div>
 
   <div class="ai-head">
-    <h2>Our AI features <small>generative AI where it helps – rules where they’re safer</small></h2>
+    <h2>Our AI features <small>generative AI where it helps, rules where they’re safer</small></h2>
   </div>
 
   <div class="row1">
@@ -164,13 +164,13 @@ footer { margin: 7mm 30mm 0; display: grid; grid-template-columns: 1.35fr 1fr; g
         <h3>AI matching that explains <i>why</i> a room fits you</h3>
         <p>Instead of an endless list, Flatmate recommends <b>up to 3 rooms</b> and says why: how your habits fit the people living there, what to clarify at the viewing, and a friendly <b>first message</b> in the household’s language.</p>
         <div class="pipe">
-          <div class="step"><span class="num">1</span><b>Filter</b>districts, budget, move-in date, household rules</div>
+          <div class="step"><span class="num">1</span><b>Filter</b>districts, budget, moving date, household rules</div>
           <div class="arrow">→</div>
-          <div class="step"><span class="num">2</span><b>Score</b>transparent, rule-based compatibility of lifestyles</div>
+          <div class="step"><span class="num">2</span><b>Score</b>transparent lifestyle match by fixed rules</div>
           <div class="arrow">→</div>
-          <div class="step"><span class="num">3</span><b>Anonymise</b>top 6 only – no names, contacts, addresses, gender</div>
+          <div class="step"><span class="num">3</span><b>Anonymise</b>top 6 only: no names, contacts, addresses, gender</div>
           <div class="arrow">→</div>
-          <div class="step ai"><span class="num">4</span><b>LLM picks 3</b>reasons, trade-offs, viewing question, first message</div>
+          <div class="step ai"><span class="num">4</span><b>LLM picks 3</b>reasons, pros and cons, viewing question, first message</div>
           <div class="arrow">→</div>
           <div class="step"><span class="num">5</span><b>You decide</b>open the room, edit &amp; send the message</div>
         </div>
@@ -184,13 +184,13 @@ footer { margin: 7mm 30mm 0; display: grid; grid-template-columns: 1.35fr 1fr; g
     <div class="feat">
       <div class="txt">
         <span class="tag t-red">Trust &amp; Safety</span>
-        <h3>“Is this listing real?” – scam check</h3>
-        <p>Paste any listing, profile or chat message – also from Facebook or LINE – plus photos.</p>
+        <h3>Scam check: “Is this listing real?”</h3>
+        <p>Paste any listing, profile or chat message (also from Facebook or LINE) plus photos.</p>
         <ul>
           <li><b>Rules</b> find red flags: deposit before viewing, “owner abroad”, ID requests</li>
           <li><b>LLM review</b> explains each finding in plain language</li>
           <li><b>Photo check:</b> reused photos, no camera data, stock or AI images</li>
-          <li>Runs <b>automatically</b> on new listings – a <b>human</b> decides on bans</li>
+          <li>Runs <b>automatically</b> on new listings, a <b>human</b> decides on bans</li>
         </ul>
       </div>
       <div class="phone"><div class="scr"><img src="crops/check.png"></div></div>
@@ -200,7 +200,7 @@ footer { margin: 7mm 30mm 0; display: grid; grid-template-columns: 1.35fr 1fr; g
       <div class="txt">
         <span class="tag t-violet">AI agent · prototype</span>
         <h3>“Ask the flatmates for me”</h3>
-        <p>The agent writes to the household for you – and says it is an AI.</p>
+        <p>The agent writes to the household for you and says it is an AI.</p>
         <ul>
           <li>You <b>approve</b> the first message</li>
           <li>Asks what is still unknown: sleep, cleaning, guests, bills</li>
@@ -239,7 +239,7 @@ footer { margin: 7mm 30mm 0; display: grid; grid-template-columns: 1.35fr 1fr; g
         <span class="tag t-violet">Verification</span>
         <h3>Real people, verified</h3>
         <p>Live camera check with <b>random poses</b> and face matching against the profile photo.</p>
-        <p>Runs <b>in the browser</b> – the video never leaves the phone.</p>
+        <p>Runs <b>in the browser</b>, the video never leaves the phone.</p>
       </div>
       <div class="verify-vis">
         <div class="big">🤳</div>
@@ -256,9 +256,9 @@ footer { margin: 7mm 30mm 0; display: grid; grid-template-columns: 1.35fr 1fr; g
   <div class="fbox guard">
     <h3>🛡️ Responsible AI by design</h3>
     <ul>
-      <li>Ranking stays rule-based and explainable</li>
+      <li>Ranking follows fixed, explainable rules</li>
       <li>No gender, nationality, religion or looks as reasons</li>
-      <li>Data minimisation: only anonymised top 6 go to the LLM</li>
+      <li>AI picks: the LLM only sees 6 anonymised rooms</li>
       <li>Human in the loop: users send, moderators ban</li>
       <li>Honest limits shown: AI can be wrong, not legal advice</li>
       <li>Rate limits and caching protect the shared gateway</li>
@@ -266,7 +266,7 @@ footer { margin: 7mm 30mm 0; display: grid; grid-template-columns: 1.35fr 1fr; g
   </div>
   <div class="fbox tech">
     <h3 style="color:var(--ink)">⚙️ How it’s built</h3>
-    <b>Next.js 15 · React 19 · PostgreSQL (Prisma)</b> · Docker on a VPS · LLM: <b>CGU gateway (gpt-6-luna)</b>, JSON outputs · face check with face-api in the browser · bilingual (next-intl)
+    <b>Next.js 15 · React 19 · PostgreSQL (Prisma)</b> · Docker on a VPS · LLM: <b>CGU gateway (GPT 6 Luna)</b>, JSON outputs · face check in the browser · bilingual
     <div class="disclose">AI tools used: prototype code written with the help of Claude (Anthropic) via Claude Code; screenshots show live output of the CGU LLM gateway; demo listings and texts are invented. Reviewed by the team.</div>
   </div>
 </footer>
