@@ -29,8 +29,10 @@ export default async function Questions({ params, searchParams }: { params: Prom
   });
   if (!lobby) notFound();
   const mine = lobby.seats.find((s) => s.userId === user.id && (s.state === "reserved" || s.state === "locked"));
-  if (!mine) redirect(`/${locale}/lobbies/${id}`);
-  const editable = lobby.status === "open";
+  // after move-in, people applying for a reopened seat answer too (compared with the household)
+  const applicant = !mine && lobby.status === "moved_in" && !!(await db.lobbyQueue.findUnique({ where: { lobbyId_userId: { lobbyId: id, userId: user.id } } }));
+  if (!mine && !applicant) redirect(`/${locale}/lobbies/${id}`);
+  const editable = lobby.status === "open" || applicant;
   const total = ROUTINE_QUESTIONS.length;
   const answersOf = (uid: string) => (lobby.answers.find((a) => a.userId === uid)?.answers ?? {}) as RoutineAnswers;
   const a = answersOf(user.id);

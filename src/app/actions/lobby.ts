@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { getUser } from "@/lib/auth";
 import { paymentRequest } from "@/lib/risk-patterns";
-import { LOBBY_DAYS, SEAT_HOURS, freeSeat, joinBlock, note, postGender, reopen, roomsOf, tick, type Gender } from "@/lib/lobby";
+import { LOBBY_DAYS, NOTICE_DAYS, SEAT_HOURS, freeSeat, periodOf, joinBlock, note, postGender, reopen, roomsOf, tick, type Gender } from "@/lib/lobby";
 import { ROUTINE_QUESTIONS, type RoutineAnswers } from "@/lib/options";
 import { answered } from "@/lib/routines";
 import { AI_ENABLED, chatJson } from "@/lib/ai";
@@ -120,7 +120,7 @@ export async function leaveSeat(form: FormData) {
   if (!user) redirect(`/${locale}/login`);
   await db.$transaction(async (tx) => {
     const seat = await tx.lobbySeat.findFirst({ where: { lobbyId, userId: user.id }, include: { lobby: true } });
-    if (!seat || !["open", "contract"].includes(seat.lobby.status)) return;
+    if (!seat || !["open", "contract", "viewing"].includes(seat.lobby.status)) return;
     await note(tx, lobbyId, seat.state === "offered" ? "passed" : "left", { name: user.name, seat: seat.number });
     await reopen(tx, lobbyId);
     await freeSeat(tx, seat, false);
@@ -181,7 +181,8 @@ export async function saveAnswers(form: FormData) {
   const user = await getUser();
   if (!user) redirect(`/${locale}/login`);
   const seat = await db.lobbySeat.findFirst({ where: { lobbyId, userId: user.id, state: { in: ["reserved", "locked"] } }, include: { lobby: { select: { status: true } } } });
-  if (!seat || seat.lobby.status !== "open") back(locale, lobbyId);
+  const applicant = await db.lobbyQueue.findFirst({ where: { lobbyId, userId: user.id, lobby: { status: "moved_in" } } });
+  if (!(seat && seat.lobby.status === "open") && !applicant) back(locale, lobbyId);
   const old = await db.lobbyAnswer.findUnique({ where: { lobbyId_userId: { lobbyId, userId: user.id } } });
   const a: RoutineAnswers = { ...((old?.answers ?? {}) as RoutineAnswers) };
   for (const q of ROUTINE_QUESTIONS.filter((q) => q.page === page)) {
@@ -282,4 +283,183 @@ export async function signContract(form: FormData) {
     }
   });
   toContract(locale, lobbyId);
+}
+
+// ---------- Phase 4: group viewing, lease, household ----------
+
+async function memberIn(lobbyId: string, statuses: string[]) {
+  const user = await getUser();
+  if (!user) return null;
+  const seat = await db.lobbySeat.findFirst({ where: { lobbyId, userId: user.id, state: "locked" }, include: { lobby: true } });
+  return seat && statuses.includes(seat.lobby.status) ? { user, seat, lobby: seat.lobby } : null;
+}
+const toViewing = (locale: string, id: string, q = "") => redirect(`/${locale}/lobbies/${id}/viewing${q}`);
+const toHome = (locale: string, id: string, q = "") => redirect(`/${locale}/lobbies/${id}/home${q}`);
+
+/** Suggest a viewing time (Taiwan time). The one who suggests it can come. */
+export async function proposeSlot(form: FormData) {
+  const locale = loc(form);
+  const lobbyId = String(form.get("lobbyId"));
+  const m = await memberIn(lobbyId, ["viewing"]);
+  if (!m || m.lobby.viewingAt) toViewing(locale, lobbyId);
+  const date = String(form.get("date") ?? ""), time = String(form.get("time") ?? "");
+  const startsAt = new Date(`${date}T${time}:00+08:00`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time) || isNaN(+startsAt) || startsAt < new Date() || startsAt.getTime() - Date.now() > 60 * 864e5)
+    toViewing(locale, lobbyId, "?e=slot");
+  if ((await db.lobbySlot.count({ where: { lobbyId } })) >= 8) toViewing(locale, lobbyId, "?e=slots");
+  await db.lobbySlot.create({ data: { lobbyId, startsAt, votes: [m!.user.id], createdBy: m!.user.id } });
+  toViewing(locale, lobbyId);
+}
+
+/** "I can come" / "I can't" for a suggested time. */
+export async function voteSlot(form: FormData) {
+  const locale = loc(form);
+  const lobbyId = String(form.get("lobbyId"));
+  const m = await memberIn(lobbyId, ["viewing"]);
+  if (!m || m.lobby.viewingAt) toViewing(locale, lobbyId);
+  const slot = await db.lobbySlot.findFirst({ where: { id: String(form.get("slotId")), lobbyId } });
+  if (slot) {
+    const votes = slot.votes.includes(m!.user.id) ? slot.votes.filter((v) => v !== m!.user.id) : [...slot.votes, m!.user.id];
+    await db.lobbySlot.update({ where: { id: slot.id }, data: { votes } });
+  }
+  toViewing(locale, lobbyId);
+}
+
+/** The host asked the landlord and the landlord said yes: this is the viewing time. */
+export async function confirmSlot(form: FormData) {
+  const locale = loc(form);
+  const lobbyId = String(form.get("lobbyId"));
+  const m = await memberIn(lobbyId, ["viewing"]);
+  if (!m || m.lobby.hostId !== m.user.id || m.lobby.viewingAt) toViewing(locale, lobbyId);
+  const slot = await db.lobbySlot.findFirst({ where: { id: String(form.get("slotId")), lobbyId } });
+  if (!slot) toViewing(locale, lobbyId);
+  await db.$transaction(async (tx) => {
+    await tx.lobbyRoom.update({ where: { id: lobbyId }, data: { viewingAt: slot!.startsAt } });
+    await note(tx, lobbyId, "viewingSet", { when: slot!.startsAt.toISOString() });
+  });
+  toViewing(locale, lobbyId);
+}
+
+/** After the viewing: still in. Everyone in → lease with the landlord (off Flatmate). */
+export async function stillIn(form: FormData) {
+  const locale = loc(form);
+  const lobbyId = String(form.get("lobbyId"));
+  const m = await memberIn(lobbyId, ["viewing"]);
+  if (!m || !m.lobby.viewingAt || m.lobby.viewingAt > new Date() || m.seat.finalAt) toViewing(locale, lobbyId);
+  await db.$transaction(async (tx) => {
+    await tx.lobbySeat.update({ where: { id: m!.seat.id }, data: { finalAt: new Date() } });
+    await note(tx, lobbyId, "stillIn", { name: m!.user.name });
+    if (!(await tx.lobbySeat.count({ where: { lobbyId, finalAt: null } }))) {
+      await tx.lobbyRoom.update({ where: { id: lobbyId }, data: { status: "leasing" } });
+      await note(tx, lobbyId, "allIn");
+    }
+  });
+  toViewing(locale, lobbyId);
+}
+
+/** The lease is signed with the landlord and the group moved in. */
+export async function movedIn(form: FormData) {
+  const locale = loc(form);
+  const lobbyId = String(form.get("lobbyId"));
+  const m = await memberIn(lobbyId, ["leasing"]);
+  if (!m) toViewing(locale, lobbyId);
+  const day = new Date(`${String(form.get("date") ?? "")}T00:00:00+08:00`);
+  if (isNaN(+day) || Math.abs(day.getTime() - Date.now()) > 90 * 864e5) toViewing(locale, lobbyId, "?e=date");
+  await db.$transaction(async (tx) => {
+    await tx.lobbyRoom.update({ where: { id: lobbyId }, data: { status: "moved_in", movedInAt: day } });
+    await tx.lobbyQueue.deleteMany({ where: { lobbyId } }); // the old queue was for the lobby, not the household
+    await note(tx, lobbyId, "movedIn");
+  });
+  toHome(locale, lobbyId);
+}
+
+/** 1 month's notice. The seat reopens; the leaver pays their share until it's taken or the notice ends. */
+export async function giveNotice(form: FormData) {
+  const locale = loc(form);
+  const lobbyId = String(form.get("lobbyId"));
+  const m = await memberIn(lobbyId, ["moved_in"]);
+  if (!m || m.seat.noticeAt) toHome(locale, lobbyId);
+  if (form.get("confirm") !== "yes") toHome(locale, lobbyId, "?confirm=notice");
+  const now = new Date();
+  const leaveOn = new Date(now.getTime() + NOTICE_DAYS * 864e5);
+  await db.$transaction(async (tx) => {
+    await tx.lobbySeat.update({ where: { id: m!.seat.id }, data: { noticeAt: now, leaveOn } });
+    await note(tx, lobbyId, "notice", { name: m!.user.name, seat: m!.seat.number, date: leaveOn.toISOString() });
+  });
+  toHome(locale, lobbyId);
+}
+
+/** A member accepts someone from the queue for the reopened seat. */
+export async function acceptApplicant(form: FormData) {
+  const locale = loc(form);
+  const lobbyId = String(form.get("lobbyId"));
+  const m = await memberIn(lobbyId, ["moved_in"]);
+  if (!m || m.seat.noticeAt) toHome(locale, lobbyId);
+  const q = await db.lobbyQueue.findUnique({ where: { lobbyId_userId: { lobbyId, userId: String(form.get("userId")) } } });
+  if (q && !q.accepts.includes(m!.user.id)) {
+    await db.lobbyQueue.update({ where: { lobbyId_userId: { lobbyId, userId: q.userId } }, data: { accepts: [...q.accepts, m!.user.id] } });
+  }
+  toHome(locale, lobbyId);
+}
+
+/** Accepted by everyone staying: sign the same agreement and take the seat. The leaver stops paying from now. */
+export async function takeOverSeat(form: FormData) {
+  const locale = loc(form);
+  const lobbyId = String(form.get("lobbyId"));
+  const user = await getUser();
+  if (!user) redirect(`/${locale}/login`);
+  await db.$transaction(async (tx) => {
+    const lobby = await tx.lobbyRoom.findUnique({ where: { id: lobbyId }, include: { seats: { include: { user: { select: { name: true } } } } } });
+    const q = await tx.lobbyQueue.findUnique({ where: { lobbyId_userId: { lobbyId, userId: user.id } } });
+    const mine = await tx.lobbyAnswer.findUnique({ where: { lobbyId_userId: { lobbyId, userId: user.id } } });
+    if (!lobby || lobby.status !== "moved_in" || !q || !mine?.doneAt) return;
+    const staying = lobby.seats.filter((s) => s.userId && !s.leaveOn);
+    if (!staying.every((s) => q.accepts.includes(s.userId!))) return;
+    const seat = lobby.seats.find((s) => !s.userId) ?? lobby.seats.filter((s) => s.leaveOn).sort((a, b) => +a.leaveOn! - +b.leaveOn!)[0];
+    if (!seat) return;
+    if (seat.userId) {
+      await tx.lobbyAnswer.deleteMany({ where: { lobbyId, userId: seat.userId } });
+      await note(tx, lobbyId, "handover", { name: seat.user?.name ?? "", seat: seat.number });
+    }
+    const now = new Date();
+    await tx.lobbySeat.update({ where: { id: seat.id }, data: { userId: user.id, state: "locked", joinedAt: now, lockedAt: now, signedAt: now, finalAt: now, noticeAt: null, leaveOn: null, deadline: null } });
+    await tx.lobbyQueue.delete({ where: { lobbyId_userId: { lobbyId, userId: user.id } } });
+    await note(tx, lobbyId, "newcomer", { name: user.name, seat: seat.number });
+  });
+  toHome(locale, lobbyId);
+}
+
+/** Monthly 10-minute check-in. Private; the group sees counts and, with the AI gateway, suggested changes. */
+export async function submitCheckin(form: FormData) {
+  const locale = loc(form);
+  const lobbyId = String(form.get("lobbyId"));
+  const m = await memberIn(lobbyId, ["moved_in"]);
+  if (!m) toHome(locale, lobbyId);
+  const quiet = String(form.get("quiet")), rota = String(form.get("rota"));
+  if (!["yes", "mostly", "no"].includes(quiet) || !["yes", "no"].includes(rota)) toHome(locale, lobbyId, "?checkin=1&e=missing");
+  const change = String(form.get("change") ?? "").trim().slice(0, 500);
+  const period = periodOf();
+  await db.lobbyCheckin.upsert({
+    where: { lobbyId_userId_period: { lobbyId, userId: m!.user.id, period } },
+    create: { lobbyId, userId: m!.user.id, period, answers: { quiet, rota, change } },
+    update: { answers: { quiet, rota, change } },
+  });
+  const members = await db.lobbySeat.findMany({ where: { lobbyId, userId: { not: null } }, select: { userId: true } });
+  const done = await db.lobbyCheckin.findMany({ where: { lobbyId, period } });
+  if (members.every((s) => done.some((c) => c.userId === s.userId)) && done.length === members.length) {
+    const a = done.map((c) => c.answers as { quiet: string; rota: string; change?: string });
+    await db.$transaction(async (tx) => note(tx, lobbyId, "checkinDone", { n: a.length, quietNo: a.filter((x) => x.quiet === "no").length, rotaNo: a.filter((x) => x.rota === "no").length }));
+    const wishes = a.map((x) => x.change).filter(Boolean);
+    if (wishes.length && AI_ENABLED) {
+      const r = await chatJson<{ en?: string; zh?: string }>(
+        "You moderate a flatshare household in Taiwan. From these anonymous monthly check-in notes, suggest at most two small, concrete changes " +
+          "to their house agreement. Never quote anyone or reveal who said what; neutral and kind; no money through the platform. " +
+          'Answer as JSON: {"en": "<suggestion in English>", "zh": "<the same in Traditional Chinese (Taiwan)>"}',
+        JSON.stringify({ notes: wishes }),
+        { timeoutMs: 45_000 },
+      );
+      if (r?.en && r?.zh) await db.$transaction(async (tx) => note(tx, lobbyId, "checkinAi", { en: r.en!.slice(0, 400), zh: r.zh!.slice(0, 300) }));
+    }
+  }
+  toHome(locale, lobbyId);
 }

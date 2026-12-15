@@ -6,7 +6,7 @@ import { getUser } from "@/lib/auth";
 import { PUBLIC_URL } from "@/lib/config";
 import { areaName } from "@/lib/zh-terms";
 import { LOBBY_DAYS, OFFER_HOURS, SEAT_HOURS, daysLeft, hoursLeft, joinBlock, roomsOf, tick } from "@/lib/lobby";
-import { acceptOffer, joinQueue, leaveQueue, leaveSeat, lockSeat, takeSeat } from "@/app/actions/lobby";
+import { acceptOffer, joinQueue, leaveQueue, leaveSeat, lockSeat, takeOverSeat, takeSeat } from "@/app/actions/lobby";
 import Avatar from "@/components/Avatar";
 import { isMaster } from "@/components/explore/WholeFlatCard";
 import { FlatStrip } from "@/components/lobby/FlatStrip";
@@ -15,7 +15,7 @@ import { Stepper } from "@/components/lobby/Stepper";
 import { InviteButton } from "@/components/lobby/InviteButton";
 import { LobbyChatBox } from "@/components/lobby/LobbyChatBox";
 import { LobbyError } from "@/components/lobby/LobbyError";
-import { CheckIcon, ClockIcon, HomeIcon, LockIcon, PenIcon, PlusIcon, ShareIcon, ShieldIcon, UsersIcon } from "@/components/lobby/icons";
+import { CalIcon, CheckIcon, ClockIcon, DoorIcon, HomeIcon, LockIcon, PenIcon, PlusIcon, ShareIcon, ShieldIcon, UsersIcon } from "@/components/lobby/icons";
 
 export const metadata = { robots: { index: false } };
 
@@ -54,6 +54,7 @@ export default async function LobbyPage({ params, searchParams }: { params: Prom
   const rooms = roomsOf(flat);
   const twoRooms = rooms.filter((r) => r.seats > 1).length;
   const roomName = (r: number) => (r === 1 && rooms[0] && isMaster(rooms[0]) ? t("masterBedroom") : t("bedroomN", { n: r }));
+  const reopens = lobby.seats.some((s) => !s.userId || s.leaveOn);
   const nf = (x: number) => x.toLocaleString(locale === "en" ? "en-US" : "zh-TW");
   const share = flat.rentMin != null ? nf(Math.round(flat.rentMin / n)) : "?";
   const area = areaName(flat.districtRaw, locale) ?? flat.city ?? "";
@@ -85,7 +86,8 @@ export default async function LobbyPage({ params, searchParams }: { params: Prom
     }
     const you = s.userId === user?.id, host = s.userId === lobby.hostId;
     const chip =
-      s.state === "locked" ? <span className="chip bg-teal-100 text-teal-800"><LockIcon />{t("locked")}</span>
+      s.leaveOn ? <span className="chip bg-amber-50 text-amber-800"><DoorIcon size={12} />{t("leavingShort", { date: s.leaveOn.toLocaleDateString(locale === "en" ? "en-GB" : "zh-TW", { day: "numeric", month: "short" }) })}</span>
+      : s.state === "locked" ? <span className="chip bg-teal-100 text-teal-800"><LockIcon />{t("locked")}</span>
       : s.state === "offered" ? <span className="chip bg-amber-50 text-amber-800"><ClockIcon />{compact ? t("hLeft", { h: H(s.deadline) }) : t("offeredLeft", { h: H(s.deadline) })}</span>
       : <span className="chip bg-amber-50 text-amber-800"><ClockIcon />{compact ? t("hLeft", { h: H(s.deadline) }) : t("reservedLeft", { h: H(s.deadline) })}</span>;
     return (
@@ -129,11 +131,11 @@ export default async function LobbyPage({ params, searchParams }: { params: Prom
     <div className="card p-4">
       <div className="flex items-center justify-between gap-2">
         <div className="text-xs font-semibold uppercase tracking-wide text-stone-500">{t("queueTitle", { n: lobby.queue.length })}</div>
-        {lobby.status === "open" && !mine && (
+        {(lobby.status === "open" || (lobby.status === "moved_in" && reopens)) && !mine && (
           inQueue >= 0 ? (
             <form action={leaveQueue}><Hidden /><button className="btn min-h-9 px-3 py-1.5 text-sm">{t("leaveQueue")}</button></form>
           ) : (
-            <form action={joinQueue}><Hidden /><button className="btn min-h-9 px-3 py-1.5 text-sm">{t("joinQueue")}</button></form>
+            <form action={joinQueue}><Hidden /><button className="btn min-h-9 px-3 py-1.5 text-sm">{lobby.status === "moved_in" ? t("applySeat") : t("joinQueue")}</button></form>
           )
         )}
       </div>
@@ -155,6 +157,10 @@ export default async function LobbyPage({ params, searchParams }: { params: Prom
 
   const openSeat = lobby.seats.find((s) => s.state === "open");
   const answeredAll = !!lobby.answers[0]?.doneAt;
+  const applying = lobby.status === "moved_in" && !mine ? lobby.queue.find((q) => q.userId === user?.id) ?? null : null;
+  const stayingIds = lobby.seats.filter((s) => s.userId && !s.leaveOn).map((s) => s.userId!);
+  const applyAnswered = answeredAll;
+  const applyAccepted = !!applying && stayingIds.every((u) => applying.accepts.includes(u));
   const agreedTopics = lobby.topics.filter((x) => x.agreedAt).length;
   const signed = lobby.seats.filter((s) => s.signedAt).length;
   const yourSeat =
@@ -162,18 +168,30 @@ export default async function LobbyPage({ params, searchParams }: { params: Prom
       <div className="card p-4 text-sm"><strong>{t("closedTitle")}</strong> <span className="text-stone-600">{t(`closed_${lobby.closedReason ?? "expired"}`)}</span></div>
     ) : mine?.state === "locked" && lobby.status !== "open" ? (
       <div className="card border-teal-200 bg-teal-50 p-4">
-        <div className="flex items-start gap-2.5"><span className="flex-none text-teal-700"><PenIcon size={22} /></span><div>
-          <div className="font-semibold">{lobby.status === "contract" ? t("contractTitle") : t("allSignedTitle")}</div>
+        <div className="flex items-start gap-2.5"><span className="flex-none text-teal-700">{lobby.status === "contract" ? <PenIcon size={22} /> : lobby.status === "moved_in" ? <HomeIcon size={22} /> : <CalIcon size={22} />}</span><div>
+          <div className="font-semibold">{t(`stage_${lobby.status}`)}</div>
           <p className="mt-0.5 text-[13px] text-teal-900">
-            {lobby.status === "contract" ? t("contractText", { k: agreedTopics, n: lobby.topics.length, s: signed, m: n }) : t("allSignedText")}
+            {lobby.status === "contract" ? t("contractText", { k: agreedTopics, n: lobby.topics.length, s: signed, m: n }) : t(`stageText_${lobby.status}`)}
           </p>
           <div className="mt-2.5 flex flex-wrap items-center gap-2">
-            <Link href={`/lobbies/${lobby.id}/contract`} className="btn-primary min-h-11 gap-1.5"><PenIcon size={16} />{t("openContract")}</Link>
+            <Link href={`/lobbies/${lobby.id}/${lobby.status === "contract" ? "contract" : lobby.status === "moved_in" ? "home" : "viewing"}`} className="btn-primary min-h-11 gap-1.5">{t(`stageOpen_${lobby.status}`)}</Link>
             {lobby.status === "contract" && (
               <form action={leaveSeat} className="flex flex-wrap items-center gap-2"><Hidden /><button className="btn min-h-11 bg-white">{t("unlock")}</button><span className="text-xs text-teal-900">{t("unlockContract")}</span></form>
             )}
           </div>
         </div></div>
+      </div>
+    ) : applying ? (
+      <div className="card border-teal-200 p-4">
+        <div className="font-semibold">{t("applyTitle")}</div>
+        <ol className="mt-1.5 flex list-decimal flex-col gap-1 pl-[18px] text-[13px] text-stone-700">
+          <li className={applyAnswered ? "text-teal-700" : ""}>{t("apply1")} {!applyAnswered && <Link href={`/lobbies/${lobby.id}/questions`} className="font-semibold text-teal-700">{t("answerButton")} ›</Link>}</li>
+          <li className={applyAccepted ? "text-teal-700" : ""}>{t("apply2", { k: applying.accepts.filter((u) => stayingIds.includes(u)).length, n: stayingIds.length })}</li>
+          <li>{t("apply3")} <Link href={`/lobbies/${lobby.id}/contract`} className="font-semibold text-teal-700">{t("readAgreement")} ›</Link></li>
+        </ol>
+        {applyAnswered && applyAccepted && (
+          <form action={takeOverSeat} className="mt-2.5"><Hidden /><button className="btn-primary min-h-11 gap-1.5"><PenIcon size={16} />{t("signTakeSeat")}</button></form>
+        )}
       </div>
     ) : mine?.state === "locked" ? (
       <div className="card border-teal-200 p-4">

@@ -36,8 +36,11 @@ export default async function Contract({ params, searchParams }: { params: Promi
     },
   });
   if (!lobby) notFound();
-  const me = lobby.seats.find((s) => s.userId === user.id && s.state === "locked");
-  if (!me || !["contract", "viewing", "leasing", "moved_in"].includes(lobby.status) || !lobby.topics.length) redirect(`/${locale}/lobbies/${id}`);
+  const seated = lobby.seats.find((s) => s.userId === user.id && s.state === "locked");
+  // after move-in, people applying for a reopened seat may read the agreement they'd sign
+  const applicant = !seated && lobby.status === "moved_in" && !!(await db.lobbyQueue.findUnique({ where: { lobbyId_userId: { lobbyId: id, userId: user.id } } }));
+  if ((!seated && !applicant) || !["contract", "viewing", "leasing", "moved_in"].includes(lobby.status) || !lobby.topics.length) redirect(`/${locale}/lobbies/${id}`);
+  const me = seated ?? { signedAt: null as Date | null };
 
   const n = lobby.seats.length;
   const open = lobby.topics.filter((x) => !x.agreedAt);
@@ -131,7 +134,7 @@ export default async function Contract({ params, searchParams }: { params: Promi
     </div>
   );
   const social = <p className="mt-2 text-xs text-stone-500">{t("social", { n })}</p>;
-  const chat = (
+  const chat = applicant ? null : (
     <LobbyChatBox lobbyId={id} messages={lobby.messages} userId={user.id} locale={locale} canWrite title={t("chatModerated")} />
   );
 
@@ -143,7 +146,7 @@ export default async function Contract({ params, searchParams }: { params: Promi
         {e && ["ai", "aiLimit"].includes(e) && <p className="card mt-4 border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">{t(`e_${e}`)}</p>}
         {!signing && (
           <div className="card mt-4 border-teal-200 bg-teal-50 p-4 text-sm text-teal-900">
-            <strong>{t("allSignedTitle")}</strong> {t("allSignedText")} <Link href={`/lobbies/${id}`} className="font-semibold text-teal-700">{t("backToLobby")} ›</Link>
+            <strong>{t("allSignedTitle")}</strong> {t("allSignedText")} <Link href={`/lobbies/${id}/${lobby.status === "moved_in" ? "home" : "viewing"}`} className="font-semibold text-teal-700">{t(lobby.status === "moved_in" ? "stageOpen_moved_in" : "stageOpen_viewing")} ›</Link>
           </div>
         )}
         <h1 className="mt-4 hidden text-2xl font-bold md:block">{t("stepContract")}</h1>

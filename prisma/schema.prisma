@@ -60,16 +60,17 @@ model User {
   notifyEmail      Boolean   @default(true)
   createdAt        DateTime  @default(now())
 
-  sessions  Session[]
-  pushSubs  PushSubscription[]
-  blocking  Block[]            @relation("blocker")
-  blockedBy Block[]            @relation("blocked")
-  aiRecs    AiRecommendation[]
-  lobbiesHosted LobbyRoom[]  @relation("lobbyHost")
+  sessions      Session[]
+  pushSubs      PushSubscription[]
+  blocking      Block[]            @relation("blocker")
+  blockedBy     Block[]            @relation("blocked")
+  aiRecs        AiRecommendation[]
+  lobbiesHosted LobbyRoom[]        @relation("lobbyHost")
   lobbySeats    LobbySeat[]
   lobbyQueue    LobbyQueue[]
   lobbyMessages LobbyMessage[]
   lobbyAnswers  LobbyAnswer[]
+  lobbyCheckins LobbyCheckin[]
 
   profile       Profile?
   listings      Listing[]
@@ -287,11 +288,11 @@ model AiRecommendation {
 // Filled once a day by scripts/explorer; users only ever read from here, they never trigger a fetch.
 // No exact address is stored; the public position is the district centre.
 model ExternalListing {
-  id             String   @id @default(cuid())
-  poolId         String   @unique // stable id from the explorer (hash of the source URL)
+  id             String      @id @default(cuid())
+  poolId         String      @unique // stable id from the explorer (hash of the source URL)
   source         String // "ptt"
   sourceBoard    String?
-  sourceUrl      String   @unique
+  sourceUrl      String      @unique
   sourceAuthor   String?
   postedAt       String? // as shown by the source
   title          String
@@ -308,7 +309,7 @@ model ExternalListing {
   rentMin        Int?
   rentMax        Int?
   depositMonths  Int?
-  sizePing       Decimal? @db.Decimal(5, 1)
+  sizePing       Decimal?    @db.Decimal(5, 1)
   bedrooms       Int? // layout of the whole apartment ("3房2廳1衛"), checked against the post
   livingRooms    Int?
   bathrooms      Int?
@@ -334,10 +335,10 @@ model ExternalListing {
   checkIssues    String[]
   checkWarnings  String[]
   duplicates     Json? // other URLs of the same room (fuse step)
-  gone           Boolean  @default(false) // post deleted at the source
+  gone           Boolean     @default(false) // post deleted at the source
   fetchedAt      DateTime
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
   lobbies        LobbyRoom[]
 
   @@index([district, rentMin])
@@ -384,11 +385,15 @@ model LobbyRoom {
   createdAt    DateTime        @default(now())
   updatedAt    DateTime        @updatedAt
 
-  seats    LobbySeat[]
-  queue    LobbyQueue[]
-  messages LobbyMessage[]
-  answers  LobbyAnswer[]
-  topics   LobbyTopic[]
+  seats     LobbySeat[]
+  queue     LobbyQueue[]
+  messages  LobbyMessage[]
+  answers   LobbyAnswer[]
+  topics    LobbyTopic[]
+  slots     LobbySlot[]
+  checkins  LobbyCheckin[]
+  viewingAt DateTime? // the viewing time the landlord confirmed
+  movedInAt DateTime? // the group signed the lease (off Flatmate) and moved in
 
   @@index([flatId, status])
   @@index([status, expiresAt])
@@ -407,12 +412,16 @@ model LobbySeat {
   joinedAt DateTime?
   lockedAt DateTime?
   signedAt DateTime? // signed the team contract (cleared when the contract changes)
+  finalAt  DateTime? // "still in" after the group viewing
+  noticeAt DateTime? // gave 1 month's notice after moving in
+  leaveOn  DateTime? // end of the notice; the leaver pays their share until then or until the seat is taken
 
   @@unique([lobbyId, number])
   @@index([userId])
 }
 
 model LobbyQueue {
+  accepts   String[] // after move-in: members who accepted this person for the reopened seat
   lobbyId   String
   lobby     LobbyRoom @relation(fields: [lobbyId], references: [id], onDelete: Cascade)
   userId    String
@@ -465,4 +474,30 @@ model LobbyTopic {
   agreedAt DateTime?
 
   @@unique([lobbyId, key])
+}
+
+// Group viewing: times the members suggest and vote on; the host confirms the one the landlord accepted.
+model LobbySlot {
+  id        String    @id @default(cuid())
+  lobbyId   String
+  lobby     LobbyRoom @relation(fields: [lobbyId], references: [id], onDelete: Cascade)
+  startsAt  DateTime
+  votes     String[] // user ids who can come
+  createdBy String
+  createdAt DateTime  @default(now())
+
+  @@index([lobbyId, startsAt])
+}
+
+// Monthly 10-minute check-in after move-in. Private: the group sees counts and the AI's suggestions only.
+model LobbyCheckin {
+  lobbyId   String
+  lobby     LobbyRoom @relation(fields: [lobbyId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  period    String // "2027-03"
+  answers   Json // { quiet: yes|mostly|no, rota: yes|no, change?: string }
+  createdAt DateTime  @default(now())
+
+  @@id([lobbyId, userId, period])
 }

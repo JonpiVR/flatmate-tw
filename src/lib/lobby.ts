@@ -15,6 +15,8 @@ import type { RoutineAnswers } from "./options";
 // There is no background job for the timers: tick() applies them whenever someone opens or acts on a lobby.
 
 export const SEAT_HOURS = 48;
+export const FINAL_HOURS = 24; // after the group viewing: confirm "still in"
+export const NOTICE_DAYS = 30; // 1 month's notice after moving in
 export const OFFER_HOURS = 24;
 export const LOBBY_DAYS = 14;
 const H = 3600e3;
@@ -40,7 +42,8 @@ export type JoinBlock = "login" | "consent" | "edu" | "gender" | "genderUnset" |
 export async function joinBlock(user: User | null, lobby: { id: string; gender: string; status: string }): Promise<JoinBlock> {
   if (!user) return "login";
   if (!user.consentAt) return "consent";
-  if (lobby.status !== "open") return "closed";
+  // after move-in only the queue is open (applying for a seat someone gave notice on)
+  if (lobby.status !== "open" && lobby.status !== "moved_in") return "closed";
   if (!user.verifiedEduEmail) return "edu";
   if (lobby.gender !== "mixed") {
     const p = await db.profile.findUnique({ where: { userId: user.id }, select: { gender: true } });
@@ -102,9 +105,35 @@ export async function tick(lobbyId: string) {
       await tx.lobbyRoom.update({ where: { id: lobbyId }, data: { status: "closed", closedReason: reason } });
       await note(tx, lobbyId, `closed_${reason}`);
     };
-    if (lobby.flat.gone && ["open", "contract"].includes(lobby.status)) return close("post_gone");
+    if (lobby.flat.gone && ["open", "contract", "viewing"].includes(lobby.status)) return close("post_gone");
     const allLocked = lobby.seats.every((s) => s.state === "locked");
     if (lobby.status === "open" && !allLocked && lobby.expiresAt < now) return close("expired");
+    if (lobby.status === "viewing" && lobby.viewingAt) {
+      // after the viewing everyone has FINAL_HOURS to say "still in"; whoever doesn't steps back
+      const end = new Date(lobby.viewingAt.getTime() + FINAL_HOURS * H);
+      if (end < now) {
+        const out = lobby.seats.filter((s) => s.userId && !s.finalAt);
+        if (out.length) {
+          await reopen(tx, lobbyId, now);
+          for (const s of out) {
+            await note(tx, lobbyId, "finalLapsed", { name: s.user?.name ?? "", seat: s.number });
+            await freeSeat(tx, s, false, now);
+          }
+        }
+      }
+      return;
+    }
+    if (lobby.status === "moved_in") {
+      // a notice ran out without anyone taking the seat: the leaver is out, the seat stays open for the queue
+      for (const s of lobby.seats) {
+        if (s.userId && s.leaveOn && s.leaveOn < now) {
+          await note(tx, lobbyId, "noticeEnded", { name: s.user?.name ?? "", seat: s.number });
+          await tx.lobbySeat.update({ where: { id: s.id }, data: { userId: null, state: "open", noticeAt: null, leaveOn: null, signedAt: null, finalAt: null, lockedAt: null } });
+          await tx.lobbyAnswer.deleteMany({ where: { lobbyId, userId: s.userId } });
+        }
+      }
+      return;
+    }
     if (lobby.status !== "open") return;
 
     for (const s of lobby.seats) {
@@ -146,12 +175,13 @@ async function draftContract(tx: Tx, lobbyId: string) {
 /** Someone left during the team contract: the seat reopens, the draft and signatures are dropped. */
 export async function reopen(tx: Tx, lobbyId: string, now = new Date()) {
   const lobby = await tx.lobbyRoom.findUnique({ where: { id: lobbyId } });
-  if (!lobby || lobby.status !== "contract") return;
+  if (!lobby || !["contract", "viewing"].includes(lobby.status)) return;
   await tx.lobbyTopic.deleteMany({ where: { lobbyId } });
-  await tx.lobbySeat.updateMany({ where: { lobbyId }, data: { signedAt: null } });
+  await tx.lobbySlot.deleteMany({ where: { lobbyId } });
+  await tx.lobbySeat.updateMany({ where: { lobbyId }, data: { signedAt: null, finalAt: null } });
   // the queue needs time to fill the seat: at least an offer + a reservation
   const minEnd = new Date(now.getTime() + (OFFER_HOURS + SEAT_HOURS) * H);
-  await tx.lobbyRoom.update({ where: { id: lobbyId }, data: { status: "open", expiresAt: lobby.expiresAt > minEnd ? lobby.expiresAt : minEnd } });
+  await tx.lobbyRoom.update({ where: { id: lobbyId }, data: { status: "open", viewingAt: null, expiresAt: lobby.expiresAt > minEnd ? lobby.expiresAt : minEnd } });
   await note(tx, lobbyId, "reopened");
 }
 
@@ -159,7 +189,13 @@ export async function reopen(tx: Tx, lobbyId: string, now = new Date()) {
 export async function openLobbiesFor(flatIds: string[]) {
   if (!flatIds.length) return new Map<string, { id: string; taken: number; seats: number; members: { name: string; avatarUrl: string | null }[] }>();
   const rows = await db.lobbyRoom.findMany({
-    where: { flatId: { in: flatIds }, status: "open", expiresAt: { gt: new Date() } },
+    where: {
+      flatId: { in: flatIds },
+      OR: [
+        { status: "open", expiresAt: { gt: new Date() } },
+        { status: "moved_in", seats: { some: { OR: [{ userId: null }, { leaveOn: { not: null } }] } } },
+      ],
+    },
     include: { seats: { include: { user: { select: { name: true, avatarUrl: true } } }, orderBy: { number: "asc" } } },
   });
   return new Map(
@@ -167,7 +203,7 @@ export async function openLobbiesFor(flatIds: string[]) {
       l.flatId,
       {
         id: l.id,
-        taken: l.seats.filter((s) => s.userId).length,
+        taken: l.seats.filter((s) => s.userId && !s.leaveOn).length,
         seats: l.seats.length,
         members: l.seats.flatMap((s) => (s.user ? [s.user] : [])),
       },
@@ -177,3 +213,14 @@ export async function openLobbiesFor(flatIds: string[]) {
 
 export const hoursLeft = (d: Date | null, now = Date.now()) => (d ? Math.max(0, Math.ceil((d.getTime() - now) / H)) : 0);
 export const daysLeft = (d: Date, now = Date.now()) => Math.max(0, Math.ceil((d.getTime() - now) / (24 * H)));
+
+/** "2027-03": the monthly check-in period. */
+export const periodOf = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+/** First day of next month: when this month's check-in is due. */
+export const checkinDue = (d = new Date()) => new Date(d.getFullYear(), d.getMonth() + 1, 1);
+/** Weekly cleaning rota: the area for seat index i this week. */
+export const ROTA_AREAS = ["kitchen", "bathroom", "living"] as const;
+export function rotaArea(i: number, d = new Date()) {
+  const week = Math.floor(d.getTime() / (7 * 864e5));
+  return ROTA_AREAS[(week + i) % ROTA_AREAS.length];
+}
