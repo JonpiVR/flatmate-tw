@@ -35,6 +35,13 @@ export class Navigator {
     this.save();
   }
 
+  /** Undo a claim made with mark(…, {status: "reading"}) when reading the post failed. */
+  release(url, textHash) {
+    delete this.ledger.posts[url];
+    if (textHash && this.ledger.hashes[textHash] === url) delete this.ledger.hashes[textHash];
+    this.save();
+  }
+
   /**
    * Walks a board's index pages from newest to older and yields post links not read before.
    * Titles starting with 徵 (someone looking for a room) or announcements are skipped.

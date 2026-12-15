@@ -26,6 +26,14 @@ Each post is read until it is complete and double-checked, at most `MAX_CALLS` (
 Reposts (same text) are skipped before any AI call. Without an AI key the template reader runs once, as before.
 Test without a key or network: `node scripts/explorer/test-loop.mjs` (scripted fake model, 12 cases).
 
+## Several posts at once
+The AI reading loops of up to `EXPLORER_CONCURRENCY` posts (default 3) run at the same time: while one post is being read,
+the next ones are fetched. Requests to PTT and imgur still wait in one line, 6–10 s apart, so PTT sees the same pace as before.
+A post's text is claimed when it is fetched (ledger status `reading`), so a repost fetched meanwhile is skipped; the duplicate
+check and the save run one at a time, so two loops finishing together can't save the same room twice.
+8 posts: ~8 min → ~4 min. More than 3 hardly helps, because then the 6–10 s pace is the limit.
+Test: `node scripts/explorer/test-pool.mjs`.
+
 ## Apartment layout
 `layout.mjs` reads the layout of the whole apartment (`格局：3房2廳1衛`, `三房兩廳一衛`, `３房２廳２衛浴`) into
 `bedrooms`, `livingRooms`, `bathrooms` on ExternalListing. 房 only counts when 廳 or 衛 follows it (or on a 格局 line),
@@ -35,7 +43,7 @@ It reads only our stored copy of each post; PTT is not contacted. On the server:
 `docker exec flatmate-explorer node scripts/explorer/backfill-layout.mjs --write`
 
 ## Rules we keep
-- One request at a time, 6–10 s apart, back off on 429/503, stop on 403. No logins, no getting around blocks (Dcard is out: Cloudflare challenge). 591 only after a terms check.
+- One request at a time, 6–10 s apart (also with several posts read at once), back off on 429/503, stop on 403. No logins, no getting around blocks (Dcard is out: Cloudflare challenge). 591 only after a terms check.
 - PTT robots.txt: `search=yes, ai-train=no, use=reference`. We never train on posts.
 - `pool.json` holds exact addresses and phone numbers: it stays local. Anything shown publicly uses approximate location only (see `src/lib/geo.ts`).
 - Lifestyle fields (sleep, cleanliness, guests, noise, flatmates) are almost always `unknown` here. That is the input for the probe step, which needs the user's approval for every message.

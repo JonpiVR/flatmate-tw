@@ -10,7 +10,8 @@
 //   translator – English title + summary (AI key only)
 //   fuse       – same room already saved (>= 90% same text, facts agree)? keep one
 // and saves each room as soon as it is checked, so the page fills while the user watches.
-// Polite by design: one job at a time, 6–10 s between requests (lib.mjs), at most MAX_POSTS posts per search,
+// Polite by design: one job at a time, 6–10 s between requests (lib.mjs, also while EXPLORER_CONCURRENCY (3) posts
+// are read by the AI at once), at most MAX_POSTS posts per search,
 // and the same area is not searched again within 24 h (the website answers from what we saved).
 import { join } from "node:path";
 import { PrismaClient } from "@prisma/client";
@@ -20,13 +21,14 @@ import { readPostFully } from "./loop.mjs";
 import { translate } from "./translate.mjs";
 import { findPhotos } from "./photos.mjs";
 import { similarity, factsConflict } from "./fuse.mjs";
-import { normalize, AI_ENABLED, hash } from "./lib.mjs";
+import { normalize, AI_ENABLED, hash, taskPool, serial } from "./lib.mjs";
 import { toRow } from "./save.mjs";
 
 try { process.loadEnvFile?.(); } catch {}
 
 const BOARDS = (process.env.EXPLORER_BOARDS ?? "Rent_tao").split(",");
 const MAX_POSTS = Number(process.env.EXPLORER_MAX_POSTS ?? 8);
+const CONCURRENCY = Math.max(1, Number(process.env.EXPLORER_CONCURRENCY ?? 3)); // reading loops at once (PTT requests stay one by one)
 const OUT = join(process.cwd(), "data", "explorer");
 const db = new PrismaClient();
 const nav = new Navigator(join(OUT, "ledger.json"));
@@ -55,11 +57,49 @@ async function duplicateOf(l) {
 async function runJob(job) {
   const id = job.id;
   let read = 0, saved = 0;
-  console.log(`search "${job.area}": start (reader = ${AI_ENABLED ? "LLM" : "rules"})`);
-  for (const board of BOARDS) {
+  const pool = taskPool(CONCURRENCY); // AI reading loops running at once
+  const oneAtATime = serial(); // duplicate check + save + progress
+  console.log(`search "${job.area}": start (reader = ${AI_ENABLED ? "LLM" : "rules"}, ${CONCURRENCY} at once)`);
+
+  // Fetching stays sequential and polite; each fetched post is handed to the pool and read while the next one is fetched.
+  async function handle(post, url, h) {
+    const tag = url.match(/M\.(\d+)/)?.[1] ?? url.slice(-12); // which post a log line belongs to, now that 3 run at once
+    let listing;
+    try {
+      listing = await readPostFully(post, { log: (m) => console.log(`  [${tag}] ${m}`) });
+    } catch (e) {
+      nav.release(url, h); // not read after all: the text may be read again next time
+      throw e;
+    }
+    const status = listing.check.status;
+    listing.postText = post.text;
+    nav.mark(url, { status, textHash: listing.textHash, id: listing.id });
+    console.log(`  [${tag}] checker: ${status} – ${post.title}`);
+
+    // a copy of a room we already have: no translating or photo fetching for it
+    const merged = await oneAtATime(() => mergeIfDuplicate(listing));
+    if (merged) return;
+    if (AI_ENABLED) {
+      await progress(id, { step: "translator" });
+      await translate(listing);
+    }
+    await progress(id, { step: "photos" });
+    await findPhotos(listing, post, join(OUT, "photos"));
+    // check again: another loop may have saved the same room meanwhile
+    await oneAtATime(async () => {
+      if (await mergeIfDuplicate(listing)) return;
+      const data = toRow(listing);
+      await db.externalListing.upsert({ where: { poolId: listing.id }, create: { poolId: listing.id, ...data }, update: data });
+      if (status !== "flagged") saved++;
+      await progress(id, { saved });
+    });
+  }
+
+  outer: for (const board of BOARDS) {
     await progress(id, { step: "navigator" });
     for await (const entry of nav.posts(board, { search: job.area, maxPages: 2 })) {
-      if (read >= MAX_POSTS) break;
+      if (read >= MAX_POSTS) break outer;
+      if (pool.errors.some((e) => /blocked/.test(e.message))) break outer;
       read++;
       await progress(id, { step: "fetcher", read });
       console.log(`  fetcher: ${entry.title}`);
@@ -71,39 +111,33 @@ async function runJob(job) {
         console.error(`  failed: ${e.message}`);
         continue;
       }
-      // a repost of text we already read costs no AI call
-      if (nav.seenHash(hash(post.text))) {
-        nav.mark(entry.url, { status: "repost", textHash: hash(post.text) });
+      // a repost of text we already read costs no AI call; claim the text now so a copy fetched meanwhile is skipped too
+      const h = hash(post.text);
+      if (nav.seenHash(h)) {
+        nav.mark(entry.url, { status: "repost", textHash: h });
         continue;
       }
+      nav.mark(entry.url, { status: "reading", textHash: h });
       await progress(id, { step: "checker" });
-      const listing = await readPostFully(post, { log: (m) => console.log(`  ${m}`) });
-      const status = listing.check.status;
-      listing.postText = post.text;
-      nav.mark(entry.url, { status, textHash: listing.textHash, id: listing.id });
-      console.log(`  checker: ${status}`);
-
-      const dup = await duplicateOf(listing);
-      if (dup) {
-        const urls = [...new Set([...(Array.isArray(dup.duplicates) ? dup.duplicates : []), listing.source.url])];
-        await db.externalListing.update({ where: { id: dup.id }, data: { duplicates: urls } });
-        console.log("  fuse: same room already saved");
-        continue;
-      }
-      if (AI_ENABLED) {
-        await progress(id, { step: "translator" });
-        await translate(listing);
-      }
-      await progress(id, { step: "photos" });
-      await findPhotos(listing, post, join(OUT, "photos"));
-      const data = toRow(listing);
-      await db.externalListing.upsert({ where: { poolId: listing.id }, create: { poolId: listing.id, ...data }, update: data });
-      if (status !== "flagged") saved++;
-      await progress(id, { saved });
+      await pool.add(() => handle(post, entry.url, h));
     }
   }
+  await pool.drain();
+  const blocked = pool.errors.find((e) => /blocked/.test(e.message));
+  if (blocked) throw blocked;
+  for (const e of pool.errors) console.error(`  a post failed: ${e.message}`);
   await progress(id, { status: "done", step: null, read, saved, finishedAt: new Date() });
   console.log(`search "${job.area}": done, read ${read}, saved ${saved}`);
+}
+
+/** Same room already saved under another URL? Then remember this URL on it and return true. */
+async function mergeIfDuplicate(listing) {
+  const dup = await duplicateOf(listing);
+  if (!dup) return false;
+  const urls = [...new Set([...(Array.isArray(dup.duplicates) ? dup.duplicates : []), listing.source.url])];
+  await db.externalListing.update({ where: { id: dup.id }, data: { duplicates: urls } });
+  console.log("  fuse: same room already saved");
+  return true;
 }
 
 // A job left "running" by a crash or restart is marked failed so the area can be searched again.

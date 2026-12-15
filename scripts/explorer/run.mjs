@@ -8,7 +8,7 @@ import { readPost } from "./fetcher.mjs";
 import { readPostFully } from "./loop.mjs";
 import { findPhotos } from "./photos.mjs";
 import { fuse } from "./fuse.mjs";
-import { AI_ENABLED, hash } from "./lib.mjs";
+import { AI_ENABLED, hash, taskPool } from "./lib.mjs";
 
 const arg = (name, def) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -17,6 +17,7 @@ const arg = (name, def) => {
 const board = arg("board", "Rent_tao");
 const max = Number(arg("max", 10));
 const maxPages = Number(arg("pages", 2));
+const CONCURRENCY = Math.max(1, Number(process.env.EXPLORER_CONCURRENCY ?? 3));
 const cityFilter = arg("city", null)?.split(",") ?? null;
 const OUT = join(process.cwd(), "data", "explorer");
 mkdirSync(OUT, { recursive: true });
@@ -38,8 +39,29 @@ const fresh = [];
 const stats = { read: 0, passed: 0, passedOnRetry: 0, flagged: 0, repostsSkipped: 0 };
 console.log(`explorer: board ${board}, up to ${max} posts, reader = ${AI_ENABLED ? "LLM" : "rules (no AI key)"}`);
 
+const readers = taskPool(CONCURRENCY); // AI reading loops at once; PTT requests stay one by one (lib.mjs)
+async function handle(post, url, h) {
+  const tag = url.match(/M\.(\d+)/)?.[1] ?? url.slice(-12);
+  let listing;
+  try {
+    listing = await readPostFully(post, { log: (m) => console.log(`  [${tag}] ${m}`) });
+  } catch (e) {
+    nav.release(url, h);
+    throw e;
+  }
+  const status = listing.check.status;
+  const result = listing.check;
+  stats[{ pass: "passed", pass_on_retry: "passedOnRetry", flagged: "flagged" }[status]]++;
+  listing.postText = post.text;
+  console.log(`  [${tag}] checker: ${status}${result.issues.length ? ` – ${result.issues.join("; ")}` : ""}`);
+  await findPhotos(listing, post, join(OUT, "photos"));
+  fresh.push(listing); // duplicates are merged once at the end (fuse)
+  nav.mark(url, { status, textHash: listing.textHash, id: listing.id });
+}
+
 for await (const entry of nav.posts(board, { maxPages, cityFilter })) {
   if (stats.read >= max) break;
+  if (readers.errors.some((e) => /blocked/.test(e.message))) break;
   stats.read++;
   console.log(`fetcher: ${entry.title}`);
   let post;
@@ -50,23 +72,19 @@ for await (const entry of nav.posts(board, { maxPages, cityFilter })) {
     if (/blocked/.test(e.message)) break;
     continue;
   }
-  const firstSeen = nav.seenHash(hash(post.text)); // a repost costs no AI call
+  const h = hash(post.text);
+  const firstSeen = nav.seenHash(h); // a repost costs no AI call
   if (firstSeen) {
     stats.repostsSkipped++;
-    nav.mark(entry.url, { status: "repost", textHash: hash(post.text) });
+    nav.mark(entry.url, { status: "repost", textHash: h });
     console.log(`  navigator: same text as ${firstSeen}, skipped`);
     continue;
   }
-  const listing = await readPostFully(post, { log: (m) => console.log(`  ${m}`) });
-  const status = listing.check.status;
-  const result = listing.check;
-  stats[{ pass: "passed", pass_on_retry: "passedOnRetry", flagged: "flagged" }[status]]++;
-  listing.postText = post.text;
-  console.log(`  checker: ${status}${result.issues.length ? ` – ${result.issues.join("; ")}` : ""}`);
-  await findPhotos(listing, post, join(OUT, "photos"));
-  fresh.push(listing);
-  nav.mark(entry.url, { status, textHash: listing.textHash, id: listing.id });
+  nav.mark(entry.url, { status: "reading", textHash: h }); // claimed: a copy fetched while this one is read is skipped
+  await readers.add(() => handle(post, entry.url, h));
 }
+await readers.drain();
+for (const e of readers.errors) console.error(`  a post failed: ${e.message}`);
 
 const { pool, merged } = fuse([...old, ...fresh]);
 writeFileSync(poolPath, JSON.stringify({ updatedAt: new Date().toISOString(), listings: pool, merged }, null, 2));
