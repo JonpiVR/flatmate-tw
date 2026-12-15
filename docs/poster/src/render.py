@@ -8,4 +8,5 @@ with sync_playwright() as pw:
       const m=document.querySelector('main').getBoundingClientRect(), f=document.querySelector('footer').getBoundingClientRect(); out.push('main bottom '+Math.round(m.bottom)+' footer top '+Math.round(f.top)); return out}"""))
     p.pdf(path='/w/Team08_Poster.pdf', width='594mm', height='841mm', print_background=True, prefer_css_page_size=True)
     p.screenshot(path='/w/preview.png')
+    print("header/qr bottom mm", p.evaluate("[...document.querySelectorAll(\"header,.qr\")].map(e=>Math.round(e.getBoundingClientRect().bottom/3.7795))"))
     b.close()
