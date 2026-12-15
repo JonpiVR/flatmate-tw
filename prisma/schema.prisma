@@ -304,6 +304,9 @@ model ExternalListing {
   rentMax        Int?
   depositMonths  Int?
   sizePing       Decimal? @db.Decimal(5, 1)
+  bedrooms       Int? // layout of the whole apartment ("3房2廳1衛"), checked against the post
+  livingRooms    Int?
+  bathrooms      Int?
   floor          String?
   minStay        String?
   utilities      String?

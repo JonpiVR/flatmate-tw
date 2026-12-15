@@ -5,8 +5,9 @@
 import { writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { politeFetch, decodeHtml, hash, chatJson, AI_ENABLED, PHONE_RE } from "./lib.mjs";
+import { findLayout } from "./layout.mjs";
 
-export const FIELDS = ["kind", "city", "district", "address", "rentMin", "rentMax", "depositMonths", "sizePing", "floor", "minStay", "utilities", "equipment", "genderRule", "petsAllowed", "smokingAllowed", "cookingAllowed"];
+export const FIELDS = ["kind", "city", "district", "address", "rentMin", "rentMax", "depositMonths", "sizePing", "bedrooms", "livingRooms", "bathrooms", "floor", "minStay", "utilities", "equipment", "genderRule", "petsAllowed", "smokingAllowed", "cookingAllowed"];
 // The fields the probe step cares about later; most posts never mention them.
 export const LIFESTYLE_UNKNOWN = ["flatmates", "sleepSchedule", "cleanliness", "guests", "noise"];
 
@@ -72,6 +73,9 @@ function ruleExtract(post) {
     else if (/抽菸|吸菸|菸/.test(key)) set("smokingAllowed", /不可|禁止|不行|no/i.test(val) ? false : /可|yes/i.test(val) ? true : null, e);
     else if (/開伙|煮/.test(key)) set("cookingAllowed", /不可|禁止|不行|no/i.test(val) ? false : /可|yes/i.test(val) ? true : null, e);
   }
+  // layout can stand anywhere ("格局：3房2廳1衛", or "三房兩廳" in the title or a sentence)
+  const lay = findLayout(`${post.title}\n${post.text}`);
+  if (lay) for (const k of ["bedrooms", "livingRooms", "bathrooms"]) set(k, lay[k], lay.evidence);
   return { fields: out, evidence: ev };
 }
 
@@ -83,6 +87,7 @@ Rules:
 - rentMin/rentMax: NT$ per month as integers (a single price: both the same). 1.2萬 = 12000.
 - sizePing: a number (a range like 10~12: the smaller one). Numbers are JSON numbers, never text.
 - depositMonths: number of months of rent as deposit, if stated that way.
+- bedrooms, livingRooms, bathrooms: integers from the layout of the WHOLE apartment, as in 格局 or "3房2廳1衛" / "三房兩廳一衛" (房 = bedrooms, 廳 = living rooms, 衛/衛浴 = bathrooms), also when only one room in it is for rent. Evidence = the layout words, e.g. "3房2廳1衛". "雅房", "套房" or "1間" alone are NOT a layout: use null.
 - genderRule: "any" | "female" | "male" | null. petsAllowed/smokingAllowed/cookingAllowed: true | false | null.
 - flatmates: a short English description of the PEOPLE who already live there, or null.
 - sleepSchedule, cleanliness, guests, noise: only what the post says about how the PEOPLE living there behave (e.g. "we go to bed early", "guests rarely"), in short English. A quiet street, soundproof windows or a clean building are NOT about the people: use null.

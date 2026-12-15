@@ -13,6 +13,14 @@ Output goes to `data/explorer/` (gitignored): `pool.json`, `ledger.json`, `photo
 | Checker | `checker.mjs` | Does not trust the fetcher: each filled field's evidence must be in the post and each number must appear in it. Fails go back to the LLM fetcher once with the problems, then are flagged. Warns on deposit > 2 months or money before a viewing. |
 | Fuse | `fuse.mjs` | Deterministic. Dice similarity on character bigrams of the normalised text; ≥ 0.9 = same room, keep the most complete copy. A text match does **not** count when kind, rent range or district contradict (one landlord's template for two rooms is > 90 % similar). |
 
+## Apartment layout
+`layout.mjs` reads the layout of the whole apartment (`格局：3房2廳1衛`, `三房兩廳一衛`, `３房２廳２衛浴`) into
+`bedrooms`, `livingRooms`, `bathrooms` on ExternalListing. 房 only counts when 廳 or 衛 follows it (or on a 格局 line),
+so 雅房, 套房 and 房東 never do. The checker accepts a count only if it stands right before its unit in the quoted words.
+Rooms saved before this field existed: `node scripts/explorer/backfill-layout.mjs` (dry run), then `--write`.
+It reads only our stored copy of each post; PTT is not contacted. On the server:
+`docker exec flatmate-explorer node scripts/explorer/backfill-layout.mjs --write`
+
 ## Rules we keep
 - One request at a time, 6–10 s apart, back off on 429/503, stop on 403. No logins, no getting around blocks (Dcard is out: Cloudflare challenge). 591 only after a terms check.
 - PTT robots.txt: `search=yes, ai-train=no, use=reference`. We never train on posts.
