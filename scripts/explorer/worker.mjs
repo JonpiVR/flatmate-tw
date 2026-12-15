@@ -10,8 +10,9 @@
 //   translator – English title + summary (AI key only)
 //   fuse       – same room already saved (>= 90% same text, facts agree)? keep one
 // and saves each room as soon as it is checked, so the page fills while the user watches.
-// Polite by design: one job at a time, 6–10 s between requests (lib.mjs, also while EXPLORER_CONCURRENCY (3) posts
-// are read by the AI at once), at most MAX_POSTS posts per search,
+// Polite by design: one job at a time, 6–10 s between requests to a site (lib.mjs, also while EXPLORER_CONCURRENCY (3)
+// posts are read by the AI at once), posts not worth a request are skipped from the index page (navigator.mjs),
+// at most MAX_POSTS posts per search,
 // and the same area is not searched again within 24 h (the website answers from what we saved).
 import { join } from "node:path";
 import { PrismaClient } from "@prisma/client";
@@ -27,7 +28,7 @@ import { toRow } from "./save.mjs";
 try { process.loadEnvFile?.(); } catch {}
 
 const BOARDS = (process.env.EXPLORER_BOARDS ?? "Rent_tao").split(",");
-const MAX_POSTS = Number(process.env.EXPLORER_MAX_POSTS ?? 8);
+const MAX_POSTS = Number(process.env.EXPLORER_MAX_POSTS ?? 20); // posts fetched per search; one index page lists 20
 const CONCURRENCY = Math.max(1, Number(process.env.EXPLORER_CONCURRENCY ?? 3)); // reading loops at once (PTT requests stay one by one)
 const OUT = join(process.cwd(), "data", "explorer");
 const db = new PrismaClient();

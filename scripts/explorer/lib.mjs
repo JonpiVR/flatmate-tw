@@ -8,30 +8,33 @@ try {
 export const UA = "FlatmateExplorer/0.1 (university student project; low volume)";
 const MIN_DELAY_MS = Number(process.env.EXPLORER_MIN_DELAY_MS ?? 6000);
 const JITTER_MS = (MIN_DELAY_MS * 2) / 3; // 6 s + up to 4 s
-let lastRequest = 0;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// Callers wait in one line: with several reading loops running at once, requests still leave one by one,
+// One line per site: with several reading loops running at once, requests to a site still leave one by one,
 // 6–10 s apart. Each caller takes the next slot; a slot starts only after the previous one plus the delay.
-let line = Promise.resolve();
-function nextSlot() {
-  const slot = line.then(async () => {
-    const wait = lastRequest + MIN_DELAY_MS + Math.random() * JITTER_MS - Date.now();
+// Sites have separate lines, so a Flickr API call doesn't hold up PTT (and PTT still sees one request at a time).
+const lines = new Map();
+function nextSlot(host) {
+  if (!lines.has(host)) lines.set(host, { line: Promise.resolve(), last: 0 });
+  const h = lines.get(host);
+  const slot = h.line.then(async () => {
+    const wait = h.last + MIN_DELAY_MS + Math.random() * JITTER_MS - Date.now();
     if (wait > 0) await sleep(wait);
-    lastRequest = Date.now();
+    h.last = Date.now();
   });
-  line = slot.catch(() => {});
+  h.line = slot.catch(() => {});
   return slot;
 }
 
-/** One request at a time, 6–10 s apart (also across parallel callers), backs off on 429/503. Never touches login or anti-bot pages. */
+/** One request at a time per site, 6–10 s apart (also across parallel callers), backs off on 429/503. Never touches login or anti-bot pages. */
 export async function politeFetch(url, { binary = false } = {}) {
+  const host = new URL(url).host;
   for (let attempt = 0; attempt < 3; attempt++) {
-    await nextSlot();
+    await nextSlot(host);
     const res = await fetch(url, { headers: { "User-Agent": UA, Cookie: "over18=1" }, signal: AbortSignal.timeout(30_000) });
     if (res.status === 429 || res.status === 503) {
-      lastRequest = Date.now() + 60_000 * (attempt + 1); // everyone in line backs off, not just this caller
+      lines.get(host).last = Date.now() + 60_000 * (attempt + 1); // everyone in line backs off, not just this caller
       continue;
     }
     if (res.status === 403) throw new Error(`blocked (403) at ${url}: stopping, we do not get around blocks`);

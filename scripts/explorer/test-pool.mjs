@@ -29,11 +29,22 @@ const ok = (cond, msg) => { console.log(`${cond ? "ok  " : "FAIL"} ${msg}`); if 
   const times = [];
   globalThis.fetch = async () => { times.push(Date.now()); return new Response("hi"); };
   const pool = taskPool(3);
-  for (let i = 0; i < 3; i++) await pool.add(async () => { await politeFetch("a"); await politeFetch("b"); });
+  for (let i = 0; i < 3; i++) await pool.add(async () => { await politeFetch("https://www.ptt.cc/a"); await politeFetch("https://www.ptt.cc/b"); });
   await pool.drain();
   const gaps = times.slice(1).map((t, i) => t - times[i]);
   ok(times.length === 6, `pacing: 6 requests made (${times.length})`);
   ok(gaps.every((g) => g >= 145), `pacing: every gap >= 150 ms (${gaps.join(", ")})`);
+}
+
+// 2b. Another site has its own line: a Flickr call doesn't wait behind PTT, PTT still waits for PTT.
+{
+  const times = {};
+  globalThis.fetch = async (u) => { (times[new URL(u).host] ??= []).push(Date.now()); return new Response("hi"); };
+  const t0 = Date.now();
+  await Promise.all([politeFetch("https://www.ptt.cc/c"), politeFetch("https://www.ptt.cc/d"), politeFetch("https://api.flickr.com/e")]);
+  const [p1, p2] = times["www.ptt.cc"], f = times["api.flickr.com"][0];
+  ok(p2 - p1 >= 145, `per site: PTT requests still >= 150 ms apart (${p2 - p1})`);
+  ok(f - t0 < p2 - t0, `per site: Flickr didn't wait for the second PTT request (${f - t0} < ${p2 - t0})`);
 }
 
 // 3. 429 makes everyone in line wait, not just the caller that got it.
@@ -43,7 +54,7 @@ const ok = (cond, msg) => { console.log(`${cond ? "ok  " : "FAIL"} ${msg}`); if 
   globalThis.fetch = async () => { times.push(Date.now()); if (first) { first = false; return new Response("", { status: 429 }); } return new Response("ok"); };
   const t0 = Date.now();
   // the real back-off is 60 s: the test only checks the retry waits far longer than the normal pace
-  const p = Promise.race([politeFetch("x").then(() => "done"), sleep(1500).then(() => "waiting")]);
+  const p = Promise.race([politeFetch("https://www.ptt.cc/x").then(() => "done"), sleep(1500).then(() => "waiting")]);
   ok((await p) === "waiting", `429: next request held back (> 1.5 s, real back-off 60 s) after ${Date.now() - t0} ms`);
 }
 

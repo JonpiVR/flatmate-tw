@@ -46,7 +46,11 @@ async function flickrAlbum(url) {
   return (j.photoset?.photo ?? []).map((p) => p.url_z).filter(Boolean);
 }
 
-export async function findPhotos(listing, post, dir, max = 4) {
+// The website shows imgur pictures straight from imgur (photos[].src), so by default nothing is downloaded:
+// no request per picture. EXPLORER_SAVE_PHOTOS=1 still saves copies under data/explorer/photos.
+const SAVE = process.env.EXPLORER_SAVE_PHOTOS === "1";
+
+export async function findPhotos(listing, post, dir, max = 4, { save = SAVE } = {}) {
   const photos = [];
   const links = [];
   const imgur = new Set();
@@ -62,8 +66,9 @@ export async function findPhotos(listing, post, dir, max = 4) {
     }
     if (PHOTO_HOSTS.test(url)) links.push({ link: url, site: siteName(url) }); // link only: not scraped
   }
-  // imgur pictures are saved (direct image files, allowed)
-  for (const [i, src] of [...imgur].slice(0, max).entries()) {
+  if (!save) photos.push(...[...imgur].slice(0, max).map((src) => ({ src, via: "imgur" })));
+  // imgur pictures are saved only on request (direct image files, allowed)
+  for (const [i, src] of (save ? [...imgur].slice(0, max) : []).entries()) {
     try {
       const { buf, type } = await politeFetch(src, { binary: true });
       if (!type.startsWith("image/") || buf.length > 8_000_000) continue;

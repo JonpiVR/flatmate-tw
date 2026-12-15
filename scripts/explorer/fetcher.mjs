@@ -2,8 +2,6 @@
 // With the LLM (AI_API_KEY + AI_BASE_URL) it reads free text; without it, it parses PTT's 欄位：值 template.
 // Every field it fills must come with "evidence": the exact words from the post, so the checker can verify it.
 // Anything the post does not state stays null and is listed in `unknown`.
-import { writeFileSync, mkdirSync } from "node:fs";
-import { join } from "node:path";
 import { politeFetch, decodeHtml, hash, chatJson, AI_ENABLED, PHONE_RE } from "./lib.mjs";
 import { findLayout } from "./layout.mjs";
 
@@ -139,21 +137,4 @@ export async function extract(post, feedback = null, answer = undefined) {
     textHash: hash(post.text),
     fetchedAt: new Date().toISOString(),
   };
-}
-
-/** Saves up to `max` photos linked in the post (imgur). Posts without photos get none: no screenshot tool yet. */
-export async function savePhotos(listing, post, dir, max = 4) {
-  for (const [i, src] of post.images.slice(0, max).entries()) {
-    try {
-      const { buf, type } = await politeFetch(src, { binary: true });
-      if (!type.startsWith("image/") || buf.length > 8_000_000) continue;
-      const ext = type.includes("png") ? "png" : type.includes("webp") ? "webp" : "jpg";
-      mkdirSync(join(dir, listing.id), { recursive: true });
-      const file = join(dir, listing.id, `${i}.${ext}`);
-      writeFileSync(file, buf);
-      listing.photos.push({ src, file });
-    } catch (e) {
-      console.error(`  photo skipped: ${e.message}`);
-    }
-  }
 }

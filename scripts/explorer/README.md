@@ -4,12 +4,12 @@
 node scripts/explorer/run.mjs --board Rent_tao --max 10 --pages 2 --city 桃園,林口
 ```
 
-Output goes to `data/explorer/` (gitignored): `pool.json`, `ledger.json`, `photos/<id>/`.
+Output goes to `data/explorer/` (gitignored): `pool.json`, `ledger.json` (and `photos/<id>/` only with `EXPLORER_SAVE_PHOTOS=1`).
 
 | Agent | File | What it does |
 |---|---|---|
-| Navigator | `navigator.mjs` | Walks board index pages newest → older, keeps a ledger of every post URL and text hash, so nothing is read twice. Skips "徵" (wanted) posts. |
-| Fetcher | `fetcher.mjs` | Reads one post into one JSON schema. With `AI_API_KEY` + `AI_BASE_URL` in `.env` it uses the LLM (same gateway/model as `src/lib/ai.ts`, phone numbers redacted first); without, it parses PTT's `欄位：值` / `【欄位】值` template. Every field carries `evidence` (the words it came from). Missing = `null` + listed in `unknown`. Saves imgur photos. |
+| Navigator | `navigator.mjs` | Walks board index pages newest → older, keeps a ledger of every post URL and text hash, so nothing is read twice. Decides from the index page alone which posts are worth a request (see "Requests per run"). |
+| Fetcher | `fetcher.mjs` | Reads one post into one JSON schema. With `AI_API_KEY` + `AI_BASE_URL` in `.env` it uses the LLM (same gateway/model as `src/lib/ai.ts`, phone numbers redacted first); without, it parses PTT's `欄位：值` / `【欄位】值` template. Every field carries `evidence` (the words it came from). Missing = `null` + listed in `unknown`. Keeps imgur photo links (the website shows them from imgur). |
 | Checker | `checker.mjs` | Does not trust the fetcher: each filled field's evidence must be in the post and each number must appear in it as a whole number. Used every round of the reading loop (below); what is still wrong at the end is flagged. Warns on deposit > 2 months or money before a viewing. |
 | Fuse | `fuse.mjs` | Deterministic. Dice similarity on character bigrams of the normalised text; ≥ 0.9 = same room, keep the most complete copy. A text match does **not** count when kind, rent range or district contradict (one landlord's template for two rooms is > 90 % similar). |
 
@@ -28,11 +28,24 @@ Test without a key or network: `node scripts/explorer/test-loop.mjs` (scripted f
 
 ## Several posts at once
 The AI reading loops of up to `EXPLORER_CONCURRENCY` posts (default 3) run at the same time: while one post is being read,
-the next ones are fetched. Requests to PTT and imgur still wait in one line, 6–10 s apart, so PTT sees the same pace as before.
+the next ones are fetched. Requests to each site still wait in one line per site, 6–10 s apart, so PTT sees the same pace as before.
 A post's text is claimed when it is fetched (ledger status `reading`), so a repost fetched meanwhile is skipped; the duplicate
 check and the save run one at a time, so two loops finishing together can't save the same room twice.
 8 posts: ~8 min → ~4 min. More than 3 hardly helps, because then the 6–10 s pace is the limit.
 Test: `node scripts/explorer/test-pool.mjs`.
+
+## Requests per run
+One PTT index or search page is one request and lists 20 posts with title, author and posting time (the post id
+`M.<unix time>` is the posting time). The navigator skips from that list alone, with no request:
+already read · 徵/公告 · `Re:` replies · titles saying 已租出 · older than `EXPLORER_MAX_AGE_DAYS` (60) ·
+the same author's same title as an offer already read in that time (landlords bump the same offer every few days; the
+newest copy is read). A page of only old posts ends the walk. Each remaining post costs one request.
+Photos are not downloaded: imgur links are stored and shown from imgur (`EXPLORER_SAVE_PHOTOS=1` saves copies).
+A search reads up to `EXPLORER_MAX_POSTS` (20) posts.
+
+Real 台北 search page (Dec 2026): 20 posts, 9 of them bumps of 4 offers → 11 fetched.
+Before: 1 + 8 posts (~5 different rooms) + up to 32 imgur downloads in the same line. After: 1 + 11 posts (11 rooms), no downloads.
+Test: `node scripts/explorer/test-navigator.mjs`.
 
 ## Apartment layout
 `layout.mjs` reads the layout of the whole apartment (`格局：3房2廳1衛`, `三房兩廳一衛`, `３房２廳２衛浴`) into

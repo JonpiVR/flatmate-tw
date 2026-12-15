@@ -15,7 +15,7 @@ const arg = (name, def) => {
   return i > 0 ? process.argv[i + 1] : def;
 };
 const board = arg("board", "Rent_tao");
-const max = Number(arg("max", 10));
+const max = Number(arg("max", 20));
 const maxPages = Number(arg("pages", 2));
 const CONCURRENCY = Math.max(1, Number(process.env.EXPLORER_CONCURRENCY ?? 3));
 const cityFilter = arg("city", null)?.split(",") ?? null;
