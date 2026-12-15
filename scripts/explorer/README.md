@@ -10,8 +10,21 @@ Output goes to `data/explorer/` (gitignored): `pool.json`, `ledger.json`, `photo
 |---|---|---|
 | Navigator | `navigator.mjs` | Walks board index pages newest → older, keeps a ledger of every post URL and text hash, so nothing is read twice. Skips "徵" (wanted) posts. |
 | Fetcher | `fetcher.mjs` | Reads one post into one JSON schema. With `AI_API_KEY` + `AI_BASE_URL` in `.env` it uses the LLM (same gateway/model as `src/lib/ai.ts`, phone numbers redacted first); without, it parses PTT's `欄位：值` / `【欄位】值` template. Every field carries `evidence` (the words it came from). Missing = `null` + listed in `unknown`. Saves imgur photos. |
-| Checker | `checker.mjs` | Does not trust the fetcher: each filled field's evidence must be in the post and each number must appear in it. Fails go back to the LLM fetcher once with the problems, then are flagged. Warns on deposit > 2 months or money before a viewing. |
+| Checker | `checker.mjs` | Does not trust the fetcher: each filled field's evidence must be in the post and each number must appear in it as a whole number. Used every round of the reading loop (below); what is still wrong at the end is flagged. Warns on deposit > 2 months or money before a viewing. |
 | Fuse | `fuse.mjs` | Deterministic. Dice similarity on character bigrams of the normalised text; ≥ 0.9 = same room, keep the most complete copy. A text match does **not** count when kind, rent range or district contradict (one landlord's template for two rooms is > 90 % similar). |
+
+## Reading loop (`loop.mjs`)
+Each post is read until it is complete and double-checked, at most `MAX_CALLS` (5) model calls per post:
+1. The LLM reads the post and says which fields the post does not state (`notInPost`) and whether it is `complete`.
+2. A review without AI: the checker (evidence really in the post, whole numbers, types), conflicts with the template
+   reader (yes/no rules, deposit, layout), facts the template reader found but the LLM left empty, and keywords
+   (押金, 坪, 寵物 …) for fields that are neither filled nor in `notInPost`. Problems go back to the LLM with its last answer.
+3. Early stop: no problems and the model says complete. Then a **second reader** (separate prompt) always checks the
+   record for wrong values and missed facts; findings only count with a quote that is really in the post.
+4. The last call is always kept for the second reader. If the rounds run out, it still checks the last record, and a
+   wrong value it proves flags the room. Empty fields the template states are filled from it if the checker accepts them.
+Reposts (same text) are skipped before any AI call. Without an AI key the template reader runs once, as before.
+Test without a key or network: `node scripts/explorer/test-loop.mjs` (scripted fake model, 12 cases).
 
 ## Apartment layout
 `layout.mjs` reads the layout of the whole apartment (`格局：3房2廳1衛`, `三房兩廳一衛`, `３房２廳２衛浴`) into

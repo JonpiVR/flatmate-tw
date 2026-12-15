@@ -3,8 +3,9 @@
 // Re-reads that single post: is it still up, did the text (price, rules) change? Nothing else is fetched.
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { readPost, extract } from "./fetcher.mjs";
-import { check } from "./checker.mjs";
+import { readPost } from "./fetcher.mjs";
+import { readPostFully } from "./loop.mjs";
+import { hash } from "./lib.mjs";
 
 const id = process.argv[2];
 const poolPath = join(process.cwd(), "data", "explorer", "pool.json");
@@ -30,14 +31,13 @@ try {
   }
   throw e;
 }
-const fresh = await extract(post);
-if (fresh.textHash === old.textHash) {
+if (hash(post.text) === old.textHash) { // unchanged text: no AI call
   data.listings[i] = { ...old, fetchedAt: new Date().toISOString() };
   console.log("unchanged");
 } else {
-  const c = check(fresh, post);
+  const fresh = await readPostFully(post);
   const changed = ["rentMin", "rentMax", "depositMonths"].filter((k) => fresh[k] !== old[k]);
-  data.listings[i] = { ...fresh, photos: old.photos, postText: post.text, check: { status: c.ok ? "pass" : "flagged", issues: c.issues, warnings: c.warnings }, changed };
+  data.listings[i] = { ...fresh, photos: old.photos, postText: post.text, changed };
   console.log(`post changed${changed.length ? `: ${changed.join(", ")}` : ""}`);
 }
 writeFileSync(poolPath, JSON.stringify(data, null, 2));

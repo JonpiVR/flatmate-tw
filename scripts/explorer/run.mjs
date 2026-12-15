@@ -4,11 +4,11 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { Navigator } from "./navigator.mjs";
-import { readPost, extract } from "./fetcher.mjs";
+import { readPost } from "./fetcher.mjs";
+import { readPostFully } from "./loop.mjs";
 import { findPhotos } from "./photos.mjs";
-import { check } from "./checker.mjs";
 import { fuse } from "./fuse.mjs";
-import { AI_ENABLED } from "./lib.mjs";
+import { AI_ENABLED, hash } from "./lib.mjs";
 
 const arg = (name, def) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -50,25 +50,17 @@ for await (const entry of nav.posts(board, { maxPages, cityFilter })) {
     if (/blocked/.test(e.message)) break;
     continue;
   }
-  let listing = await extract(post);
-  const firstSeen = nav.seenHash(listing.textHash);
+  const firstSeen = nav.seenHash(hash(post.text)); // a repost costs no AI call
   if (firstSeen) {
     stats.repostsSkipped++;
-    nav.mark(entry.url, { status: "repost", textHash: listing.textHash });
+    nav.mark(entry.url, { status: "repost", textHash: hash(post.text) });
     console.log(`  navigator: same text as ${firstSeen}, skipped`);
     continue;
   }
-  let result = check(listing, post);
-  let status = "pass";
-  if (!result.ok && listing.extractedBy === "llm") {
-    console.log(`  checker: sent back (${result.issues.join("; ")})`);
-    listing = await extract(post, result.issues);
-    result = check(listing, post);
-    status = "pass_on_retry";
-  }
-  if (!result.ok) status = "flagged";
+  const listing = await readPostFully(post, { log: (m) => console.log(`  ${m}`) });
+  const status = listing.check.status;
+  const result = listing.check;
   stats[{ pass: "passed", pass_on_retry: "passedOnRetry", flagged: "flagged" }[status]]++;
-  listing.check = { status, issues: result.issues, warnings: result.warnings };
   listing.postText = post.text;
   console.log(`  checker: ${status}${result.issues.length ? ` – ${result.issues.join("; ")}` : ""}`);
   await findPhotos(listing, post, join(OUT, "photos"));

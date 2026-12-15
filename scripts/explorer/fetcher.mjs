@@ -36,7 +36,7 @@ function moneyValues(s) {
     .filter((n) => n >= 1000 && n <= 200000);
 }
 
-function ruleExtract(post) {
+export function ruleExtract(post) {
   const out = {};
   const ev = {};
   const set = (k, v, e) => {
@@ -92,11 +92,15 @@ Rules:
 - flatmates: a short English description of the PEOPLE who already live there, or null.
 - sleepSchedule, cleanliness, guests, noise: only what the post says about how the PEOPLE living there behave (e.g. "we go to bed early", "guests rarely"), in short English. A quiet street, soundproof windows or a clean building are NOT about the people: use null.
 - titleEn: a short, natural English translation of the TITLE (no evidence needed for this one).
-Answer as JSON: {"fields": {"titleEn": …, ${[...FIELDS, ...LIFESTYLE_UNKNOWN].map((f) => `"${f}": …`).join(", ")}}, "evidence": {"field": "quote"}}`;
+- Before answering, go through EVERY field once more and look for it in the whole post (title, template lines, free text).
+- notInPost: the fields you looked for and the post really does not state.
+- complete: true only if every field is either filled with evidence or listed in notInPost.
+Answer as JSON: {"fields": {"titleEn": …, ${[...FIELDS, ...LIFESTYLE_UNKNOWN].map((f) => `"${f}": …`).join(", ")}}, "evidence": {"field": "quote"}, "notInPost": ["field", …], "complete": true|false}`;
 
-export function userPrompt(post, feedback) {
+export function userPrompt(post, feedback, previous = null) {
   const text = post.text.replace(PHONE_RE, "[phone]"); // contact details never go to the model
-  return `TITLE: ${post.title}\nPOST:\n${text.slice(0, 6000)}${feedback ? `\n\nYOUR LAST ANSWER HAD THESE PROBLEMS, fix them:\n- ${feedback.join("\n- ")}` : ""}`;
+  const prev = previous ? `\n\nYOUR LAST ANSWER:\n${JSON.stringify(previous).slice(0, 4000)}` : "";
+  return `TITLE: ${post.title}\nPOST:\n${text.slice(0, 6000)}${prev}${feedback ? `\n\nYOUR LAST ANSWER HAD THESE PROBLEMS, fix them and answer with the whole record again:\n- ${feedback.join("\n- ")}` : ""}`;
 }
 
 /** Turns a raw model answer into fields + evidence (also used to replay answers from other models in tests). */
@@ -106,8 +110,10 @@ export function fromAnswer(ai) {
   for (const [k, v] of Object.entries(ai.fields)) {
     if (v !== null && v !== undefined && v !== "") { fields[k] = v; evidence[k] = ai.evidence?.[k] ?? null; }
   }
-  return { fields, evidence };
+  const notInPost = Array.isArray(ai.notInPost) ? ai.notInPost.filter((f) => typeof f === "string") : [];
+  return { fields, evidence, complete: ai.complete === true, notInPost };
 }
+
 
 async function llmExtract(post, feedback) {
   return fromAnswer(await chatJson(SYSTEM, userPrompt(post, feedback)));
@@ -129,6 +135,7 @@ export async function extract(post, feedback = null, answer = undefined) {
     unknown: [...FIELDS, ...LIFESTYLE_UNKNOWN].filter((f) => res.fields[f] === undefined),
     photos: [],
     extractedBy: llm ? "llm" : "rules",
+    selfCheck: llm ? { complete: llm.complete, notInPost: llm.notInPost } : null, // the model's own "I have everything"
     textHash: hash(post.text),
     fetchedAt: new Date().toISOString(),
   };

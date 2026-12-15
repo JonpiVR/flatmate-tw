@@ -5,7 +5,8 @@
 // The website only queues a SearchJob ("林口"). This worker:
 //   navigator  – PTT board search for that area, skipping posts we already read (ledger)
 //   fetcher    – reads each post (LLM with the AI key, PTT template rules without)
-//   checker    – every value must be backed by the post's own words; bad answers go back once
+//   checker    – reading loop (loop.mjs): every value backed by the post's own words, missed facts sent back,
+//                a second reader double-checks; at most loop.MAX_CALLS model calls per post
 //   translator – English title + summary (AI key only)
 //   fuse       – same room already saved (>= 90% same text, facts agree)? keep one
 // and saves each room as soon as it is checked, so the page fills while the user watches.
@@ -14,12 +15,12 @@
 import { join } from "node:path";
 import { PrismaClient } from "@prisma/client";
 import { Navigator } from "./navigator.mjs";
-import { readPost, extract } from "./fetcher.mjs";
-import { check } from "./checker.mjs";
+import { readPost } from "./fetcher.mjs";
+import { readPostFully } from "./loop.mjs";
 import { translate } from "./translate.mjs";
 import { findPhotos } from "./photos.mjs";
 import { similarity, factsConflict } from "./fuse.mjs";
-import { normalize, AI_ENABLED } from "./lib.mjs";
+import { normalize, AI_ENABLED, hash } from "./lib.mjs";
 import { toRow } from "./save.mjs";
 
 try { process.loadEnvFile?.(); } catch {}
@@ -70,21 +71,14 @@ async function runJob(job) {
         console.error(`  failed: ${e.message}`);
         continue;
       }
-      let listing = await extract(post);
-      if (nav.seenHash(listing.textHash)) {
-        nav.mark(entry.url, { status: "repost", textHash: listing.textHash });
+      // a repost of text we already read costs no AI call
+      if (nav.seenHash(hash(post.text))) {
+        nav.mark(entry.url, { status: "repost", textHash: hash(post.text) });
         continue;
       }
       await progress(id, { step: "checker" });
-      let result = check(listing, post);
-      let status = "pass";
-      if (!result.ok && listing.extractedBy === "llm") {
-        listing = await extract(post, result.issues);
-        result = check(listing, post);
-        status = "pass_on_retry";
-      }
-      if (!result.ok) status = "flagged";
-      listing.check = { status, issues: result.issues, warnings: result.warnings };
+      const listing = await readPostFully(post, { log: (m) => console.log(`  ${m}`) });
+      const status = listing.check.status;
       listing.postText = post.text;
       nav.mark(entry.url, { status, textHash: listing.textHash, id: listing.id });
       console.log(`  checker: ${status}`);

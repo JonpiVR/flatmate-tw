@@ -23,8 +23,9 @@ export function check(listing, post) {
       continue;
     }
     if (typeof value === "number" && field !== "depositMonths") {
-      const forms = [digits(value), ...asWan(value)];
-      if (!forms.some((f) => String(quote).replace(/,/g, "").includes(f) || textRaw.includes(f)))
+      // whole numbers only: 2400 must not pass because the post says 24000
+      const forms = [digits(value), ...asWan(value)].map((f) => new RegExp(`(?<![0-9.])${f.replace(".", "\\.")}(?![0-9])`));
+      if (!forms.some((re) => re.test(String(quote).replace(/,/g, "")) || re.test(textRaw)))
         issues.push(`${field}: ${value} does not appear in the post`);
     }
   }
