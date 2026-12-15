@@ -65,6 +65,10 @@ model User {
   blocking  Block[]            @relation("blocker")
   blockedBy Block[]            @relation("blocked")
   aiRecs    AiRecommendation[]
+  lobbiesHosted LobbyRoom[]  @relation("lobbyHost")
+  lobbySeats    LobbySeat[]
+  lobbyQueue    LobbyQueue[]
+  lobbyMessages LobbyMessage[]
 
   profile       Profile?
   listings      Listing[]
@@ -333,6 +337,7 @@ model ExternalListing {
   fetchedAt      DateTime
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
+  lobbies        LobbyRoom[]
 
   @@index([district, rentMin])
   @@index([checkStatus, gone])
@@ -357,4 +362,73 @@ model SearchJob {
 
   @@index([area, createdAt])
   @@index([status, createdAt])
+}
+
+// Lobbies: people who don't know each other yet rent a whole flat together (concept "whole flats + lobby").
+// One seat per bedroom, 2 only where the post allows it. Joining reserves a seat for 48 h; the joiner answers the
+// routine questions and locks it (a promise to the group – Flatmate never holds money). When a seat opens, the first
+// person in the queue gets 24 h to take it. A lobby closes after 14 days if not every seat is locked, or as soon as
+// the agents see the flat's post is gone. Timers are applied whenever the lobby is opened (src/lib/lobby.ts tick()).
+model LobbyRoom {
+  id           String          @id @default(cuid())
+  flatId       String
+  flat         ExternalListing @relation(fields: [flatId], references: [id], onDelete: Cascade)
+  hostId       String
+  host         User            @relation("lobbyHost", fields: [hostId], references: [id], onDelete: Cascade)
+  gender       String          @default("mixed") // mixed | female | male
+  genderLocked Boolean         @default(false) // the post says 限女 / 限男
+  status       String          @default("open") // open | contract | viewing | leasing | moved_in | closed
+  closedReason String? // expired | post_gone | empty
+  expiresAt    DateTime // 14 days after it opened, unless every seat is locked by then
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  seats    LobbySeat[]
+  queue    LobbyQueue[]
+  messages LobbyMessage[]
+
+  @@index([flatId, status])
+  @@index([status, expiresAt])
+}
+
+model LobbySeat {
+  id       String    @id @default(cuid())
+  lobbyId  String
+  lobby    LobbyRoom @relation(fields: [lobbyId], references: [id], onDelete: Cascade)
+  number   Int // seat 1, 2, 3 … as shown
+  room     Int // bedroom 1, 2, 3 …
+  userId   String?
+  user     User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  state    String    @default("open") // open | offered (queue #1, 24 h) | reserved (48 h to lock) | locked
+  deadline DateTime? // end of the 24 h offer or the 48 h reservation
+  joinedAt DateTime?
+  lockedAt DateTime?
+
+  @@unique([lobbyId, number])
+  @@index([userId])
+}
+
+model LobbyQueue {
+  lobbyId   String
+  lobby     LobbyRoom @relation(fields: [lobbyId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now()) // order in the queue; moving to the back sets it to now
+
+  @@id([lobbyId, userId])
+  @@index([lobbyId, createdAt])
+}
+
+// Lobby chat. senderId null = the Flatmate AI moderator; its notes are stored as a key + values and shown in the reader's language.
+model LobbyMessage {
+  id        String    @id @default(cuid())
+  lobbyId   String
+  lobby     LobbyRoom @relation(fields: [lobbyId], references: [id], onDelete: Cascade)
+  senderId  String?
+  sender    User?     @relation(fields: [senderId], references: [id], onDelete: SetNull)
+  body      String?
+  event     Json? // moderator note: { key, values }
+  createdAt DateTime  @default(now())
+
+  @@index([lobbyId, createdAt])
 }

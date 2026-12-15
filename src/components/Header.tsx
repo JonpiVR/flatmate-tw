@@ -13,7 +13,7 @@ export default async function Header() {
   const user = await getUser();
   const unread = user ? await unreadCount(user.id) : 0;
   return (
-    <header className="sticky top-0 z-40 border-b border-stone-200 bg-white/90 backdrop-blur">
+    <header className="site-header sticky top-0 z-40 border-b border-stone-200 bg-white/90 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4">
         <Link href="/" className="flex items-center gap-2 font-bold text-teal-800">
           <img src="/icons/icon-192.png" alt="" className="h-7 w-7 rounded-md" />
@@ -23,6 +23,10 @@ export default async function Header() {
           <Link href="/search" className="hover:text-teal-700">{t("search")}</Link>
           <Link href="/match" className="font-medium text-teal-700 hover:text-teal-800">✨ {t("match")}</Link>
           <Link href="/explore" className="hover:text-teal-700">🧭 {t("explore")}</Link>
+          <Link href="/lobbies" className="flex items-center gap-1.5 hover:text-teal-700">
+            {t("lobbies")}
+            <span className="rounded-full bg-teal-100 px-1.5 text-[11px] font-semibold text-teal-800">{t("new")}</span>
+          </Link>
           <Link href="/safety" className="hover:text-teal-700">🛡️ {t("ai")}</Link>
           <Link href="/listings/new" className="hover:text-teal-700">{t("post")}</Link>
           {user && (

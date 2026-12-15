@@ -6,7 +6,8 @@ import { MAX_POSTS, normArea, REUSE_HOURS } from "@/lib/explore";
 import { searchArea } from "@/app/actions/explore";
 import { SearchButton } from "@/components/explore/SearchButton";
 import { AgentProgress } from "@/components/explore/AgentProgress";
-import { WholeFlatCard, UsersIcon, perPerson, type OpenLobby } from "@/components/explore/WholeFlatCard";
+import { WholeFlatCard, UsersIcon, perPerson } from "@/components/explore/WholeFlatCard";
+import { openLobbiesFor } from "@/lib/lobby";
 
 // Rooms the explorer agents found. Searching an area sends the agents out (queued, scripts/explorer/worker.mjs)
 // unless that area was searched in the last REUSE_HOURS – then the saved rooms are the answer and PTT is not asked again.
@@ -32,10 +33,6 @@ const TYPES = [
 const BEDS = [2, 3, 4];
 const ASKABLE = ["flatmates", "sleepSchedule", "cleanliness", "guests", "noise", "petsAllowed", "smokingAllowed", "depositMonths", "cookingAllowed"];
 
-// Lobbies still taking people, per whole flat (phase 2 fills this in).
-async function openLobbies(_ids: string[]): Promise<Map<string, NonNullable<OpenLobby>>> {
-  return new Map();
-}
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -90,7 +87,7 @@ export default async function Explore({ params, searchParams }: { params: Promis
         .sort((a, b) => (perPerson(a) ?? Infinity) - (perPerson(b) ?? Infinity))
         .slice(0, 60)
     : found;
-  const lobbies = await openLobbies(rooms.filter((r) => r.offerType === "whole_flat").map((r) => r.id));
+  const lobbies = await openLobbiesFor(rooms.filter((r) => r.offerType === "whole_flat").map((r) => r.id));
   const live = job && (job.status === "queued" || job.status === "running");
   const nFilters = (type.key !== "any" ? 1 : 0) + (Number.isFinite(max) ? 1 : 0) + (beds && beds !== 2 ? 1 : 0) + (f.flagged ? 1 : 0);
   const typeLabel = (k: string) => t(`t_${k}`);

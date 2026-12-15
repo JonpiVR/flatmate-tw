@@ -1,0 +1,144 @@
+import "server-only";
+import type { Prisma, User } from "@prisma/client";
+import { db } from "./db";
+
+// Lobby rules (concept "whole flats + lobby", agreed with the team):
+//   - one seat per bedroom; 2 only where the post allows it (ExternalListing.roomSeats from the judge step)
+//   - verified university email to join or queue
+//   - all female / all male / mixed; 限女 or 限男 in the post sets it and it can't be changed
+//   - joining reserves a seat for SEAT_HOURS: answer the routine questions and lock, or drop to the back of the queue
+//   - when a seat opens, the first person in the queue gets OFFER_HOURS to take it, then it passes on
+//   - a lobby is open LOBBY_DAYS; it closes earlier if the agents see the post is gone (the flat may be rented)
+// Flatmate never holds money: a lock is a promise to the group.
+// There is no background job for the timers: tick() applies them whenever someone opens or acts on a lobby.
+
+export const SEAT_HOURS = 48;
+export const OFFER_HOURS = 24;
+export const LOBBY_DAYS = 14;
+const H = 3600e3;
+
+export type Gender = "mixed" | "female" | "male";
+export type RoomSeat = { room: string; seats: number; bed: "double" | "single" | null; quote: string | null };
+
+/** Bedrooms of a whole flat with the most seats the post allows in each. */
+export function roomsOf(flat: { roomSeats: Prisma.JsonValue | null; bedrooms: number | null }): RoomSeat[] {
+  const rs = (flat.roomSeats as RoomSeat[] | null)?.filter((r) => r && Number.isInteger(r.seats) && r.seats >= 1 && r.seats <= 2);
+  if (rs?.length) return rs;
+  return Array.from({ length: flat.bedrooms ?? 0 }, (_, i) => ({ room: `bedroom${i + 1}`, seats: 1, bed: null, quote: null }));
+}
+
+/** Gender the post fixes, if any. */
+export function postGender(genderRule: string | null): "female" | "male" | null {
+  return genderRule === "female" ? "female" : genderRule === "male" ? "male" : null;
+}
+
+export type JoinBlock = "login" | "consent" | "edu" | "gender" | "genderUnset" | "closed" | "member" | null;
+
+/** Why this user can't join (or queue for) this lobby, or null. */
+export async function joinBlock(user: User | null, lobby: { id: string; gender: string; status: string }): Promise<JoinBlock> {
+  if (!user) return "login";
+  if (!user.consentAt) return "consent";
+  if (lobby.status !== "open") return "closed";
+  if (!user.verifiedEduEmail) return "edu";
+  if (lobby.gender !== "mixed") {
+    const p = await db.profile.findUnique({ where: { userId: user.id }, select: { gender: true } });
+    if (!p?.gender) return "genderUnset";
+    if (p.gender !== lobby.gender) return "gender";
+  }
+  const seated = await db.lobbySeat.findFirst({ where: { lobbyId: lobby.id, userId: user.id }, select: { id: true } });
+  return seated ? "member" : null;
+}
+
+/** May this user post in / read the private parts of the lobby? Seat holders only (offered seats included). */
+export async function seatOf(lobbyId: string, userId: string | undefined) {
+  if (!userId) return null;
+  return db.lobbySeat.findFirst({ where: { lobbyId, userId } });
+}
+
+type Tx = Prisma.TransactionClient;
+export async function note(tx: Tx, lobbyId: string, key: string, values: Record<string, string | number> = {}) {
+  await tx.lobbyMessage.create({ data: { lobbyId, event: { key, values } } });
+}
+
+/** Offers every free seat to the front of the queue (24 h each). */
+async function offerFreeSeats(tx: Tx, lobbyId: string, now: Date) {
+  const free = await tx.lobbySeat.findMany({ where: { lobbyId, state: "open" }, orderBy: { number: "asc" } });
+  for (const seat of free) {
+    const next = await tx.lobbyQueue.findFirst({ where: { lobbyId }, orderBy: { createdAt: "asc" }, include: { user: { select: { name: true } } } });
+    if (!next) return;
+    await tx.lobbyQueue.delete({ where: { lobbyId_userId: { lobbyId, userId: next.userId } } });
+    await tx.lobbySeat.update({ where: { id: seat.id }, data: { userId: next.userId, state: "offered", deadline: new Date(now.getTime() + OFFER_HOURS * H), joinedAt: null, lockedAt: null } });
+    await note(tx, lobbyId, "offered", { name: next.user.name, seat: seat.number, hours: OFFER_HOURS });
+  }
+}
+
+/** Frees a seat; its holder goes to the back of the queue when `toQueue`. */
+export async function freeSeat(tx: Tx, seat: { id: string; lobbyId: string; userId: string | null }, toQueue: boolean, now = new Date()) {
+  await tx.lobbySeat.update({ where: { id: seat.id }, data: { userId: null, state: "open", deadline: null, joinedAt: null, lockedAt: null } });
+  if (toQueue && seat.userId) {
+    await tx.lobbyQueue.upsert({
+      where: { lobbyId_userId: { lobbyId: seat.lobbyId, userId: seat.userId } },
+      create: { lobbyId: seat.lobbyId, userId: seat.userId, createdAt: now },
+      update: { createdAt: now },
+    });
+  }
+  await offerFreeSeats(tx, seat.lobbyId, now);
+}
+
+/**
+ * Applies the timers and rules to one lobby. Safe to call on every page view.
+ * Order: post gone → closed; past LOBBY_DAYS without every seat locked → closed; lapsed reservations and offers →
+ * holder to the back of the queue; free seats → offered to the queue; every seat locked → team contract.
+ */
+export async function tick(lobbyId: string) {
+  const now = new Date();
+  await db.$transaction(async (tx) => {
+    const lobby = await tx.lobbyRoom.findUnique({ where: { id: lobbyId }, include: { flat: { select: { gone: true } }, seats: { include: { user: { select: { name: true } } } } } });
+    if (!lobby || lobby.status === "closed") return;
+    const close = async (reason: string) => {
+      await tx.lobbyRoom.update({ where: { id: lobbyId }, data: { status: "closed", closedReason: reason } });
+      await note(tx, lobbyId, `closed_${reason}`);
+    };
+    if (lobby.flat.gone && ["open", "contract"].includes(lobby.status)) return close("post_gone");
+    const allLocked = lobby.seats.every((s) => s.state === "locked");
+    if (lobby.status === "open" && !allLocked && lobby.expiresAt < now) return close("expired");
+    if (lobby.status !== "open") return;
+
+    for (const s of lobby.seats) {
+      if ((s.state === "reserved" || s.state === "offered") && s.deadline && s.deadline < now) {
+        await note(tx, lobbyId, s.state === "reserved" ? "lapsed" : "offerLapsed", { name: s.user?.name ?? "", seat: s.number });
+        await freeSeat(tx, s, true, now);
+      }
+    }
+    await offerFreeSeats(tx, lobbyId, now);
+    const seats = await tx.lobbySeat.findMany({ where: { lobbyId } });
+    if (seats.every((s) => !s.userId)) return close("empty");
+    if (seats.every((s) => s.state === "locked")) {
+      await tx.lobbyRoom.update({ where: { id: lobbyId }, data: { status: "contract" } });
+      await note(tx, lobbyId, "allLocked", { n: seats.length });
+    }
+  });
+}
+
+/** Open lobbies for these flats (for the Agent finds cards). */
+export async function openLobbiesFor(flatIds: string[]) {
+  if (!flatIds.length) return new Map<string, { id: string; taken: number; seats: number; members: { name: string; avatarUrl: string | null }[] }>();
+  const rows = await db.lobbyRoom.findMany({
+    where: { flatId: { in: flatIds }, status: "open", expiresAt: { gt: new Date() } },
+    include: { seats: { include: { user: { select: { name: true, avatarUrl: true } } }, orderBy: { number: "asc" } } },
+  });
+  return new Map(
+    rows.map((l) => [
+      l.flatId,
+      {
+        id: l.id,
+        taken: l.seats.filter((s) => s.userId).length,
+        seats: l.seats.length,
+        members: l.seats.flatMap((s) => (s.user ? [s.user] : [])),
+      },
+    ]),
+  );
+}
+
+export const hoursLeft = (d: Date | null, now = Date.now()) => (d ? Math.max(0, Math.ceil((d.getTime() - now) / H)) : 0);
+export const daysLeft = (d: Date, now = Date.now()) => Math.max(0, Math.ceil((d.getTime() - now) / (24 * H)));
