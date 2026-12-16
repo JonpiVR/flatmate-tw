@@ -43,6 +43,7 @@ export function toRow(l) {
     bathrooms: Number.isInteger(l.bathrooms) ? l.bathrooms : null,
     offerType: l.offerType ?? null,
     offerQuote: l.offerQuote ?? null,
+    aiOffer: l.aiOffer ?? undefined,
     roomSeats: l.roomSeats ?? undefined,
     seatsTotal: Number.isInteger(l.seatsTotal) ? l.seatsTotal : null,
     floor: l.floor,

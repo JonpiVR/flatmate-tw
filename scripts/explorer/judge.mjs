@@ -8,10 +8,15 @@
 //   bed        "double" | "single" | null, from 雙人床 / 單人床 on the same line. A second person in a room with a
 //              single bed brings a mattress.
 // Every decision keeps the words it came from (offerQuote, roomSeats[].quote), like every other fact we store.
-// Rule-based on purpose: it is a lookup of fixed words, so the same post always gives the same answer.
+// Offer type: the reader agent's own call (aiOffer, from translate.mjs) when the words it quotes really stand in the
+// post – it can tell that a "三房兩廳" for one rent is a whole flat without the word 整層. Otherwise (no AI key, no
+// call, or a quote not in the post) the fixed keywords below decide, so the same post always gives the same answer.
+// Seats per bedroom stay rule-based: never more people in a room than the post's own words allow.
+import { quoteHasCount } from "./layout.mjs";
+import { normalize } from "./lib.mjs";
 
 // Bump when the rules here or in layout.mjs change: the worker then re-reads every stored room once (rejudge.mjs).
-export const JUDGE_VERSION = 1;
+export const JUDGE_VERSION = 2; // 2: the reader agent decides the offer type, keywords are the fallback
 
 const WHOLE = /整層|整棟|整戶|整間出租|全層|透天/;
 const SHARED = /雅房/;
@@ -81,14 +86,31 @@ export function judgeSeats(text, bedrooms) {
   return rooms;
 }
 
-/** Everything the judge adds to a listing. `listing` needs title, kind, bedrooms; `text` is the post text. */
+const AI_TYPES = ["whole_flat", "room", "shared_room"];
+
+/** The reader agent's call, if it holds: a known type, backed by words that stand in the title, 類型 or text. */
+export function checkedAiOffer(ai, { title = "", kind = "", text = "" }) {
+  if (!ai || !AI_TYPES.includes(ai.offerType) || typeof ai.quote !== "string") return null;
+  const q = normalize(ai.quote);
+  if (q.length < 2 || !normalize(`${title}\n${kind ?? ""}\n${text}`).includes(q)) return null;
+  const n = ai.bedrooms;
+  const bedrooms = Number.isInteger(n) && n >= 1 && n <= 10 && quoteHasCount(ai.quote, n, "bedrooms") ? n : null;
+  return { offerType: ai.offerType, offerQuote: ai.quote.trim(), bedrooms };
+}
+
+/** Everything the judge adds to a listing. `listing` needs title, kind, bedrooms (and aiOffer if the agent read it);
+ *  `text` is the post text. Adds `bedrooms` only when the agent's quote proves a count the layout reader missed. */
 export function judge(listing, text) {
-  const o = judgeOffer({ title: listing.title, kind: listing.kind, text });
-  const roomSeats = o.offerType === "whole_flat" ? judgeSeats(text, listing.bedrooms) : null;
+  const ai = checkedAiOffer(listing.aiOffer, { title: listing.title, kind: listing.kind, text });
+  const bedrooms = listing.bedrooms ?? ai?.bedrooms ?? null;
+  // a whole flat needs a bedroom count (seats come from it); without one the keywords decide as before
+  const o = ai && (ai.offerType !== "whole_flat" || bedrooms >= 1) ? ai : judgeOffer({ title: listing.title, kind: listing.kind, text });
+  const roomSeats = o.offerType === "whole_flat" ? judgeSeats(text, bedrooms) : null;
   return {
     offerType: o.offerType,
     offerQuote: o.offerQuote,
     roomSeats,
     seatsTotal: roomSeats ? roomSeats.reduce((n, r) => n + r.seats, 0) : null,
+    ...(listing.bedrooms == null && o === ai && ai.bedrooms != null ? { bedrooms: ai.bedrooms } : {}),
   };
 }

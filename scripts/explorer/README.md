@@ -48,8 +48,12 @@ Before: 1 + 8 posts (~5 different rooms) + up to 32 imgur downloads in the same 
 Test: `node scripts/explorer/test-navigator.mjs`.
 
 ## Judge: whole flats and seats (`judge.mjs`)
-After reading, the judge labels each post `room` (套房), `shared_room` (雅房) or `whole_flat` (整層 / 整棟 / 整戶 / 透天),
-from the title first, then the 類型 field, then the text, and keeps the words it decided on (`offerQuote`).
+After reading, the judge labels each post `room` (套房), `shared_room` (雅房) or `whole_flat`, and keeps the words it
+decided on (`offerQuote`). First choice is the reader agent's own call (`aiOffer`, asked in the same AI call as the
+English summary, `translate.mjs`): it can tell that a 三房兩廳 for one rent is a whole flat even without the word 整層.
+Its call counts only if the words it quotes really stand in the title, 類型 or text, and a whole flat needs a bedroom
+count. Otherwise – no AI key, no answer, a quote not in the post – the fixed keywords decide (整層 / 整棟 / 整戶 / 透天;
+title first, then the 類型 field, then the text).
 For whole flats it sets the seats per bedroom (`roomSeats`, `seatsTotal`): 1 per bedroom, 2 only where the post itself
 allows it (主臥可住2人, 每間房可住兩人, 房間B 2人入住) – never more than the post says – plus the bed type (單人床 / 雙人床),
 so a lobby can say "2nd person brings a mattress". A vague 可住2人 with no room named in a multi-bedroom flat is ignored.
@@ -64,6 +68,8 @@ so 雅房, 套房 and 房東 never do. The checker accepts a count only if it st
 Each room keeps the version of the layout + judge rules that read it (`judgeVersion`). When the worker starts, it reads
 every room with an older version again – stored text only, no PTT request, no AI call – and stamps it, so this runs
 once per rules change, not on every restart. A layout already found is kept; offer type and seats are worked out again.
+With the AI key, a room that never had the agent's call gets one (stored text only), once: it is kept in `aiOffer`, so
+later rules changes need no AI. A room the AI didn't answer stays unstamped and is tried again at the next start.
 **Changing `judge.mjs` or `layout.mjs`? Bump `JUDGE_VERSION` in `judge.mjs`.**
 By hand: `node scripts/explorer/rejudge.mjs` (dry run), `--write` to save.
 

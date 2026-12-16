@@ -76,7 +76,6 @@ async function runJob(job) {
     }
     const status = listing.check.status;
     listing.postText = post.text;
-    Object.assign(listing, judge(listing, post.text)); // whole flat? seats per bedroom
     nav.mark(url, { status, textHash: listing.textHash, id: listing.id });
     console.log(`  [${tag}] checker: ${status} – ${post.title}`);
 
@@ -85,8 +84,11 @@ async function runJob(job) {
     if (merged) return;
     if (AI_ENABLED) {
       await progress(id, { step: "translator" });
-      await translate(listing);
+      await translate(listing); // also the agent's own call: whole flat or room, bedrooms, with the post's words
     }
+    const j = judge(listing, post.text); // whole flat? seats per bedroom (agent's call if its words check out, else keywords)
+    if (j.bedrooms != null) listing.evidence = { ...(listing.evidence ?? {}), bedrooms: j.offerQuote };
+    Object.assign(listing, j);
     await progress(id, { step: "photos" });
     await findPhotos(listing, post, join(OUT, "photos"));
     // check again: another loop may have saved the same room meanwhile
@@ -152,18 +154,25 @@ await db.searchJob.updateMany({
 
 // Stored rooms read by older layout/judge rules are read again once (stored text only, no PTT, no AI).
 // Retried until it works: at a deploy the website container may still be adding the column.
-let rejudged = false;
-async function rejudgeOnce() {
-  try {
-    await rejudge(db, { log: () => {} }).then((n) => n.rooms && console.log(`re-read ${n.rooms} stored rooms with rules v${JUDGE_VERSION}: ${n.layout} got a layout, ${n.changed} changed, ${n.whole} whole flats`));
-    rejudged = true;
-  } catch (e) {
-    console.error(`re-reading stored rooms failed, will retry: ${e.message.trim().split("\n").filter(Boolean).pop()}`);
-  }
+// With the AI key it asks the reader agent once per room that has no call of its own yet (stored text, still no PTT):
+// that runs beside the searches instead of holding them up.
+let rejudged = false, rejudging = null;
+function rejudgeOnce() {
+  rejudging ??= rejudge(db, { log: () => {} })
+    .then((n) => {
+      rejudged = true;
+      if (n.rooms) console.log(`re-read ${n.rooms} stored rooms with rules v${JUDGE_VERSION}: ${n.asked} asked the agent${n.failed ? ` (${n.failed} no answer, next start)` : ""}, ${n.layout} got a layout, ${n.changed} changed, ${n.whole} whole flats`);
+    })
+    .catch((e) => console.error(`re-reading stored rooms failed, will retry: ${e.message.trim().split("\n").filter(Boolean).pop()}`))
+    .finally(() => { rejudging = null; });
+  return rejudging;
 }
 
 for (;;) {
-  if (!rejudged) await rejudgeOnce();
+  if (!rejudged && !rejudging) {
+    const r = rejudgeOnce();
+    if (once) await r; // tests: finish before exiting
+  }
   const job = await db.searchJob.findFirst({ where: { status: "queued" }, orderBy: { createdAt: "asc" } });
   if (!job) {
     if (once) break;
