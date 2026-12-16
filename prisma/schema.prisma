@@ -315,6 +315,7 @@ model ExternalListing {
   bathrooms      Int?
   offerType      String? // judge step: room | shared_room | whole_flat (scripts/explorer/judge.mjs)
   offerQuote     String? // the words the offer type came from
+  judgeVersion   Int? // JUDGE_VERSION (scripts/explorer/judge.mjs) of the rules that last read layout + offer type; older rows are re-read when the worker starts
   roomSeats      Json? // whole flats: [{ room, seats, bed, quote }] – 2 seats only where the post allows it
   seatsTotal     Int? // whole flats: sum of roomSeats, the most people a lobby for this flat can have
   floor          String?

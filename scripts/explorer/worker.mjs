@@ -19,7 +19,8 @@ import { PrismaClient } from "@prisma/client";
 import { Navigator } from "./navigator.mjs";
 import { readPost } from "./fetcher.mjs";
 import { readPostFully } from "./loop.mjs";
-import { judge } from "./judge.mjs";
+import { judge, JUDGE_VERSION } from "./judge.mjs";
+import { rejudge } from "./rejudge.mjs";
 import { translate } from "./translate.mjs";
 import { findPhotos } from "./photos.mjs";
 import { similarity, factsConflict } from "./fuse.mjs";
@@ -91,7 +92,7 @@ async function runJob(job) {
     // check again: another loop may have saved the same room meanwhile
     await oneAtATime(async () => {
       if (await mergeIfDuplicate(listing)) return;
-      const data = toRow(listing);
+      const data = { ...toRow(listing), judgeVersion: JUDGE_VERSION };
       await db.externalListing.upsert({ where: { poolId: listing.id }, create: { poolId: listing.id, ...data }, update: data });
       if (status !== "flagged") saved++;
       await progress(id, { saved });
@@ -149,7 +150,20 @@ await db.searchJob.updateMany({
   data: { status: "failed", error: "worker restarted", finishedAt: new Date() },
 });
 
+// Stored rooms read by older layout/judge rules are read again once (stored text only, no PTT, no AI).
+// Retried until it works: at a deploy the website container may still be adding the column.
+let rejudged = false;
+async function rejudgeOnce() {
+  try {
+    await rejudge(db, { log: () => {} }).then((n) => n.rooms && console.log(`re-read ${n.rooms} stored rooms with rules v${JUDGE_VERSION}: ${n.layout} got a layout, ${n.changed} changed, ${n.whole} whole flats`));
+    rejudged = true;
+  } catch (e) {
+    console.error(`re-reading stored rooms failed, will retry: ${e.message.trim().split("\n").filter(Boolean).pop()}`);
+  }
+}
+
 for (;;) {
+  if (!rejudged) await rejudgeOnce();
   const job = await db.searchJob.findFirst({ where: { status: "queued" }, orderBy: { createdAt: "asc" } });
   if (!job) {
     if (once) break;
