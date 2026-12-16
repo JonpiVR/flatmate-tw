@@ -1,5 +1,5 @@
 // Apartment layout from Taiwanese room posts: "3房2廳1衛", "三房兩廳一衛", "格局：2房1廳".
-// Shared by the fetcher (rule reader), the checker (does the number really stand in the post?) and backfill-layout.mjs.
+// Shared by the fetcher (rule reader), the checker (does the number really stand in the post?) and rejudge.mjs.
 // Always the layout of the whole apartment, also when only one room in it is for rent.
 
 const ZH = { 零: 0, 一: 1, 二: 2, 兩: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10 };

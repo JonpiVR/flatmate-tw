@@ -10,6 +10,9 @@
 // Every decision keeps the words it came from (offerQuote, roomSeats[].quote), like every other fact we store.
 // Rule-based on purpose: it is a lookup of fixed words, so the same post always gives the same answer.
 
+// Bump when the rules here or in layout.mjs change: the worker then re-reads every stored room once (rejudge.mjs).
+export const JUDGE_VERSION = 1;
+
 const WHOLE = /整層|整棟|整戶|整間出租|全層|透天/;
 const SHARED = /雅房/;
 const OWN = /套房/;

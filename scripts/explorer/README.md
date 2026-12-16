@@ -53,15 +53,19 @@ from the title first, then the 類型 field, then the text, and keeps the words 
 For whole flats it sets the seats per bedroom (`roomSeats`, `seatsTotal`): 1 per bedroom, 2 only where the post itself
 allows it (主臥可住2人, 每間房可住兩人, 房間B 2人入住) – never more than the post says – plus the bed type (單人床 / 雙人床),
 so a lobby can say "2nd person brings a mattress". A vague 可住2人 with no room named in a multi-bedroom flat is ignored.
-Old rooms: `node scripts/explorer/backfill-judge.mjs` (dry run) / `--write`. Test: `node scripts/explorer/test-judge.mjs`.
+Test: `node scripts/explorer/test-judge.mjs`.
 
 ## Apartment layout
 `layout.mjs` reads the layout of the whole apartment (`格局：3房2廳1衛`, `三房兩廳一衛`, `３房２廳２衛浴`) into
 `bedrooms`, `livingRooms`, `bathrooms` on ExternalListing. 房 only counts when 廳 or 衛 follows it (or on a 格局 line),
 so 雅房, 套房 and 房東 never do. The checker accepts a count only if it stands right before its unit in the quoted words.
-Rooms saved before this field existed: `node scripts/explorer/backfill-layout.mjs` (dry run), then `--write`.
-It reads only our stored copy of each post; PTT is not contacted. On the server:
-`docker exec flatmate-explorer node scripts/explorer/backfill-layout.mjs --write`
+
+## Stored rooms stay up to date (`rejudge.mjs`)
+Each room keeps the version of the layout + judge rules that read it (`judgeVersion`). When the worker starts, it reads
+every room with an older version again – stored text only, no PTT request, no AI call – and stamps it, so this runs
+once per rules change, not on every restart. A layout already found is kept; offer type and seats are worked out again.
+**Changing `judge.mjs` or `layout.mjs`? Bump `JUDGE_VERSION` in `judge.mjs`.**
+By hand: `node scripts/explorer/rejudge.mjs` (dry run), `--write` to save.
 
 ## Rules we keep
 - One request at a time, 6–10 s apart (also with several posts read at once), back off on 429/503, stop on 403. No logins, no getting around blocks (Dcard is out: Cloudflare challenge). 591 only after a terms check.
