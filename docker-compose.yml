@@ -59,6 +59,9 @@ services:
   # The agents: picks up area searches queued by the website, fetches politely, saves rooms to the DB.
   # Never reachable from outside; one search at a time.
   explorer:
+    # Rebuilt on every `docker compose up`: deploy/deploy.sh builds only the web image, and without this the explorer
+    # kept running old code after a deploy (it shares the web build stage, so the rebuild is nearly free).
+    pull_policy: build
     build:
       context: .
       target: explorer
