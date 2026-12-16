@@ -13,6 +13,8 @@ export async function searchArea(form: FormData) {
   const q = String(form.get("q") ?? "");
   const max = String(form.get("max") ?? "").replace(/\D/g, "");
   const flagged = form.get("flagged") ? "1" : "";
+  const type = String(form.get("type") ?? "");
+  const beds = String(form.get("beds") ?? "").replace(/\D/g, "");
   const area = normArea(q);
   if (area) {
     const since = new Date(Date.now() - REUSE_HOURS * 3600e3);
@@ -28,5 +30,7 @@ export async function searchArea(form: FormData) {
   if (q.trim()) p.set("q", q.trim());
   if (max) p.set("max", max);
   if (flagged) p.set("flagged", flagged);
+  if (["shared", "own", "whole"].includes(type)) p.set("type", type);
+  if (type === "whole" && beds) p.set("beds", beds);
   redirect(`/${locale}/explore?${p}`);
 }

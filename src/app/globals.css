@@ -26,3 +26,10 @@
     @apply text-xs font-normal text-stone-500;
   }
 }
+
+/* Phone screens with their own back bar (lobby pages, concept "whole flats + lobby") replace the logo header. */
+@media (max-width: 767px) {
+  body:has([data-phone-back]) .site-header {
+    display: none;
+  }
+}

@@ -6,6 +6,8 @@ import { MAX_POSTS, normArea, REUSE_HOURS } from "@/lib/explore";
 import { searchArea } from "@/app/actions/explore";
 import { SearchButton } from "@/components/explore/SearchButton";
 import { AgentProgress } from "@/components/explore/AgentProgress";
+import { WholeFlatCard, UsersIcon, perPerson } from "@/components/explore/WholeFlatCard";
+import { openLobbiesFor } from "@/lib/lobby";
 
 // Rooms the explorer agents found. Searching an area sends the agents out (queued, scripts/explorer/worker.mjs)
 // unless that area was searched in the last REUSE_HOURS – then the saved rooms are the answer and PTT is not asked again.
@@ -20,8 +22,17 @@ const AGENTS = [
   { key: "photos", icon: "🖼️" },
 ];
 
-type F = { max?: string; q?: string; flagged?: string };
+type F = { max?: string; q?: string; flagged?: string; type?: string; beds?: string };
+// Room type filter: the judge step's offerType (scripts/explorer/judge.mjs).
+const TYPES = [
+  { key: "any", offer: null },
+  { key: "shared", offer: "shared_room" },
+  { key: "own", offer: "room" },
+  { key: "whole", offer: "whole_flat" },
+] as const;
+const BEDS = [2, 3, 4];
 const ASKABLE = ["flatmates", "sleepSchedule", "cleanliness", "guests", "noise", "petsAllowed", "smokingAllowed", "depositMonths", "cookingAllowed"];
+
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -37,23 +48,30 @@ export default async function Explore({ params, searchParams }: { params: Promis
   const max = parseInt(f.max ?? "", 10);
   const q = normArea(f.q) ?? f.q?.trim().replace(/區$/, "");
   const area = normArea(f.q);
+  const type = TYPES.find((x) => x.key === f.type) ?? TYPES[0];
+  const whole = type.key === "whole";
+  const beds = whole ? (BEDS.find((b) => b === parseInt(f.beds ?? "", 10)) ?? 2) : null;
 
   const where: Prisma.ExternalListingWhereInput = {
     gone: false,
     ...(f.flagged ? {} : { checkStatus: { in: ["pass", "pass_on_retry"] } }),
-    ...(Number.isFinite(max) ? { rentMin: { lte: max } } : {}),
+    // whole flats: max is per person, checked below once seats are known
+    ...(Number.isFinite(max) && !whole ? { rentMin: { lte: max } } : {}),
+    ...(type.offer ? { offerType: type.offer } : {}),
+    ...(beds ? { bedrooms: { gte: beds } } : {}),
     ...(q ? { OR: [{ districtRaw: { contains: q } }, { city: { contains: q } }, { title: { contains: q } }] } : {}),
   };
   const since = new Date(Date.now() - REUSE_HOURS * 3600e3);
-  const [rooms, last, job] = await Promise.all([
+  const [found, last, job] = await Promise.all([
     db.externalListing.findMany({
       where,
       orderBy: [{ rentMin: "asc" }],
-      take: 60,
+      take: whole ? 200 : 60,
       select: {
         id: true, title: true, titleEn: true, city: true, districtRaw: true, rentMin: true, rentMax: true, depositMonths: true, sizePing: true,
         kind: true, petsAllowed: true, cookingAllowed: true, smokingAllowed: true, unknown: true, photos: true,
         checkStatus: true, checkWarnings: true, sourceUrl: true, summaryEn: true,
+        offerType: true, offerQuote: true, roomSeats: true, seatsTotal: true, bedrooms: true, livingRooms: true, bathrooms: true, genderRule: true,
       },
     }),
     db.externalListing.findFirst({ orderBy: { fetchedAt: "desc" }, select: { fetchedAt: true } }),
@@ -63,7 +81,16 @@ export default async function Explore({ params, searchParams }: { params: Promis
     const h = Math.floor((Date.now() - d.getTime()) / 3600e3);
     return h < 1 ? t("justNow") : t("hoursAgo", { n: h });
   };
+  const rooms = whole
+    ? found
+        .filter((r) => !Number.isFinite(max) || (perPerson(r) ?? Infinity) <= max)
+        .sort((a, b) => (perPerson(a) ?? Infinity) - (perPerson(b) ?? Infinity))
+        .slice(0, 60)
+    : found;
+  const lobbies = await openLobbiesFor(rooms.filter((r) => r.offerType === "whole_flat").map((r) => r.id));
   const live = job && (job.status === "queued" || job.status === "running");
+  const nFilters = (type.key !== "any" ? 1 : 0) + (Number.isFinite(max) ? 1 : 0) + (beds && beds !== 2 ? 1 : 0) + (f.flagged ? 1 : 0);
+  const typeLabel = (k: string) => t(`t_${k}`);
   const fmt = (d: Date) => d.toLocaleString(locale === "en" ? "en-GB" : "zh-TW", { dateStyle: "medium", timeStyle: "short" });
 
   return (
@@ -72,28 +99,66 @@ export default async function Explore({ params, searchParams }: { params: Promis
       <p className="mt-1 max-w-2xl text-sm text-stone-600">{t("intro")}</p>
       <p className="mt-2 text-xs text-stone-500">{last ? t("lastRun", { date: fmt(last.fetchedAt) }) : t("never")}</p>
 
-      <form action={searchArea} className="card mt-4 flex flex-wrap items-end gap-3 p-4">
+      <form action={searchArea} className="card mt-4 flex flex-col gap-3 p-2 md:gap-4 md:p-4">
         <input type="hidden" name="locale" value={locale} />
-        <label className="label min-w-48 flex-1">
-          {t("area")}
-          <input name="q" defaultValue={f.q} placeholder="林口" className="input text-lg" />
-        </label>
-        <label className="label w-36">
-          {t("maxRent")}
-          <input name="max" inputMode="numeric" defaultValue={f.max} placeholder="15000" className="input" />
-        </label>
-        <label className="flex items-center gap-2 pb-3 text-sm">
-          <input type="checkbox" name="flagged" value="1" defaultChecked={!!f.flagged} className="h-4 w-4 accent-teal-700" /> {t("showFlagged")}
-        </label>
-        <SearchButton label={t("search")} busy={t("sending")} />
-        <div className="flex w-full flex-wrap gap-2">
-          {QUICK.map((a) => (
-            <a key={a} href={`/${locale}/explore?q=${encodeURIComponent(a)}`} className="chip bg-stone-100 text-stone-700 hover:bg-teal-50 hover:text-teal-800">
-              📍 {placeName(a, locale) || a}
-            </a>
-          ))}
+        <div className="flex items-end gap-2 md:gap-3">
+          <label className="label min-w-0 flex-1">
+            <span className="sr-only md:not-sr-only">{t("area")}</span>
+            <input name="q" defaultValue={f.q} placeholder="林口" className="input border-0 text-lg md:border" />
+          </label>
+          <SearchButton label={t("search")} busy={t("sending")} />
+        </div>
+        {/* phone: filters fold away behind "Filters · n"; desktop: always shown (concept art) */}
+        <input type="checkbox" id="explore-filters" className="peer sr-only" />
+        <div className="-mx-2 flex gap-2 overflow-x-auto px-2 pb-1 md:hidden">
+          <label htmlFor="explore-filters" className="flex min-h-9 flex-none cursor-pointer items-center gap-1.5 rounded-full border border-stone-900 bg-stone-900 px-3 text-sm font-medium text-white">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+            {t("filters", { n: nFilters })}
+          </label>
+          {type.key !== "any" && <span className="flex min-h-9 flex-none items-center gap-1.5 rounded-full border border-teal-700 bg-teal-50 px-3 text-sm font-medium text-teal-800">✓ {typeLabel(type.key)}</span>}
+          {Number.isFinite(max) && <span className="flex min-h-9 flex-none items-center gap-1.5 rounded-full border border-teal-700 bg-teal-50 px-3 text-sm font-medium text-teal-800">✓ {whole ? t("maxEachChip", { n: max.toLocaleString() }) : t("maxChip", { n: max.toLocaleString() })}</span>}
+        </div>
+        <div className="hidden flex-col gap-3 px-2 pb-2 peer-checked:flex md:flex md:flex-row md:flex-wrap md:items-center md:gap-3 md:p-0">
+          <span className="text-sm font-medium">{t("roomType")}</span>
+          <div role="radiogroup" className="group/type inline-flex flex-wrap overflow-hidden rounded-xl border border-stone-300 bg-white">
+            {TYPES.map((x, i) => (
+              <label key={x.key} className={`relative flex min-h-11 cursor-pointer items-center px-3.5 text-sm text-stone-700 has-[:checked]:bg-teal-700 has-[:checked]:font-semibold has-[:checked]:text-white ${i ? "border-l border-stone-300" : ""}`}>
+                <input type="radio" name="type" value={x.key} defaultChecked={x.key === type.key} className="sr-only" />
+                {typeLabel(x.key)}
+              </label>
+            ))}
+          </div>
+          {/* bedrooms only mean something for whole flats: shown when 整層 is picked (no script needed) */}
+          <label className="hidden items-center gap-2 text-sm font-medium [form:has(input[value=whole]:checked)_&]:flex">
+            {t("bedrooms")}
+            <select name="beds" defaultValue={String(beds ?? 2)} className="input w-auto py-2.5">
+              {BEDS.map((b) => <option key={b} value={b}>{b}+</option>)}
+            </select>
+          </label>
+          <label className="flex items-center gap-2 text-sm font-medium">
+            <span className="[form:has(input[value=whole]:checked)_&]:hidden">{t("maxRent")}</span>
+            <span className="hidden [form:has(input[value=whole]:checked)_&]:inline">{t("maxRentEach")}</span>
+            <input name="max" inputMode="numeric" defaultValue={f.max} placeholder={whole ? "9000" : "15000"} className="input w-28" />
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" name="flagged" value="1" defaultChecked={!!f.flagged} className="h-4 w-4 accent-teal-700" /> {t("showFlagged")}
+          </label>
+          <div className="flex w-full flex-wrap gap-2">
+            {QUICK.map((a) => (
+              <a key={a} href={`/${locale}/explore?q=${encodeURIComponent(a)}`} className="chip bg-stone-100 text-stone-700 hover:bg-teal-50 hover:text-teal-800">
+                📍 {placeName(a, locale) || a}
+              </a>
+            ))}
+          </div>
         </div>
       </form>
+
+      {whole && (
+        <div className="card mt-4 flex items-start gap-3 border-teal-200 bg-teal-50 p-3 md:p-4">
+          <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-white text-teal-700"><UsersIcon size={22} /></span>
+          <p className="text-sm text-teal-900"><strong>{t("wholeBannerTitle")}</strong> {t("wholeBanner")}</p>
+        </div>
+      )}
 
       {job && live && (
         <AgentProgress
@@ -126,11 +191,18 @@ export default async function Explore({ params, searchParams }: { params: Promis
         </form>
       )}
 
-      <p className="mt-4 text-sm text-stone-500">{t("count", { n: rooms.length })}</p>
+      <p className="mt-4 text-sm text-stone-500">
+        {whole
+          ? [t("wholeCount", { n: rooms.length }), t("bedsMin", { n: beds ?? 2 }), Number.isFinite(max) && t("upToEach", { n: max.toLocaleString() })].filter(Boolean).join(" · ")
+          : t("count", { n: rooms.length })}
+      </p>
       {rooms.length === 0 && !live && <p className="card mt-3 p-6 text-center text-stone-600">{t("empty")}</p>}
 
       <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {rooms.map((r) => {
+          if (r.offerType === "whole_flat" && (r.seatsTotal ?? r.bedrooms ?? 0) >= 2) {
+            return <WholeFlatCard key={r.id} f={r} locale={locale} lobby={lobbies.get(r.id) ?? null} />;
+          }
           const pics = (r.photos as { src?: string; link?: string; site?: string }[] | null) ?? [];
           const photo = pics.find((p) => p.src)?.src;
           const album = pics.find((p) => p.link);

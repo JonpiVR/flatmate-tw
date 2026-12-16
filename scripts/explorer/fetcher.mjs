@@ -2,11 +2,10 @@
 // With the LLM (AI_API_KEY + AI_BASE_URL) it reads free text; without it, it parses PTT's 欄位：值 template.
 // Every field it fills must come with "evidence": the exact words from the post, so the checker can verify it.
 // Anything the post does not state stays null and is listed in `unknown`.
-import { writeFileSync, mkdirSync } from "node:fs";
-import { join } from "node:path";
 import { politeFetch, decodeHtml, hash, chatJson, AI_ENABLED, PHONE_RE } from "./lib.mjs";
+import { findLayout } from "./layout.mjs";
 
-export const FIELDS = ["kind", "city", "district", "address", "rentMin", "rentMax", "depositMonths", "sizePing", "floor", "minStay", "utilities", "equipment", "genderRule", "petsAllowed", "smokingAllowed", "cookingAllowed"];
+export const FIELDS = ["kind", "city", "district", "address", "rentMin", "rentMax", "depositMonths", "sizePing", "bedrooms", "livingRooms", "bathrooms", "floor", "minStay", "utilities", "equipment", "genderRule", "petsAllowed", "smokingAllowed", "cookingAllowed"];
 // The fields the probe step cares about later; most posts never mention them.
 export const LIFESTYLE_UNKNOWN = ["flatmates", "sleepSchedule", "cleanliness", "guests", "noise"];
 
@@ -35,7 +34,7 @@ function moneyValues(s) {
     .filter((n) => n >= 1000 && n <= 200000);
 }
 
-function ruleExtract(post) {
+export function ruleExtract(post) {
   const out = {};
   const ev = {};
   const set = (k, v, e) => {
@@ -72,6 +71,9 @@ function ruleExtract(post) {
     else if (/抽菸|吸菸|菸/.test(key)) set("smokingAllowed", /不可|禁止|不行|no/i.test(val) ? false : /可|yes/i.test(val) ? true : null, e);
     else if (/開伙|煮/.test(key)) set("cookingAllowed", /不可|禁止|不行|no/i.test(val) ? false : /可|yes/i.test(val) ? true : null, e);
   }
+  // layout can stand anywhere ("格局：3房2廳1衛", or "三房兩廳" in the title or a sentence)
+  const lay = findLayout(`${post.title}\n${post.text}`);
+  if (lay) for (const k of ["bedrooms", "livingRooms", "bathrooms"]) set(k, lay[k], lay.evidence);
   return { fields: out, evidence: ev };
 }
 
@@ -83,15 +85,20 @@ Rules:
 - rentMin/rentMax: NT$ per month as integers (a single price: both the same). 1.2萬 = 12000.
 - sizePing: a number (a range like 10~12: the smaller one). Numbers are JSON numbers, never text.
 - depositMonths: number of months of rent as deposit, if stated that way.
+- bedrooms, livingRooms, bathrooms: integers from the layout of the WHOLE apartment, as in 格局 or "3房2廳1衛" / "三房兩廳一衛" (房 = bedrooms, 廳 = living rooms, 衛/衛浴 = bathrooms), also when only one room in it is for rent. Evidence = the layout words, e.g. "3房2廳1衛". "雅房", "套房" or "1間" alone are NOT a layout: use null.
 - genderRule: "any" | "female" | "male" | null. petsAllowed/smokingAllowed/cookingAllowed: true | false | null.
 - flatmates: a short English description of the PEOPLE who already live there, or null.
 - sleepSchedule, cleanliness, guests, noise: only what the post says about how the PEOPLE living there behave (e.g. "we go to bed early", "guests rarely"), in short English. A quiet street, soundproof windows or a clean building are NOT about the people: use null.
 - titleEn: a short, natural English translation of the TITLE (no evidence needed for this one).
-Answer as JSON: {"fields": {"titleEn": …, ${[...FIELDS, ...LIFESTYLE_UNKNOWN].map((f) => `"${f}": …`).join(", ")}}, "evidence": {"field": "quote"}}`;
+- Before answering, go through EVERY field once more and look for it in the whole post (title, template lines, free text).
+- notInPost: the fields you looked for and the post really does not state.
+- complete: true only if every field is either filled with evidence or listed in notInPost.
+Answer as JSON: {"fields": {"titleEn": …, ${[...FIELDS, ...LIFESTYLE_UNKNOWN].map((f) => `"${f}": …`).join(", ")}}, "evidence": {"field": "quote"}, "notInPost": ["field", …], "complete": true|false}`;
 
-export function userPrompt(post, feedback) {
+export function userPrompt(post, feedback, previous = null) {
   const text = post.text.replace(PHONE_RE, "[phone]"); // contact details never go to the model
-  return `TITLE: ${post.title}\nPOST:\n${text.slice(0, 6000)}${feedback ? `\n\nYOUR LAST ANSWER HAD THESE PROBLEMS, fix them:\n- ${feedback.join("\n- ")}` : ""}`;
+  const prev = previous ? `\n\nYOUR LAST ANSWER:\n${JSON.stringify(previous).slice(0, 4000)}` : "";
+  return `TITLE: ${post.title}\nPOST:\n${text.slice(0, 6000)}${prev}${feedback ? `\n\nYOUR LAST ANSWER HAD THESE PROBLEMS, fix them and answer with the whole record again:\n- ${feedback.join("\n- ")}` : ""}`;
 }
 
 /** Turns a raw model answer into fields + evidence (also used to replay answers from other models in tests). */
@@ -101,8 +108,10 @@ export function fromAnswer(ai) {
   for (const [k, v] of Object.entries(ai.fields)) {
     if (v !== null && v !== undefined && v !== "") { fields[k] = v; evidence[k] = ai.evidence?.[k] ?? null; }
   }
-  return { fields, evidence };
+  const notInPost = Array.isArray(ai.notInPost) ? ai.notInPost.filter((f) => typeof f === "string") : [];
+  return { fields, evidence, complete: ai.complete === true, notInPost };
 }
+
 
 async function llmExtract(post, feedback) {
   return fromAnswer(await chatJson(SYSTEM, userPrompt(post, feedback)));
@@ -124,24 +133,8 @@ export async function extract(post, feedback = null, answer = undefined) {
     unknown: [...FIELDS, ...LIFESTYLE_UNKNOWN].filter((f) => res.fields[f] === undefined),
     photos: [],
     extractedBy: llm ? "llm" : "rules",
+    selfCheck: llm ? { complete: llm.complete, notInPost: llm.notInPost } : null, // the model's own "I have everything"
     textHash: hash(post.text),
     fetchedAt: new Date().toISOString(),
   };
-}
-
-/** Saves up to `max` photos linked in the post (imgur). Posts without photos get none: no screenshot tool yet. */
-export async function savePhotos(listing, post, dir, max = 4) {
-  for (const [i, src] of post.images.slice(0, max).entries()) {
-    try {
-      const { buf, type } = await politeFetch(src, { binary: true });
-      if (!type.startsWith("image/") || buf.length > 8_000_000) continue;
-      const ext = type.includes("png") ? "png" : type.includes("webp") ? "webp" : "jpg";
-      mkdirSync(join(dir, listing.id), { recursive: true });
-      const file = join(dir, listing.id, `${i}.${ext}`);
-      writeFileSync(file, buf);
-      listing.photos.push({ src, file });
-    } catch (e) {
-      console.error(`  photo skipped: ${e.message}`);
-    }
-  }
 }
