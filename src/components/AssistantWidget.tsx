@@ -7,6 +7,7 @@ type Room = { id: string; title: string; rent: number; district: string; score: 
 type Msg = {
   role: "user" | "assistant";
   content: string;
+  sig?: string; // server signature of an assistant reply – unsigned turns are ignored as history
   rooms?: Room[];
   links?: { href: string; label: string }[];
   check?: { level: string; summary: string | null };
@@ -40,11 +41,11 @@ export default function AssistantWidget({ loggedIn }: { loggedIn: boolean }) {
       const r = await fetch("/api/ai/assistant", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: next.map((m) => ({ role: m.role, content: m.content.slice(0, 2000) })), path, locale }),
+        body: JSON.stringify({ messages: next.map((m) => ({ role: m.role, content: m.content.slice(0, 2000), sig: m.sig })), path, locale }),
       });
       const j = await r.json();
       if (!r.ok) setMsgs([...next, { role: "assistant", content: t(j.error === "limit" ? "errLimit" : "errGeneric") }]);
-      else setMsgs([...next, { role: "assistant", content: j.reply, rooms: j.rooms, links: j.links, check: j.check }]);
+      else setMsgs([...next, { role: "assistant", content: j.reply, sig: j.sig, rooms: j.rooms, links: j.links, check: j.check }]);
     } catch {
       setMsgs([...next, { role: "assistant", content: t("errGeneric") }]);
     } finally {

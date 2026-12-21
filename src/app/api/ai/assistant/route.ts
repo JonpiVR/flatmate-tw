@@ -5,7 +5,7 @@ import { aiAllowed } from "@/lib/ai-limit";
 import { runAssistant } from "@/lib/assistant";
 
 const Body = z.object({
-  messages: z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(2000) })).min(1).max(30),
+  messages: z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(2000), sig: z.string().max(64).optional() })).min(1).max(30),
   path: z.string().max(300),
   locale: z.enum(["zh-TW", "en"]),
 });
